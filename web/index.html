@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lossproof</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "three": "/node_modules/three/build/three.module.js",
+    "three/addons/": "/node_modules/three/examples/jsm/",
+    "@relate/relate-wasm": "/node_modules/@relate/relate-wasm/relate.js"
+  }
+}
+</script>
+<style>
+:root {
+  --sky: #eef4fb;
+  --ink: #0e1b3d;
+  --ink-soft: #3d4b6e;
+  --action: #1a5cff;
+  --glass-near: rgba(255, 255, 255, 0.72);
+  --glass-far: rgba(255, 255, 255, 0.30);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --shadow-pane: 0 28px 60px rgba(30, 60, 120, 0.14);
+}
+html, body { margin: 0; background: var(--sky); }
+body {
+  color: var(--ink);
+  font-family: Figtree, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; }
+button:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 78% 18%, #bfe3ff 0%, rgba(191, 227, 255, 0) 46%),
+    radial-gradient(circle at 92% 82%, #d9d2ff 0%, rgba(217, 210, 255, 0) 42%),
+    radial-gradient(circle at 30% 100%, #c9f2ea 0%, rgba(201, 242, 234, 0) 48%),
+    var(--sky);
+}
+
+.page {
+  max-width: 1440px;
+  min-height: 100vh;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 48px 64px 64px;
+  display: grid;
+  grid-template-columns: minmax(300px, 520px) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px 64px;
+}
+
+/* left column */
+.words { min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+.brand { font-size: 22px; font-weight: 700; }
+h1 { margin: 0; font-size: 68px; line-height: 70px; font-weight: 700; letter-spacing: -0.025em; }
+.counts { margin: 24px 0 0; font-size: 20px; line-height: 30px; color: var(--ink-soft); }
+.held { display: flex; flex-direction: column; gap: 16px; }
+.held-label { font-size: 18px; line-height: 24px; font-weight: 600; color: var(--ink-soft); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.pill {
+  height: 60px;
+  padding: 0 32px;
+  border-radius: 999px;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 300ms ease, color 300ms ease;
+}
+.thing {
+  background: var(--glass-near);
+  color: var(--ink);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-pane);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.thing.off { background: var(--glass-far); color: var(--ink-soft); text-decoration: line-through; }
+.key { background: var(--action); color: #fff; border: 0; box-shadow: 0 12px 28px rgba(26, 92, 255, 0.28); }
+.key.taken { background: var(--glass-near); color: var(--ink); box-shadow: var(--shadow-pane); }
+.key-note { font-size: 18px; line-height: 24px; color: var(--ink-soft); }
+.key:disabled { background: var(--glass-far); color: var(--ink-soft); box-shadow: none; cursor: default; }
+[hidden] { display: none !important; }
+.col { min-width: 0; }
+.top-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; }
+.link {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.question { display: flex; flex-direction: column; gap: 16px; }
+.q-text { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.pill.answer { height: auto; min-height: 60px; padding: 14px 28px; text-align: left; line-height: 26px; }
+.pill.unsure { background: var(--glass-far); color: var(--ink-soft); }
+
+/* the glass stage */
+.stage {
+  min-width: 0;
+  position: relative;
+  height: clamp(600px, calc(100vh - 112px), 860px);
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage .css3d { position: absolute; left: 0; top: 0; }
+.flat-stage { display: none; }
+
+/* panes: the DOM part (text and buttons) */
+.pane { box-sizing: border-box; }
+.pane-in {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 28px 32px 28px 124px;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.names { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.acct { padding: 0; background: transparent; border: 0; text-align: left; cursor: pointer; color: inherit; }
+.acct-name { display: block; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.01em; }
+.pane-near .acct-name { font-size: 34px; line-height: 40px; letter-spacing: -0.015em; }
+.acct-state { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 22px; font-weight: 500; }
+.dot { width: 10px; height: 10px; box-sizing: border-box; border-radius: 999px; border: 2px solid currentColor; }
+.reason { margin: 12px 0 0; font-size: 18px; line-height: 26px; color: var(--ink-soft); }
+.source { font-size: 16px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
+.more {
+  align-self: flex-end;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.said { transition: opacity 200ms ease; }
+.said.busy { opacity: 0.5; }
+
+/* the pick pane: one name per cell, the star is cut into the glass left of the name */
+.pick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; }
+.pick-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.svc {
+  min-height: 44px;
+  padding: 0 4px 0 42px;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  text-align: left;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 400;
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.svc[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+
+/* without WebGL2: frosted glass in CSS */
+.stage.flat .flat-stage { display: block; position: absolute; inset: 0; perspective: 1400px; perspective-origin: 30% 20%; }
+.stage.flat .pane {
+  position: absolute;
+  left: 6%;
+  width: 82%;
+  max-width: 520px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-pane);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1), background 500ms ease;
+}
+.stage.flat .pane-near { background: var(--glass-near); }
+.stage.flat .pane::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 92px;
+  background: rgba(255, 255, 255, 0.45);
+  border-right: 1px solid var(--glass-edge);
+  transition: background 500ms ease;
+}
+.stage.flat .pane.gone { background: var(--glass-far); }
+.stage.flat .pane.gone::before { background: rgba(110, 124, 156, 0.30); }
+.stage.flat .pane-in { position: relative; min-height: 200px; }
+.stage.flat .pane.pane-pick { left: 4%; width: 92%; max-width: 760px; }
+.stage.flat .pane.pane-pick::before { width: 64px; }
+.stage.flat .pane.pane-pick .pane-in { padding-left: 88px; }
+.stage.flat .pane.away { display: none; }
+
+/* 900-1200px: still two columns, both narrower */
+@media (max-width: 1200px) {
+  .page { padding: 40px 40px 48px; column-gap: 40px; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); }
+  h1 { font-size: 52px; line-height: 56px; }
+  .words { gap: 28px; }
+}
+/* under 900px: the stage goes below the words */
+@media (max-width: 1099px) {
+  .page { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .words { max-width: 560px; }
+  .stage { height: 720px; }
+}
+@media (max-width: 640px) {
+  .page { padding: 32px 16px 48px; }
+  h1 { font-size: 44px; line-height: 48px; }
+  .stage { height: 700px; }
+  .pill { padding: 0 24px; }
+}
+/* ?closeup=1: the front pane alone, for checking the cuts */
+.closeup .words { display: none; }
+.closeup .page { display: block; max-width: none; padding: 0; min-height: 0; }
+.closeup .stage { width: 100vw; height: 100vh; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0s !important; }
+}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<main class="page">
+  <div class="col">
+    <!-- screen 1: pick the services you use -->
+    <div class="words" id="words-pick">
+      <span class="brand">Lossproof</span>
+      <div>
+        <h1>Which of these do you use?</h1>
+        <p class="counts">Press the ones you use. Nothing to type, and Lossproof never asks for a password or a code.</p>
+        <p class="counts" id="db-error" hidden>This browser could not start the database.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="pill key" id="go">See what breaks</button>
+        <span class="key-note" id="chosen-note"></span>
+      </div>
+    </div>
+
+    <!-- screen 2: what breaks -->
+    <div class="words" id="words-result" hidden>
+      <div class="top-row">
+        <span class="brand">Lossproof</span>
+        <button type="button" class="link" id="change-accounts">Change accounts</button>
+        <button type="button" class="link" id="change-answers">Change answers</button>
+      </div>
+      <div class="said" id="said">
+        <h1 id="headline"></h1>
+        <p class="counts" id="counts"></p>
+      </div>
+      <div class="held">
+        <span class="held-label">With you. Press to lose it.</span>
+        <div class="row">
+          <button type="button" class="pill thing" id="thing-phone" aria-pressed="true">Phone</button>
+          <button type="button" class="pill thing" id="thing-computer" aria-pressed="true">Laptop at home</button>
+        </div>
+      </div>
+      <div class="row" id="key-row">
+        <button type="button" class="pill key" id="key">Add a security key</button>
+        <span class="key-note" id="key-note"></span>
+      </div>
+      <div class="question" id="question" hidden>
+        <p class="q-text" id="q-text"></p>
+        <div class="row" id="q-options"></div>
+        <span class="key-note" id="q-note"></span>
+      </div>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="glass-canvas" aria-hidden="true"></canvas>
+    <div class="flat-stage" id="flat-stage"></div>
+  </div>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
