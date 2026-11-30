@@ -1,0 +1,284 @@
+{
+  "service": "LINE",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "To keep using the same LINE account on a new or factory-reset smartphone you must transfer the account; otherwise friends, groups, chat history and purchase history are lost.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000098&lang=en",
+      "heading": "Information on transferring LINE accounts and resolving transfer issues"
+    },
+    {
+      "topic": "signin",
+      "claim": "Transfer with an easy transfer QR code requires both the previous and the new device, both online, with LINE still usable on the previous device.",
+      "needs": ["previous device with working LINE", "new device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20023519&lang=en",
+      "heading": "Transferring your LINE account with an easy transfer QR code"
+    },
+    {
+      "topic": "signin",
+      "claim": "During a QR code transfer you may need to verify your identity on the previous device if a passcode or unlock method was set.",
+      "needs": ["previous device unlock (passcode or biometrics)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20023519&lang=en",
+      "heading": "Transferring your LINE account with an easy transfer QR code"
+    },
+    {
+      "topic": "signin",
+      "claim": "Transfer with a passkey requires that a passkey was registered to the LINE account beforehand; the previous device is not needed except when moving between different OSes, where the passkey must be transferred from the previous device.",
+      "needs": ["passkey registered in advance"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000098&lang=en",
+      "heading": "Account transfer methods"
+    },
+    {
+      "topic": "signin",
+      "claim": "When transferring with a passkey to a device with the same OS, the new device must be signed in with the same Apple ID or Google account as the previous device.",
+      "needs": ["passkey", "same Apple ID or Google account on the new device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=200002270&lang=en",
+      "heading": "Transferring your LINE account with a passkey"
+    },
+    {
+      "topic": "signin",
+      "claim": "In Hong Kong, Japan, Korea, Taiwan and Thailand only, you can transfer with the same phone number by entering an SMS verification code on the new device and then your LINE password, without the previous device.",
+      "needs": ["same phone number (SMS code)", "LINE password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20011522&lang=en",
+      "heading": "Transferring your LINE account with a phone number"
+    },
+    {
+      "topic": "signin",
+      "claim": "In Hong Kong, Japan, Korea, Taiwan and Thailand only, you can transfer with a different phone number by verifying the new number by SMS and then logging in with the previous phone number or registered email address plus your password.",
+      "needs": ["new phone number (SMS code)", "previous phone number or registered email address", "LINE password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20011523&lang=en",
+      "heading": "I can access my LINE account before the transfer"
+    },
+    {
+      "topic": "signin",
+      "claim": "You can transfer by choosing Continue with Apple or Continue with Google on the new device, but only if that Apple ID or Google account was linked to the LINE account beforehand.",
+      "needs": ["Apple ID or Google account linked in advance"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20025068&lang=en",
+      "heading": "Transferring your LINE account with your Apple ID/Google account"
+    },
+    {
+      "topic": "signin",
+      "claim": "If the previous device is lost or damaged, transfer may still be possible only if a passkey, a working email address, an Apple ID or a Google account was registered to the account in advance.",
+      "needs": ["passkey, working email address, Apple ID or Google account registered in advance"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20011523&lang=en",
+      "heading": "I can't access my LINE account before the transfer due to losing or damaging my smartphone"
+    },
+    {
+      "topic": "second-step",
+      "claim": "When transferring with a different phone number or with Continue with Apple/Google, LINE asks you to turn on Skip 2-step authentication on the previous device and finish the transfer within 36 hours.",
+      "needs": ["previous device with working LINE"],
+      "slow": "none",
+      "wait": "transfer within 36 hours of turning the setting on",
+      "url": "https://help.line.me/line/smartphone/sp?contentId=50000951&lang=en",
+      "heading": "Situations that require you to turn on the Skip 2-step authentication setting"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Skip 2-step authentication is not required when transferring with an easy transfer QR code or with the same registered phone number.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=50000951&lang=en",
+      "heading": "Situations that require you to turn on the Skip 2-step authentication setting"
+    },
+    {
+      "topic": "second-step",
+      "claim": "If the \"How to finish transferring your account\" screen appears and the old main device still works, you can either turn on Skip 2-step authentication there or enter an account transfer code sent to the old device.",
+      "needs": ["old main device with working LINE"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=50000952&lang=en",
+      "heading": "If you can use LINE on your old main device"
+    },
+    {
+      "topic": "sessions",
+      "claim": "If the old main device is unavailable but you can still log in to LINE for PC/tablets, the account transfer code is delivered there by the LINE official account and can be entered on the new device.",
+      "needs": ["LINE for PC/tablet still logged in"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=50000952&lang=en",
+      "heading": "If you're using (can log in to) LINE for PC/tablets"
+    },
+    {
+      "topic": "sessions",
+      "claim": "An iPhone can only be a main device, while PCs (Windows, macOS, Chrome) can only be sub devices; iPads and Android devices can be either.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000132&lang=en",
+      "heading": "Device types that can be used"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Registering a new account with a phone number, Apple ID or Google account already verified on another main device automatically deletes the previous LINE account, and it cannot be restored.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000132&lang=en",
+      "heading": "Main device"
+    },
+    {
+      "topic": "sessions",
+      "claim": "LINE for PC can be logged in to by scanning a QR code with the main device, with the main device's biometrics, or with the registered email address and password.",
+      "needs": ["main device (QR or biometrics) or registered email address and password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/desktop/?contentId=50001182&lang=en",
+      "heading": "Logging in to LINE for PC"
+    },
+    {
+      "topic": "sessions",
+      "claim": "On a first-time PC login or after reinstalling, a verification code may appear on the PC that must be entered in LINE on the main device within three minutes.",
+      "needs": ["main device with working LINE"],
+      "slow": "none",
+      "wait": "within three minutes",
+      "url": "https://help.line.me/line/desktop/?contentId=50001182&lang=en",
+      "heading": "If a verification code appears on your PC"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Login from sub devices (PC, tablet) can be allowed or blocked with the Allow login setting on the main device.",
+      "needs": ["main device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000112&lang=en",
+      "heading": "Changing the Allow login setting for sub devices (PC/tablet)"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "In Hong Kong, Japan, Korea, Taiwan and Thailand, if you cannot access the main device you can reset the password during transfer only if an email address you can still receive mail at is registered.",
+      "needs": ["registered email address you can access", "phone number (SMS code)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000060&lang=en",
+      "heading": "If you can't access the LINE account on your smartphone (main device)"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Without the old device, if no email address is registered or it can no longer receive mail when one is required, there is no way to transfer the account.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000060&lang=en",
+      "heading": "If you don't have your old device"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "You cannot change your email address or password for 24 hours after transferring your LINE account.",
+      "needs": [],
+      "slow": "days",
+      "wait": "24 hours",
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000060&lang=en",
+      "heading": "Registering/checking/changing your email address and password"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If your device is lost or stolen, LINE advises transferring the account or creating a new one so it cannot be used on the lost device.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=10008502&lang=en",
+      "heading": "Transfer your LINE account, or create a new one"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Creating a new account deletes the old account's paid items, chat history, friends, groups and related service data, and this data cannot be restored.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=10008502&lang=en",
+      "heading": "Be advised"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If your phone is lost or broken you cannot make transfer preparations or check registered information, so you can only use whatever phone number, email address, Google account or Apple ID is still usable.",
+      "needs": ["registered phone number, email address, Google account or Apple ID still usable"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000098&lang=en",
+      "heading": "I want to know how to transfer my LINE account if my smartphone is lost or broken"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If the old device and LINE for PC/tablets are unavailable but a working email address or usable Apple ID/Google account is registered, you may be able to transfer by contacting LINE through the Inquiry Form; the page notes responses can be delayed.",
+      "needs": ["registered email address or Apple ID/Google account", "Inquiry Form"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=50000952&lang=en",
+      "heading": "If you can't use LINE on (or don't have) your old main device"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Users outside Hong Kong, Japan, Korea and Thailand who have a registered email address are told to use the Inquiry Form without logging in, and LINE helps them log in after confirming the account is theirs.",
+      "needs": ["registered email address", "Inquiry Form"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000098&lang=en",
+      "heading": "I'm having issues when transferring my LINE account (No. 8)"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If no passkey, working email address, Apple ID or Google account is registered and the password you remember fails, there is no way to transfer the account and you must create a new one; an inquiry gets the same answer.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000098&lang=en",
+      "heading": "I'm having issues when transferring my LINE account (No. 10)"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "LINE cannot tell you your registered phone number or check the validity of a linked Apple ID, Google account or passkey, and contacting the Inquiry Form gives the same answer as the help article.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000098&lang=en",
+      "heading": "I'm having issues when transferring my LINE account (No. 3)"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If the old device is unavailable and no usable email address, Apple ID or Google account is registered, there is no way to transfer the account; LINE does not offer individual responses for this case.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=50000952&lang=en",
+      "heading": "If you haven't registered an email address you can receive emails with or an Apple ID/Google account"
+    },
+    {
+      "topic": "account-deletion",
+      "claim": "In Hong Kong, Japan, Korea, Taiwan and Thailand, if you cannot log in, LINE can delete the account (not restore it) on receiving an identity document and a carrier document proving the contract for the registered phone number.",
+      "needs": ["identity document", "carrier contract document for the registered number"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.line.me/line/smartphone/sp?contentId=20000121&lang=en",
+      "heading": "If you're unable to log in to the LINE account you want to delete"
+    }
+  ],
+  "not_found": [
+    "Whether LINE for PC/tablet sub devices stay logged in after the main phone is lost, and for how many days",
+    "Whether transferring the account to a new main device logs out existing PC/tablet sub devices",
+    "Response time for the Inquiry Form when asking for transfer help",
+    "Whether a passkey can be used to transfer between different OSes when the previous device is lost (the pages only say the passkey must be transferred on the previous device)",
+    "Whether an email address and password alone (without phone number) can transfer the account outside Hong Kong, Japan, Korea, Taiwan and Thailand"
+  ],
+  "fetch_problems": []
+}

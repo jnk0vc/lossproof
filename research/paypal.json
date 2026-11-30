@@ -1,0 +1,273 @@
+{
+  "read_via": "browser",
+  "service": "PayPal",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "Most of the time you log in by entering your email address and PayPal password as usual, but PayPal may sometimes show additional prompts to confirm your identity.",
+      "needs": ["password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-multi-factor-authentication-and-a-remembered-device-help1156",
+      "heading": "What do I need to do?"
+    },
+    {
+      "topic": "signin",
+      "claim": "PayPal may ask you to confirm your identity when it sees new or unusual activity, such as a login from a new device or a different location.",
+      "needs": ["password", "one identity check"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/why-do-i-have-to-complete-a-security-check-help171",
+      "heading": "Why do I have to complete a security check?"
+    },
+    {
+      "topic": "signin",
+      "claim": "The security check may offer one of several options: a text, a phone call, confirming info about yourself, security questions, your credit card number, an email, or a push notification.",
+      "needs": ["phone number (SMS or call), access to account email, security question answers, card number, personal details, or signed-in PayPal app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/why-do-i-have-to-complete-a-security-check-help171",
+      "heading": "Why do I have to complete a security check?"
+    },
+    {
+      "topic": "signin",
+      "claim": "When PayPal needs stronger verification it sends a one-time passcode by SMS, WhatsApp, email, phone call (including to a landline) or certain external apps.",
+      "needs": ["phone number (SMS, WhatsApp or call) or access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-multi-factor-authentication-and-a-remembered-device-help1156",
+      "heading": "Where can I get a one-time passcode OTP (One-Time Passcode)"
+    },
+    {
+      "topic": "signin",
+      "claim": "The email option of the security check sends a 6-digit code to the email address you use for PayPal.",
+      "needs": ["access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/why-do-i-have-to-complete-a-security-check-help171",
+      "heading": "Receive an email"
+    },
+    {
+      "topic": "signin",
+      "claim": "The text option of the security check sends either a reply-1-or-2 activity confirmation or a 6-digit code that expires after 5-10 minutes.",
+      "needs": ["phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/why-do-i-have-to-complete-a-security-check-help171",
+      "heading": "Receive a text"
+    },
+    {
+      "topic": "signin",
+      "claim": "The text security check can fail with an error if your name or address on PayPal does not match your phone billing statement, for example when you are not the primary holder on a family mobile plan.",
+      "needs": ["phone number (SMS) in your own name"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/why-do-i-have-to-complete-a-security-check-help171",
+      "heading": "Receive a text"
+    },
+    {
+      "topic": "signin",
+      "claim": "The \"Confirm some info about yourself\" option asks questions drawn from a public database going back up to 20 years, about property, places or people you know.",
+      "needs": ["personal history knowledge"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/why-do-i-have-to-complete-a-security-check-help171",
+      "heading": "Confirm some info about yourself"
+    },
+    {
+      "topic": "signin",
+      "claim": "The card option asks for the full number of a credit card you use on your PayPal account.",
+      "needs": ["card number linked to the account"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/why-do-i-have-to-complete-a-security-check-help171",
+      "heading": "Confirm your card number"
+    },
+    {
+      "topic": "signin",
+      "claim": "With \"Confirm using PayPal app\", PayPal sends a push notification to the mobile phone you typically use for PayPal, and the prompt also appears if you open the app.",
+      "needs": ["signed-in PayPal app on your usual phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-multi-factor-authentication-and-a-remembered-device-help1156",
+      "heading": "How can I use the PayPal App to confirm my identity?"
+    },
+    {
+      "topic": "signin",
+      "claim": "If confirming in the PayPal app does not work, you can choose \"Login using other ways\" on the web and pick another challenge.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-multi-factor-authentication-and-a-remembered-device-help1156",
+      "heading": "How can I use the PayPal App to confirm my identity?"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passkey lets you log in to PayPal with the same biometrics, PIN or password you use to unlock your device.",
+      "needs": ["passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-a-passkey-and-how-do-i-use-it-to-log-in-to-my-paypal-account-help997",
+      "heading": "What are passkeys?"
+    },
+    {
+      "topic": "signin",
+      "claim": "A PayPal passkey is saved in your password manager (for example iCloud Keychain or Google Password Manager).",
+      "needs": ["passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-a-passkey-and-how-do-i-use-it-to-log-in-to-my-paypal-account-help997",
+      "heading": "How do I delete my passkey?"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passkey cannot be used on a device that is not connected to the same password manager account (for example a different iCloud account); you would create another passkey on that device.",
+      "needs": ["device signed in to the same password manager"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-a-passkey-and-how-do-i-use-it-to-log-in-to-my-paypal-account-help997",
+      "heading": "I created a passkey, but I am still being asked to log in with a password. Why is this happening?"
+    },
+    {
+      "topic": "signin",
+      "claim": "Passkeys are available only on eligible devices and browsers (such as iOS 16+, Android 9+, macOS Ventura+, Windows 10+ with listed browser versions).",
+      "needs": ["eligible device and browser"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-a-passkey-and-how-do-i-use-it-to-log-in-to-my-paypal-account-help997",
+      "heading": "What does my device need to setup a passkey with PayPal?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "PayPal's 2-step verification can be set up with an authenticator app (such as Google Authenticator or Microsoft Authenticator) under Settings > Security.",
+      "needs": ["signed-in session", "authenticator app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-2-step-verification-help167",
+      "heading": "What is 2-step verification?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "With 2-step verification for login enabled using a mobile number, the access code is sent to the mobile number on file, so after switching numbers it still goes to the old number unless you update it.",
+      "needs": ["phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-can-i-do-if-ive-changed-my-mobile-number-and-cant-log-in-help678",
+      "heading": "What can I do if I've changed my mobile number and can't log in?"
+    },
+    {
+      "topic": "sessions",
+      "claim": "A remembered device (a personal browser or mobile device remembered after PayPal confirms your identity) counts as one of the two MFA factors, so on usual devices you can most times log in with email and password alone.",
+      "needs": ["remembered device", "password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-multi-factor-authentication-and-a-remembered-device-help1156",
+      "heading": "What's a remembered device?"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Even on a remembered device PayPal might still ask for another verification.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-multi-factor-authentication-and-a-remembered-device-help1156",
+      "heading": "What's a remembered device?"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Remembered devices can be removed on the web under Settings > Security > Manage your logins; this is not available in the PayPal app.",
+      "needs": ["signed-in web session"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-multi-factor-authentication-and-a-remembered-device-help1156",
+      "heading": "How can I remove remembered devices?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If the device holding your passkey is lost or stolen, you can still log in to PayPal with your password or a one-time passcode.",
+      "needs": ["password or one-time passcode"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-a-passkey-and-how-do-i-use-it-to-log-in-to-my-paypal-account-help997",
+      "heading": "What happens if my device is lost or stolen?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "The saved passkey on a lost or stolen device cannot be used without your face, fingerprint or PIN, and you can also remove the passkey tied to that device.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-a-passkey-and-how-do-i-use-it-to-log-in-to-my-paypal-account-help997",
+      "heading": "What happens if my device is lost or stolen?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "PayPal recommends keeping both your mobile and/or landline number and your email address up to date so a one-time passcode can reach you.",
+      "needs": ["current phone number", "access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-is-multi-factor-authentication-and-a-remembered-device-help1156",
+      "heading": "What do I need to do?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If the security check fails after a number of attempts, you must wait 24 hours before trying again or call PayPal directly.",
+      "needs": [],
+      "slow": "days",
+      "wait": "24 hours",
+      "url": "https://www.paypal.com/us/cshelp/article/why-do-i-have-to-complete-a-security-check-help171",
+      "heading": "Why do I have to complete a security check?"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "To reset a forgotten password on the web, you click \"Forgot password?\", choose how to complete the security check, and then create a new password.",
+      "needs": ["one identity check"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/i-forgot-my-password-how-do-i-reset-it-help143",
+      "heading": "I forgot my password. How do I reset it?"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you forgot your account email, you can use \"Forgot your email?\" and enter up to 3 email addresses you may have used; if PayPal identifies one you can log in or create a new password.",
+      "needs": ["candidate email addresses"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/how-do-i-reset-my-password-if-i-forgot-my-email-address-help144",
+      "heading": "How do I reset my password if I forgot my email address?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If your account is temporarily restricted and you are asked to reset your password and review account information, that is part of PayPal's account recovery process and you follow the steps shown in your account.",
+      "needs": ["one identity check"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/why-do-i-have-to-complete-a-security-check-help171",
+      "heading": "Why do I have to complete a security check?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you changed your mobile number and cannot log in, the page says you may need to recover access to your account, then update the number; for more questions it points to Contact Us.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://www.paypal.com/us/cshelp/article/what-can-i-do-if-ive-changed-my-mobile-number-and-cant-log-in-help678",
+      "heading": "What can I do if I've changed my mobile number and can't log in?"
+    }
+  ],
+  "not_found": [
+    "Backup codes or recovery codes for PayPal 2-step verification (no page read mentioned them)",
+    "Whether SMS or security keys can still be chosen as 2-step verification methods (the 2-step page describes only the authenticator app)",
+    "Whether a 2-step verification code is required after a password reset when 2-step verification is on",
+    "The concrete steps of the account recovery process when no security check option works (pages only say to follow the steps in the account or contact/call PayPal)",
+    "Submitting identity documents for login recovery, whether it may be refused, and the waiting time (not described on the pages read)",
+    "Sign-in with Google or Apple accounts"
+  ],
+  "fetch_problems": [
+    {
+      "url": "https://www.paypal.com/ie/cshelp/article/what-can-i-do-if-ive-changed-my-mobile-number-and-cant-log-in-help678",
+      "problem": "automated fetch: HTTP 403 (not reopened in the browser; the US version was read instead)"
+    }
+  ]
+}

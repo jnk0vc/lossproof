@@ -1,0 +1,195 @@
+{
+  "service": "Telegram",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "Logging in to Telegram is done with your phone number and a login code sent by SMS.",
+      "needs": ["phone number (SMS code)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-how-does-2-step-verification-work",
+      "heading": "Q: How does 2-Step Verification work?"
+    },
+    {
+      "topic": "signin",
+      "claim": "If you recently used a Telegram app on another device, the login code may be sent via Telegram (in the verified 'Telegram' chat on a connected device) instead of by SMS.",
+      "needs": ["another device logged in to Telegram"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#getting-a-code-via-telegram",
+      "heading": "Getting a code via Telegram"
+    },
+    {
+      "topic": "signin",
+      "claim": "Receiving codes via Telegram is not a substitute for an up-to-date phone number; if your account is not connected to a number you control, you risk losing access to your account forever.",
+      "needs": ["phone number you control"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#getting-a-code-via-telegram",
+      "heading": "Getting a code via Telegram"
+    },
+    {
+      "topic": "signin",
+      "claim": "Login codes dictated by phone call may be unavailable for some carriers or may require two-step verification to be enabled.",
+      "needs": ["phone number (voice call)", "2-Step Verification enabled (in some cases)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#getting-a-code-via-a-phone-call",
+      "heading": "Getting a code via a phone call"
+    },
+    {
+      "topic": "signin",
+      "claim": "Telegram accounts can only be connected to a mobile number; landline numbers are not supported.",
+      "needs": ["mobile phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#getting-a-code-via-a-phone-call",
+      "heading": "Getting a code via a phone call"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passkey, created from a device already logged in to Telegram, can be used instead of an SMS code to log in with the device PIN or biometrics.",
+      "needs": ["passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-what-is-a-passkey",
+      "heading": "Q: What is a Passkey?"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passkey can be backed up in a password manager such as iCloud Keychain or Google Password Manager in case you upgrade or lose access to your device.",
+      "needs": ["synced passkey (e.g. iCloud Keychain, Google Password Manager)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-what-is-a-passkey",
+      "heading": "Q: What is a Passkey?"
+    },
+    {
+      "topic": "signin",
+      "claim": "Even with a passkey, an SMS code can still be requested to log in, so Telegram advises keeping an up-to-date phone number that you control.",
+      "needs": ["phone number you control"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-what-is-a-passkey",
+      "heading": "Q: What is a Passkey?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "With 2-Step Verification enabled, logging in requires both the SMS code and your 2-Step Verification password.",
+      "needs": ["phone number (SMS code)", "2-Step Verification password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-how-does-2-step-verification-work",
+      "heading": "Q: How does 2-Step Verification work?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "When enabling 2-Step Verification you can set a recovery email address that helps you regain access if you forget the password.",
+      "needs": ["recovery email address"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-how-does-2-step-verification-work",
+      "heading": "Q: How does 2-Step Verification work?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "The phone number is the only way Telegram identifies a user; whoever has the number has the account, and Telegram cannot help unless you have access to the number or to Telegram on one of your devices.",
+      "needs": ["phone number or another logged-in device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-my-phone-was-stolen-what-do-i-do",
+      "heading": "Q: My phone was stolen, what do I do?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If your phone is stolen and you still have Telegram on another device, you can turn on 2-Step Verification there so the phone number alone is no longer enough to log in.",
+      "needs": ["another device logged in to Telegram"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-my-phone-was-stolen-what-do-i-do",
+      "heading": "I have access to Telegram on another device"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If your phone is stolen and you still have Telegram on another device, you can terminate the old device's session from Settings > Devices (or Privacy & Security > Active Sessions).",
+      "needs": ["another device logged in to Telegram"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-my-phone-was-stolen-what-do-i-do",
+      "heading": "I have access to Telegram on another device"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you have no other device logged in to Telegram, you must have your phone provider block the old SIM and issue a new one with your number, then log in after it arrives and terminate the old device's session.",
+      "needs": ["replacement SIM with the same number"],
+      "slow": "none",
+      "wait": "until the new SIM with the old number arrives (no duration given)",
+      "url": "https://telegram.org/faq#q-my-phone-was-stolen-what-do-i-do",
+      "heading": "I don't have access to Telegram on any other devices"
+    },
+    {
+      "topic": "sessions",
+      "claim": "You can be logged in to Telegram on as many devices as you like at the same time (phones, tablets, desktop, web) using your main phone number.",
+      "needs": ["phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-which-devices-can-i-use",
+      "heading": "Q: Which devices can I use?"
+    },
+    {
+      "topic": "sessions",
+      "claim": "You can delete your Telegram account if you are logged in on at least one of your other devices (mobile or desktop).",
+      "needs": ["another device logged in to Telegram"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-my-phone-was-stolen-what-do-i-do",
+      "heading": "Removing sensitive data"
+    },
+    {
+      "topic": "account-change",
+      "claim": "If you stop using your old number for good, you should change the number connected to your account in Settings; the FAQ warns that without access to the connected number you risk losing access to the account.",
+      "needs": ["access to the currently connected phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://telegram.org/faq#q-i-have-a-new-phone-number-what-do-i-do",
+      "heading": "Q: I have a new phone number, what do I do?"
+    },
+    {
+      "topic": "account-deletion",
+      "claim": "An account that does not come online for a set period self-destructs with all its data; the default period is 18 months and can be changed in Settings.",
+      "needs": [],
+      "slow": "none",
+      "wait": "18 months (default)",
+      "url": "https://telegram.org/faq#q-how-does-account-self-destruction-work",
+      "heading": "Q: How does account self-destruction work?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you cannot log in to your account, Telegram directs you to its support form; the FAQ notes that support relies on volunteers.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://telegram.org/faq#telegram-support",
+      "heading": "Telegram Support"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Telegram has one official X account, @smstelegram, that helps with login problems and asks for the phone number you use for Telegram.",
+      "needs": ["phone number"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://telegram.org/faq#smstelegram-login-help-on-x",
+      "heading": "@SmsTelegram, login help on X"
+    }
+  ],
+  "not_found": [
+    "What happens if you forget the 2-Step Verification password without a recovery email, and any waiting period for resetting it (the FAQ only says the recovery email helps regain access)",
+    "How long linked desktop/tablet sessions stay logged in without the phone, and whether they expire after a number of days",
+    "Whether logging in on a new desktop or tablet requires the phone (QR code login is not described in the FAQ)",
+    "Email-based login as a replacement for the SMS code (only a recovery email for the 2-Step Verification password is mentioned)",
+    "Whether the support form or @smstelegram can restore access without the phone number, and any response time",
+    "How long the carrier SIM replacement takes (the FAQ only says to wait for the new SIM)"
+  ],
+  "fetch_problems": []
+}

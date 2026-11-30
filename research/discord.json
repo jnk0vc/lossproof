@@ -1,0 +1,286 @@
+{
+  "read_via": "browser",
+  "service": "Discord",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "Logging in with a password uses your email address or a verified phone number plus your password.",
+      "needs": ["email or verified phone number", "password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/360057027354-How-to-Log-In-to-your-Discord-Account",
+      "heading": "How To Log In To Discord On Desktop/Browser"
+    },
+    {
+      "topic": "signin",
+      "claim": "Phone number login works only after the phone number has been verified on your Discord account.",
+      "needs": ["verified phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/360057027354-How-to-Log-In-to-your-Discord-Account",
+      "heading": "Log In To Discord On The Mobile App"
+    },
+    {
+      "topic": "signin",
+      "claim": "You can log in to the desktop app or browser by scanning a QR code with the Discord mobile app while it is logged in, then approving the login on the phone.",
+      "needs": ["signed-in Discord mobile app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/360039213771-QR-Code-Login-FAQ",
+      "heading": "How To Login With Your QR Code"
+    },
+    {
+      "topic": "signin",
+      "claim": "A login QR code is valid for only 2 minutes and must be refreshed if it expires.",
+      "needs": ["signed-in Discord mobile app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/360039213771-QR-Code-Login-FAQ",
+      "heading": "How To Login With Your QR Code"
+    },
+    {
+      "topic": "signin",
+      "claim": "Discord says that if you haven't verified your account, you risk losing access to it.",
+      "needs": ["verified email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/360057027354-How-to-Log-In-to-your-Discord-Account",
+      "heading": "How to Log In to your Discord Account (introduction)"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Discord supports three MFA types: security keys (passkeys), authenticator app, and SMS, and recommends a security key.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+      "heading": "Types Of Multi-Factor Authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "SMS MFA can only be enabled after an authenticator app has been set up, and Discord does not recommend it because of SIM swap risk.",
+      "needs": ["authenticator app", "verified phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+      "heading": "SMS/Texts"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Enabling SMS as a backup requires verifying the phone number with an SMS code and then approving with your MFA code.",
+      "needs": ["phone number (SMS)", "existing MFA code"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+      "heading": "I Forgot To Add My Phone As Backup!"
+    },
+    {
+      "topic": "second-step",
+      "claim": "The authenticator app (TOTP) setup tells you to use Google Authenticator or Authy, linked by scanning a QR code or copying a secret key.",
+      "needs": ["authenticator app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/26304482627095-Using-an-Authenticator-App-on-Discord",
+      "heading": "How To Register An Authenticator App"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Discord warns that not all authenticator apps sync across devices or to the cloud, so losing your phone without backup codes may mean you can't log in.",
+      "needs": ["recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+      "heading": "Authenticator App"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Security keys generally cannot be used for one-step login; they are an extra challenge after entering your username and password.",
+      "needs": ["password", "security key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/25966860846231-Security-Keys-Passkeys-and-Passwordless-Login-on-Discord",
+      "heading": "How To Use Security Keys"
+    },
+    {
+      "topic": "second-step",
+      "claim": "After enabling MFA you receive one-time 8-digit backup codes, each usable once instead of an MFA code.",
+      "needs": ["recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+      "heading": "Backup Codes"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Backup codes can be viewed and downloaded later in User Settings > My Account > View Backup Codes, which requires your password.",
+      "needs": ["signed-in session", "password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/115001221072-How-to-Recover-Your-Discord-Account-When-Locked-Out-of-Multi-Factor-Authentication-MFA",
+      "heading": "Disabling MFA If You're Logged Into Your Discord Account"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you are locked out of MFA and not logged in anywhere, you can log in with an unused backup code via \"Verify with something else\" > \"Use a backup code\".",
+      "needs": ["password", "recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/115001221072-How-to-Recover-Your-Discord-Account-When-Locked-Out-of-Multi-Factor-Authentication-MFA",
+      "heading": "Disabling MFA if You're not Logged Into Your Discord Account"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If SMS MFA is set up, you can choose \"Use a code sent to your phone\" instead of the authenticator code.",
+      "needs": ["password", "phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/115001221072-How-to-Recover-Your-Discord-Account-When-Locked-Out-of-Multi-Factor-Authentication-MFA",
+      "heading": "How To Receive A SMS Authentication Code"
+    },
+    {
+      "topic": "sessions",
+      "claim": "If you are still logged in on a device, you can remove MFA there by confirming with a backup code (view the codes first with your password if needed).",
+      "needs": ["signed-in Discord app", "password", "recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/115001221072-How-to-Recover-Your-Discord-Account-When-Locked-Out-of-Multi-Factor-Authentication-MFA",
+      "heading": "Disabling MFA If You're Logged Into Your Discord Account"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "Discord Support is not able to remove MFA from an account.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+      "heading": "Setting up Multi-Factor Authentication (Important note)"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "Without your backup codes, Discord is unable to remove MFA or issue new backup codes.",
+      "needs": ["recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/115001221072-How-to-Recover-Your-Discord-Account-When-Locked-Out-of-Multi-Factor-Authentication-MFA",
+      "heading": "How to Recover Your Discord Account When Locked Out of Multi-Factor Authentication (MFA) (Important note)"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If all backup codes have been used, the support team cannot generate new ones for you.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/115001221072-How-to-Recover-Your-Discord-Account-When-Locked-Out-of-Multi-Factor-Authentication-MFA",
+      "heading": "Disabling MFA if You're not Logged Into Your Discord Account"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "To reset a forgotten password, you enter the account email on the login page, tap \"Forgot your password?\", and follow instructions emailed to that address.",
+      "needs": ["access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/218410947-How-to-Reset-or-Change-Your-Forgotten-Password-on-Discord",
+      "heading": "How To Reset Your Password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If MFA is enabled, you are prompted for your MFA code before you can reset the password.",
+      "needs": ["access to account email", "one MFA method or recovery code"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/218410947-How-to-Reset-or-Change-Your-Forgotten-Password-on-Discord",
+      "heading": "How To Reset Your Password (Tip)"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Discord Support cannot reset your password for you, but other password issues can be raised through the support form.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/218410947-How-to-Reset-or-Change-Your-Forgotten-Password-on-Discord",
+      "heading": "How To Reset Your Password (Contact Us)"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Changing your Discord password logs out all devices at once.",
+      "needs": ["password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/360039213771-QR-Code-Login-FAQ",
+      "heading": "Safety Tips"
+    },
+    {
+      "topic": "passkey",
+      "claim": "Discord supports passkeys for passwordless one-step login: if a password manager holding the passkey is available, you are prompted to use it, or you tap \"Or, sign in with Passkey instead\".",
+      "needs": ["passkey in a password manager"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/25966860846231-Security-Keys-Passkeys-and-Passwordless-Login-on-Discord",
+      "heading": "Passwordless Login With Passkeys"
+    },
+    {
+      "topic": "passkey",
+      "claim": "Passkeys can be stored in your password manager, letting you sign in on other devices that have that password manager installed; Discord describes them as backed up in the cloud.",
+      "needs": ["password manager"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+      "heading": "Passkeys And Security Keys"
+    },
+    {
+      "topic": "passkey",
+      "claim": "Registering a passkey may ask you to confirm your password or complete an MFA challenge if MFA is already enrolled.",
+      "needs": ["signed-in session", "password or MFA"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/25966860846231-Security-Keys-Passkeys-and-Passwordless-Login-on-Discord",
+      "heading": "How To Register Passkeys"
+    },
+    {
+      "topic": "passkey",
+      "claim": "An account can have up to 16 security keys/passkeys at the same time.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/25966860846231-Security-Keys-Passkeys-and-Passwordless-Login-on-Discord",
+      "heading": "Desktop/Browser"
+    },
+    {
+      "topic": "passkey",
+      "claim": "Backup codes cannot be used for some actions other than logging in and managing account identity, such as registering a passkey.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+      "heading": "Backup Codes (Tip)"
+    }
+  ],
+  "not_found": [
+    "Official description of the \"new login location\" email verification (only community forum posts mention it, which are not official help pages)",
+    "Sign-in with Google or Apple accounts (no page read mentions it)",
+    "Waiting time for Discord support responses",
+    "Whether passkey login skips the MFA challenge (the pages say passkey login is one-step but do not discuss MFA explicitly)",
+    "How long the password reset email link stays valid",
+    "How many backup codes are issued",
+    "Whether Discord can help when the account email is lost (no official page read covers it)"
+  ],
+  "fetch_problems": [
+    {
+      "url": "https://support.discord.com/hc/en-us/articles/219576828-Setting-up-Multi-Factor-Authentication",
+      "problem": "automated fetch: HTTP 403 (success:false)"
+    },
+    {
+      "url": "https://support.discord.com/hc/en-us/articles/115001221072-How-to-Recover-Your-Discord-Account-When-Locked-Out-of-Multi-Factor-Authentication-MFA",
+      "problem": "automated fetch: HTTP 403 (success:false)"
+    },
+    {
+      "url": "https://support.discord.com/hc/en-us/articles/25966860846231-Security-Keys-Passkeys-and-Passwordless-Login-on-Discord",
+      "problem": "automated fetch: HTTP 403 (success:false)"
+    },
+    {
+      "url": "https://support.discord.com/hc/en-us/articles/26304482627095-Using-an-Authenticator-App-on-Discord",
+      "problem": "automated fetch: HTTP 403 (success:false)"
+    }
+  ]
+}

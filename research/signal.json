@@ -1,0 +1,268 @@
+{
+  "read_via": "browser",
+  "service": "Signal",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "Registering Signal requires your existing phone number, which must be able to receive an SMS or a phone call with a verification code.",
+      "needs": ["phone number (SMS or voice call)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007318691-Register-a-phone-number",
+      "heading": "Requirements"
+    },
+    {
+      "topic": "signin",
+      "claim": "If you cannot receive the SMS code, you can request a verification call after a countdown timer finishes.",
+      "needs": ["phone number (voice call)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007318691-Register-a-phone-number",
+      "heading": "To register a number"
+    },
+    {
+      "topic": "signin",
+      "claim": "Changing SIM cards does not automatically change your Signal number.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007318691-Register-a-phone-number",
+      "heading": "Requirements (Note)"
+    },
+    {
+      "topic": "signin",
+      "claim": "When re-registering on a new phone, a token stored in the Android key-value store or iCloud key-value store (if available) combined with your Signal PIN can replace the SMS code.",
+      "needs": ["Signal PIN", "iCloud or Android key-value backup"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/5440120029082-Re-registering-using-your-Signal-PIN",
+      "heading": "Re-registering using your Signal PIN"
+    },
+    {
+      "topic": "signin",
+      "claim": "If you cannot remember your PIN during PIN-based re-registration, you can tap \"Skip\" and use the normal SMS verification instead.",
+      "needs": ["phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/5440120029082-Re-registering-using-your-Signal-PIN",
+      "heading": "Re-registering using your Signal PIN (Note)"
+    },
+    {
+      "topic": "signin",
+      "claim": "After too many registration attempts, Signal says to wait some time (for example 1 hour or 1 day) before trying again.",
+      "needs": [],
+      "slow": "days",
+      "wait": "1 hour to 1 day",
+      "url": "https://support.signal.org/hc/en-us/articles/360007318751-Registration-troubleshooting",
+      "heading": "Additional Registration Troubleshooting"
+    },
+    {
+      "topic": "signin",
+      "claim": "New installs of Signal do not restore previous message history, because Signal stores messages only on your devices.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007318751-Registration-troubleshooting",
+      "heading": "Registration troubleshooting (Important)"
+    },
+    {
+      "topic": "pin",
+      "claim": "With registration lock enabled, if you forget your PIN you may be locked out of your account for up to 7 days.",
+      "needs": ["Signal PIN"],
+      "slow": "days",
+      "wait": "up to 7 days",
+      "url": "https://support.signal.org/hc/en-us/articles/360007059792-Signal-PIN",
+      "heading": "Signal PIN (Important)"
+    },
+    {
+      "topic": "pin",
+      "claim": "Enabling registration lock starts a 7-day inactivity timer if your number is registered on another device; the lock expires after 7 days of inactivity, after which a new PIN can be created.",
+      "needs": [],
+      "slow": "days",
+      "wait": "7 days",
+      "url": "https://support.signal.org/hc/en-us/articles/360007059792-Signal-PIN",
+      "heading": "When does the registration lock expire?"
+    },
+    {
+      "topic": "pin",
+      "claim": "When the registration lock expires and a new PIN is created, the old PIN and the information associated with it are no longer available.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007059792-Signal-PIN",
+      "heading": "When does the registration lock expire?"
+    },
+    {
+      "topic": "pin",
+      "claim": "Signal does not know your PIN and cannot reset or recover it for you.",
+      "needs": ["Signal PIN"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007059792-Signal-PIN",
+      "heading": "Signal PIN (Important)"
+    },
+    {
+      "topic": "pin",
+      "claim": "Without registration lock, you can still start using Signal if you forget the PIN, but you lose some saved settings such as profile information.",
+      "needs": ["phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007059792-Signal-PIN",
+      "heading": "What if I forget my PIN?"
+    },
+    {
+      "topic": "pin",
+      "claim": "The Signal PIN recovers profile, settings, contacts, and block list on a new device, but it is not a chat backup and cannot recover message history.",
+      "needs": ["Signal PIN"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007059792-Signal-PIN",
+      "heading": "Signal PIN"
+    },
+    {
+      "topic": "pin",
+      "claim": "Registration lock can only be turned on or off from a registered and active Signal on your phone.",
+      "needs": ["registered Signal phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007059792-Signal-PIN",
+      "heading": "How do I manage or change the registration lock option?"
+    },
+    {
+      "topic": "pin",
+      "claim": "If you run out of PIN guesses, you may see an error; \"Need Help? > Contact Support\" may appear only after several PIN attempts.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007059792-Signal-PIN",
+      "heading": "I know my PIN. Why is it not accepted?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Device-to-device transfer requires both devices to be available and works only within the same platform.",
+      "needs": ["old phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/10074659364122-Backups-and-Device-Transfers-on-Signal",
+      "heading": "Backups and Device Transfers on Signal"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If your phone is lost, stolen, or damaged, only Signal Secure Backups (not device transfer or on-device backups) can restore chat history.",
+      "needs": ["Signal Secure Backups recovery key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/10074659364122-Backups-and-Device-Transfers-on-Signal",
+      "heading": "Backups and Device Transfers on Signal (comparison table)"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Without the phone you set Signal up on, you cannot delete or change the account; it is deleted after 120 days of inactivity, after which the number is no longer recognized as a Signal user.",
+      "needs": [],
+      "slow": "days",
+      "wait": "120 days",
+      "url": "https://support.signal.org/hc/en-us/articles/360007061192-Delete-Account",
+      "heading": "Don't have the phone you used to set up Signal?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Signal cannot delete your account for you and does not accept deletion requests by email, because it cannot verify ownership.",
+      "needs": ["registered Signal phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007061192-Delete-Account",
+      "heading": "Delete your Signal account"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "After linking a device, your phone must come online at least once every 30 days, or your linked devices become unlinked.",
+      "needs": ["primary phone online every 30 days"],
+      "slow": "days",
+      "wait": "30 days",
+      "url": "https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices",
+      "heading": "Linked Devices (Note)"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "Linked devices also become unlinked after 45 days of inactivity.",
+      "needs": [],
+      "slow": "days",
+      "wait": "45 days",
+      "url": "https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices",
+      "heading": "Linked Devices (Note)"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "Once unlinked, linked devices can only be relinked using your registered primary device.",
+      "needs": ["registered primary phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices",
+      "heading": "Linked Devices (Note)"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "Linking a new device requires scanning its QR code with Signal on your phone after unlocking with the phone's biometrics or passcode.",
+      "needs": ["registered primary phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices",
+      "heading": "How To Link a Device To Your Phone"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "An account can have at most 5 linked devices.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices",
+      "heading": "Linked Devices (Note)"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "Signal Desktop must link with Signal on Android or iOS to be available for messaging.",
+      "needs": ["registered primary phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/360007318751-Registration-troubleshooting",
+      "heading": "Desktop"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "The primary device cannot be removed from an account; if it has not connected for over a year and lacks PQXDH support while linked devices are still active, the account will be deactivated unless that phone is updated and reconnected.",
+      "needs": ["original primary phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/8997185514138-Re-connect-your-primary-device-to-continue-using-Signal-Desktop",
+      "heading": "What if I don't do this, or I no longer have access to that phone, or I have since uninstalled Signal from the original primary device?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Signal releases expire after 90 days, so an old phone must install the latest update before it can reconnect.",
+      "needs": ["original primary phone", "app update"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.signal.org/hc/en-us/articles/8997185514138-Re-connect-your-primary-device-to-continue-using-Signal-Desktop",
+      "heading": "What do I need to do?"
+    }
+  ],
+  "not_found": [
+    "Whether linked devices keep working when the phone is lost or turned off, beyond the 30-day phone-online rule",
+    "Whether re-registering on a new phone unlinks existing linked devices (the Linked Devices page does not say)",
+    "Email address or passkey as a way to register (no page read mentions them)",
+    "Any recovery path through Signal support for a lost number (only a PIN-error \"Contact Support\" option is mentioned)",
+    "What to do about the number itself after phone theft (e.g. getting a new SIM for the same number); the pages only state the SMS/call requirement",
+    "Whether Signal Secure Backups is paid (the table only says full media history over 45 days needs a paid tier)"
+  ],
+  "fetch_problems": [
+    {
+      "url": "https://support.signal.org/hc/en-us/articles/360007059792-Signal-PIN",
+      "problem": "automated fetch: HTTP 403 (success:false)"
+    },
+    {
+      "url": "https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices",
+      "problem": "automated fetch: HTTP 403 (success:false); stopped here because the whole support.signal.org help center appears to refuse the extractor"
+    }
+  ]
+}

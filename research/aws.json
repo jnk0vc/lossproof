@@ -1,0 +1,203 @@
+{
+  "service": "AWS (root user)",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "The root user signs in by choosing Root user, entering the account email address, possibly completing a security check, entering the password, and then authenticating with MFA.",
+      "needs": ["account email address", "password", "MFA device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/signin/latest/userguide/introduction-to-root-user-sign-in-tutorial.html",
+      "heading": "To sign in as the root user"
+    },
+    {
+      "topic": "signin",
+      "claim": "All AWS account types require MFA for the root user, and MFA must be registered within 14 days of the first console sign-in attempt if it is not already enabled.",
+      "needs": ["MFA device"],
+      "slow": "none",
+      "wait": "within 14 days of first sign-in attempt",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-mfa-for-root.html",
+      "heading": "Multi-factor authentication for AWS account root user"
+    },
+    {
+      "topic": "signin",
+      "claim": "AWS sometimes asks for a one-time verification code sent to the account email after you enter the root email address and password.",
+      "needs": ["access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/signin/latest/userguide/troubleshooting-sign-in-issues.html",
+      "heading": "I need my account verification code"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passkey registered for the root user is used as the MFA step: after it is registered, signing in with root credentials requires authenticating with the passkey to complete sign-in.",
+      "needs": ["password", "passkey or security key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-fido-mfa-for-root.html",
+      "heading": "Enable a passkey or security key for the root user (console)"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Root user MFA can be a passkey or security key, a virtual authenticator app, or a hardware TOTP token, and AWS recommends passkeys or security keys where possible.",
+      "needs": ["passkey/security key, authenticator app, or hardware TOTP token"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-mfa-for-root.html",
+      "heading": "Multi-factor authentication for AWS account root user"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Synced passkeys can be stored in credential managers from Google, Apple, Microsoft accounts, or third parties such as 1Password, Dashlane, and Bitwarden, and can be synced across devices.",
+      "needs": ["synced passkey in a credential manager"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-mfa-for-root.html",
+      "heading": "Passkeys and security keys"
+    },
+    {
+      "topic": "second-step",
+      "claim": "A passkey on one device, such as a phone or hardware security key, can be used through cross-device authentication to sign in on another device like a laptop.",
+      "needs": ["phone or security key with a passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-mfa-for-root.html",
+      "heading": "Passkeys and security keys"
+    },
+    {
+      "topic": "second-step",
+      "claim": "The root user can register up to eight MFA devices of any type, and AWS recommends registering multiple devices so access continues if one is lost.",
+      "needs": ["additional MFA devices"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html",
+      "heading": "Recover an MFA protected identity in IAM"
+    },
+    {
+      "topic": "second-step",
+      "claim": "A root user passkey or security key can be set up only from the AWS Management Console, not from the CLI or API.",
+      "needs": ["console access as root user"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/enable-fido-mfa-for-root.html",
+      "heading": "Enable a passkey or security key for the root user (console)"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If an MFA device is lost or not working, you can sign in with another MFA device registered to the same root user.",
+      "needs": ["password", "another registered MFA device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html",
+      "heading": "Prerequisite – Use another MFA device"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If the root user cannot sign in with MFA, it can sign in with alternative factors by verifying the account email (via a verification email) and then the primary contact phone number (via an automated call where you enter a 6-digit number).",
+      "needs": ["password", "access to account email", "primary contact phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html",
+      "heading": "To sign in using alternative factors of authentication as an AWS account root user"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Updating the primary contact phone number for alternative-factor sign-in requires signing in as an IAM user with Administrator access instead of the root user.",
+      "needs": ["IAM user with Administrator access"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html",
+      "heading": "Recovering a root user MFA device"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "With a lost hardware TOTP token, the root user can keep signing in using alternative factors of authentication until the replacement device arrives.",
+      "needs": ["access to account email", "primary contact phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html",
+      "heading": "To sign in using alternative factors of authentication as an AWS account root user"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If the MFA device is missing or stolen, AWS advises changing the root user password after signing in and setting up a replacement MFA device.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html",
+      "heading": "To sign in using alternative factors of authentication as an AWS account root user"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you do not have access to the account email and primary contact phone number, or cannot verify them, you must contact AWS Support to deactivate the MFA device.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_lost-or-broken.html",
+      "heading": "Recovering a root user MFA device"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you know the account email address but have lost access to that mailbox, AWS suggests first recovering the email (restoring the address or a catch-all if you own the domain, or asking corporate IT), and otherwise contacting Support for alternate options.",
+      "needs": ["control of the email domain or help from email administrator"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/signin/latest/userguide/troubleshooting-sign-in-issues.html",
+      "heading": "I don't have access to the email for my AWS account"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "A forgotten root user password can be reset with Forgot password on the sign-in page, which emails a reset link to the account email address.",
+      "needs": ["account email address", "access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/signin/latest/userguide/troubleshooting-sign-in-issues.html",
+      "heading": "I forgot my root user password for my AWS account"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Member accounts in AWS Organizations with centralized root access have no root user credentials and cannot sign in as root or recover the root password; the administrator must be contacted.",
+      "needs": ["organization administrator"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reset-root-password.html",
+      "heading": "Reset a lost or forgotten root user password"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If no troubleshooting step works, a case can be created with Support through the Billing and Account Support form; Support cannot change the credentials associated with an account for any reason.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/signin/latest/userguide/troubleshooting-sign-in-issues.html",
+      "heading": "Troubleshooting AWS account sign-in issues"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "AWS Support does not publish a direct phone number for reaching a support representative.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://docs.aws.amazon.com/signin/latest/userguide/troubleshooting-sign-in-issues.html",
+      "heading": "Troubleshooting AWS account sign-in issues"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If a root user account is closed for more than 90 days, it cannot be reopened and its email address cannot be used to create a new AWS account.",
+      "needs": [],
+      "slow": "none",
+      "wait": "more than 90 days after closing",
+      "url": "https://docs.aws.amazon.com/signin/latest/userguide/troubleshooting-sign-in-issues.html",
+      "heading": "I can’t sign in to my existing AWS account and I can't create a new AWS account with the same email address"
+    }
+  ],
+  "not_found": [
+    "Any waiting time for the alternative-factor (email and phone) MFA recovery, or for an AWS Support case to deactivate a lost MFA device",
+    "Whether a passkey alone can replace the root password (the pages describe passkeys only as the MFA step after the password)",
+    "Recovery codes or backup codes for root user MFA",
+    "How the reset link for a forgotten root password expires (no validity period was stated)",
+    "An explicit statement that an AWS Support request to regain a locked root account may be refused"
+  ],
+  "fetch_problems": []
+}

@@ -1,0 +1,274 @@
+{
+  "service": "Apple Account",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "Signing in for the first time on a new device or the web needs the Apple Account password plus a six-digit verification code shown on a trusted device or sent to a trusted phone number.",
+      "needs": [
+        "password",
+        "trusted Apple device or trusted phone number"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102660",
+      "heading": "What is two-factor authentication?"
+    },
+    {
+      "topic": "signin",
+      "claim": "If end-to-end encrypted iCloud content is used, sign-in on a new device may also ask for the passcode of one of your devices.",
+      "needs": [
+        "password",
+        "verification code",
+        "passcode of another Apple device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102660",
+      "heading": "What happens when you sign in with two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Two-factor authentication is the default for most accounts, and accounts created with it cannot remove it; a recently enabled one can be turned off within two weeks.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102660",
+      "heading": "Turn on two-factor authentication for your Apple Account"
+    },
+    {
+      "topic": "second-step",
+      "claim": "The verification code can come from a sign-in notification on a trusted device (choose Allow) or from a text message or phone call to the trusted phone number.",
+      "needs": [
+        "trusted Apple device",
+        "trusted phone number (SMS or voice call)"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102606",
+      "heading": "Use the code displayed on your trusted device / Get a text or phone call"
+    },
+    {
+      "topic": "second-step",
+      "claim": "At least one trusted phone number is required to use two-factor authentication, and Apple suggests adding a number not tied to your iPhone.",
+      "needs": [
+        "trusted phone number"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/122621",
+      "heading": "What is a trusted phone number?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "With optional Security Keys enabled, signing in on a new device or the web needs the password plus either a physical FIDO security key or a nearby trusted Apple device, and at least two keys must be registered.",
+      "needs": [
+        "password",
+        "physical security key or nearby trusted Apple device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102637",
+      "heading": "Security Keys for Apple Account"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If your iPhone is your only trusted device and the only device with the trusted phone number, you cannot receive verification codes when it is missing or damaged.",
+      "needs": [
+        "another trusted phone number or trusted device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/122621",
+      "heading": "What is a trusted phone number?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If trusted devices or trusted numbers are only temporarily unavailable, Apple says the fastest path is to wait until you have them again in the next few days.",
+      "needs": [
+        "trusted Apple device or trusted phone number"
+      ],
+      "slow": "days",
+      "wait": "the next few days",
+      "url": "https://support.apple.com/en-us/122621",
+      "heading": "If you don't have access to your trusted devices or trusted phone numbers"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If trusted devices and numbers are permanently lost, choose \"Can't use [phone number]\" on the code screen to start account recovery.",
+      "needs": [
+        "Apple Account email or phone number"
+      ],
+      "slow": "days",
+      "wait": "a few days or longer",
+      "url": "https://support.apple.com/en-us/102606",
+      "heading": "If you don't have access to your trusted devices or trusted phone numbers"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Account recovery is a waiting process: a confirmation email (or iMessage) with the expected date arrives within 72 hours, and the wait may be several days or longer.",
+      "needs": [
+        "working email address",
+        "phone number used to start recovery"
+      ],
+      "slow": "days",
+      "wait": "several days or longer; confirmation within 72 hours",
+      "url": "https://support.apple.com/en-us/118574",
+      "heading": "What to expect"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Apple Support cannot shorten the account recovery wait, and submitting another request may extend it.",
+      "needs": [],
+      "slow": "days",
+      "wait": "fixed wait period",
+      "url": "https://support.apple.com/en-us/118574",
+      "heading": "What not to do during the wait"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Using an Apple device signed in to the account during the wait cancels the recovery request, so devices should be turned off if recovery was started on the web.",
+      "needs": [],
+      "slow": "days",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/118574",
+      "heading": "What to do with your Apple devices during the wait"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Recovery factors you may be asked for include the trusted phone number, a code from a recovery contact, access to the account email, and the CVV of the credit card on the account.",
+      "needs": [
+        "trusted phone number",
+        "recovery contact code",
+        "account email",
+        "credit card CVV"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102656",
+      "heading": "Find your recovery factors"
+    },
+    {
+      "topic": "recovery",
+      "claim": "A recovery contact (up to five trusted people with an Apple device on iOS 15 or later) can get a six-digit recovery code for you during recovery so you can reset the password; without one, full account recovery can take longer.",
+      "needs": [
+        "recovery contact with an Apple device",
+        "phone call or in-person contact"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102641",
+      "heading": "What's a recovery contact? / Get a recovery code from your recovery contact"
+    },
+    {
+      "topic": "recovery",
+      "claim": "With a recovery key set up, the standard account recovery process is turned off and you need the 28-character recovery key plus a code to your trusted phone number to regain access.",
+      "needs": [
+        "recovery key",
+        "trusted phone number"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/109345",
+      "heading": "What's a recovery key? / Use a recovery key"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Account recovery can be started from iforgot.apple.com in Safari or from the Apple Support app on a borrowed device or a device at an Apple Store.",
+      "needs": [
+        "borrowed Apple device or Safari on iOS 17 / macOS 27 or later"
+      ],
+      "slow": "days",
+      "wait": "several days or more",
+      "url": "https://support.apple.com/en-us/102656",
+      "heading": "Where to start account recovery"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "The easiest way to reset the password is with a trusted device and the trusted phone number; on a device already signed in you can just change the password.",
+      "needs": [
+        "signed-in trusted Apple device",
+        "trusted phone number"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102656",
+      "heading": "Change your Apple Account password on a trusted device"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Without a trusted device, reset needs recovery factors such as the trusted phone number, a recovery contact code, the account email, or the card CVV; if none work, request account recovery.",
+      "needs": [
+        "trusted phone number",
+        "recovery contact code",
+        "account email",
+        "credit card CVV"
+      ],
+      "slow": "days",
+      "wait": "several days or more if account recovery is needed",
+      "url": "https://support.apple.com/en-us/102656",
+      "heading": "Ways to reset your password and regain access to your Apple Account without a trusted device"
+    },
+    {
+      "topic": "sessions",
+      "claim": "After the first sign-in, a device is not asked for a verification code again unless you sign out completely, erase the device, or must change the password for security reasons.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102660",
+      "heading": "What happens when you sign in with two-factor authentication"
+    },
+    {
+      "topic": "sessions",
+      "claim": "A trusted device shows verification codes for sign-ins on other devices and can be used to make critical changes such as changing the password.",
+      "needs": [
+        "signed-in trusted Apple device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/122621",
+      "heading": "What is a trusted device?"
+    },
+    {
+      "topic": "sessions",
+      "claim": "With Security Keys enabled, an iPhone or iPad already signed in can be brought near a new device to sign it in; setup signs you out of devices unused for more than 90 days.",
+      "needs": [
+        "signed-in iPhone or iPad"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102637",
+      "heading": "Use Security Keys for Apple Account / Add security keys to your account"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If you set up a recovery key and cannot provide it when you lose access, you are locked out permanently; Apple cannot provide a lost recovery key.",
+      "needs": [
+        "recovery key"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/109345",
+      "heading": "What's a recovery key?"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "With Security Keys enabled, losing all trusted devices and security keys could lock you out of the account permanently.",
+      "needs": [
+        "security key or trusted Apple device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.apple.com/en-us/102637",
+      "heading": "Security Keys for Apple Account"
+    }
+  ],
+  "not_found": [
+    "Passkey sign-in to the Apple Account itself (no page read describes it)",
+    "Authenticator apps or backup codes as a second step for Apple Account (not mentioned)",
+    "Identity documents (ID card, passport) as a recovery factor (not mentioned)",
+    "An exact number of days for the account recovery wait (only 'several days or longer')",
+    "Whether two-factor authentication can be turned off for accounts older than two weeks (only the two-week rule is stated)"
+  ],
+  "fetch_problems": []
+}

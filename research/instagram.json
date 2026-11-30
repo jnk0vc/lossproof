@@ -1,0 +1,232 @@
+{
+  "read_via": "browser",
+  "service": "Instagram",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "With two-factor authentication on, Instagram requires a code (or login confirmation) when there is a login attempt from a device it does not recognize.",
+      "needs": ["password", "one 2FA method (login code or login confirmation)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/566810106808145?locale=en_US",
+      "heading": "Securing your Meta Account with two-factor authentication"
+    },
+    {
+      "topic": "signin",
+      "claim": "Without having your password, you can request a login link sent to the email address or phone number on the account via \"Forgot password?\" on the login screen.",
+      "needs": ["access to account email or phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/149494825257596?locale=en_US",
+      "heading": "Request a login link from Instagram"
+    },
+    {
+      "topic": "second-step",
+      "claim": "When setting up two-factor authentication you choose among three methods: an authentication app (recommended), text message codes, or WhatsApp codes.",
+      "needs": ["authenticator app, phone number (SMS), or WhatsApp"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/566810106808145?locale=en_US",
+      "heading": "Securing your Meta Account with two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "The WhatsApp method can only be turned on after the text message method is turned on.",
+      "needs": ["phone number (SMS)", "WhatsApp"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/566810106808145?locale=en_US",
+      "heading": "Securing your Meta Account with two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Two-factor authentication through an authentication app can only be turned on using the Instagram app for Android or iPhone.",
+      "needs": ["Instagram mobile app", "authenticator app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/566810106808145?locale=en_US",
+      "heading": "Securing your Meta Account with two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "If 2FA uses an authentication app, you can connect up to five devices, each with its own authentication app, so each can produce 6-digit login codes.",
+      "needs": ["authenticator app on each device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/1124604297705184?locale=en_US",
+      "heading": "Set up two-factor authentication on additional devices"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Additional 2FA devices can be added only after one device has set up two-factor authentication through an authentication app, and adding them requires being logged in.",
+      "needs": ["signed-in session", "authenticator app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/1124604297705184?locale=en_US",
+      "heading": "Turn two-factor authentication for multiple devices on or off"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Backup codes can be viewed or regenerated only while logged in to Instagram (Accounts Center > Password and security > Two-factor authentication > Additional methods > Backup codes), so they must be saved in advance.",
+      "needs": ["signed-in session (to get codes)", "recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/1006568999411025?locale=en_US",
+      "heading": "How you can use a backup code on Instagram"
+    },
+    {
+      "topic": "sessions",
+      "claim": "If you tap \"Trust this device\" when logging in with two-factor authentication, you won't have to enter a security code when you log in again on that device.",
+      "needs": ["trusted device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/566810106808145?locale=en_US",
+      "heading": "Securing your Meta Account with two-factor authentication"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Removing a connected device from two-factor authentication does not log it out of your Meta Account.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/1124604297705184?locale=en_US",
+      "heading": "Remove a connected device from two-factor authentication"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lose access to your phone or email and cannot get login codes, you can use a backup code to log in.",
+      "needs": ["password", "recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/566810106808145?locale=en_US",
+      "heading": "Securing your Meta Account with two-factor authentication"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If a 2FA code cannot be sent because of connectivity or delivery issues, you can still complete login with a backup code.",
+      "needs": ["password", "recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/1006568999411025?locale=en_US",
+      "heading": "How you can use a backup code on Instagram"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "A forgotten password is reset via \"Forgot password?\" by entering your username, email or phone, after which a link is sent to your email or phone.",
+      "needs": ["access to account email or phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/409847499070242?locale=en_US",
+      "heading": "Reset your Instagram password from the login screen"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Requesting a login link on a computer involves completing a captcha before the link is sent.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/149494825257596?locale=en_US",
+      "heading": "Request a login link from Instagram"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you lost access to your account email or phone, the page suggests submitting a support request in the Instagram app, trying to regain the email or phone, or updating your account info.",
+      "needs": ["Instagram mobile app"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.instagram.com/358911864194456?locale=en_US",
+      "heading": "What to do if you lost your Instagram email or phone number"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Changing the account email or phone number requires that you can already access Instagram with your email, phone number or Facebook login.",
+      "needs": ["signed-in session"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/358911864194456?locale=en_US",
+      "heading": "Change your Instagram account email or phone number"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If the login link does not recover the account, you may be able to request support from Instagram on a mobile device, giving a secure email address that only you can access.",
+      "needs": ["mobile device", "a secure email address"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.instagram.com/149494825257596?locale=en_US",
+      "heading": "Request a security code or support from Instagram"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you have no access to the username, email or phone on the account, the page directs you to instagram.com/hacked and its on-screen instructions.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.instagram.com/149494825257596?locale=en_US",
+      "heading": "Request a login link from Instagram"
+    },
+    {
+      "topic": "recovery",
+      "claim": "For a support request on an account without photos of you, Meta asks for the email or phone you signed up with and the type of device used at sign-up.",
+      "needs": ["sign-up email or phone number", "knowledge of sign-up device type"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.instagram.com/149494825257596?locale=en_US",
+      "heading": "Verify your identity to recover your Instagram account"
+    },
+    {
+      "topic": "recovery",
+      "claim": "For a support request on an account with photos of you, you are asked to take a video selfie turning your head in different directions; if it cannot confirm your identity you can submit a new one.",
+      "needs": ["video selfie", "photos of you on the account"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.instagram.com/149494825257596?locale=en_US",
+      "heading": "Verify your identity to recover your Instagram account"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Instagram may ask for a copy of your ID to confirm that the account you are trying to access belongs to you, and in most cases you have at least two attempts to submit it.",
+      "needs": ["government-issued ID"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.instagram.com/372313326184656?locale=en_US",
+      "heading": "Why you're being asked to upload an ID to Instagram"
+    },
+    {
+      "topic": "recovery",
+      "claim": "During ID review you may temporarily lose access to your account, and if you do not pass the review Instagram may disable the account and delete its data.",
+      "needs": ["government-issued ID"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.instagram.com/372313326184656?locale=en_US",
+      "heading": "Why you're being asked to upload an ID to Instagram"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If you cannot access the email you registered with and did not link your Instagram and Facebook accounts, Instagram says it is unable to give you access to the account.",
+      "needs": ["access to account email or linked Facebook account"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/358911864194456?locale=en_US",
+      "heading": "What to do if you lost your Instagram email or phone number"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "Instagram cannot help you get back into your email account; you must ask your email provider.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.instagram.com/358911864194456?locale=en_US",
+      "heading": "Contact your email provider to recover your email account"
+    }
+  ],
+  "not_found": [
+    "Passkey support and where passkeys are stored (no official Instagram help page on passkeys was found)",
+    "Security keys as a 2FA method (the 2FA page lists only authentication app, SMS, and WhatsApp)",
+    "Whether a 2FA code is still required after resetting the password via a login link",
+    "Approving a login from another signed-in device: the 2FA page mentions \"confirm your login attempt\" but does not describe how it works",
+    "Waiting time for the support request, video selfie, or ID review (no number of days stated)",
+    "What is needed when 2FA is on and no backup codes or second device exist, beyond the general support request route"
+  ],
+  "fetch_problems": []
+}

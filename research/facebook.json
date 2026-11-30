@@ -1,0 +1,294 @@
+{
+  "read_via": "automated fetch (claims 0-13), browser (later claims)",
+  "service": "Facebook",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "With two-factor authentication on, each login attempt from a browser or mobile device Facebook does not recognize asks for a special login code or for confirming the login attempt.",
+      "needs": ["password", "one 2FA method (login code or login confirmation)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/148233965247823?locale=en_US",
+      "heading": "How two-factor authentication works on Facebook"
+    },
+    {
+      "topic": "signin",
+      "claim": "Facebook suggests creating a passkey as an easier and more secure way to log in to the account.",
+      "needs": ["passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/148233965247823?locale=en_US",
+      "heading": "Security tips for two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "When turning on two-factor authentication you choose one of three security methods: a security key tapped on a compatible device, login codes from a third-party authentication app, or text message (SMS) codes.",
+      "needs": ["security key, authenticator app, or phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/148233965247823?locale=en_US",
+      "heading": "Turn on or manage two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "For SMS two-factor authentication you can add a new mobile number or use a number already added to the account.",
+      "needs": ["phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/148233965247823?locale=en_US",
+      "heading": "Security tips for two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Recovery codes can only be obtained after two-factor authentication is turned on; you get 10 codes to use when you cannot use your phone.",
+      "needs": ["recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/148104135383285?locale=en_US",
+      "heading": "How to get Facebook recovery codes to log in without your phone"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Each recovery code can be used only once, and if you run out of codes or lose them you can request new ones with \"Get new codes\" in Accounts Center.",
+      "needs": ["signed-in session (to get new codes)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/148104135383285?locale=en_US",
+      "heading": "How to get Facebook recovery codes to log in without your phone"
+    },
+    {
+      "topic": "sessions",
+      "claim": "If you save the browser or mobile device when turning on two-factor authentication, you will not have to enter a security code when you log in again from it.",
+      "needs": ["saved browser or device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/148233965247823?locale=en_US",
+      "heading": "Security tips for two-factor authentication"
+    },
+    {
+      "topic": "sessions",
+      "claim": "If private browsing is on or the browser clears its history when it closes, you may need to enter a security code each time you log in.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/148233965247823?locale=en_US",
+      "heading": "Security tips for two-factor authentication"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "A saved recovery code can be entered in place of the two-factor authentication code when logging in.",
+      "needs": ["password", "recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/147926301947841?locale=en_US",
+      "heading": "Troubleshoot login with two-factor authentication on Facebook"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you are already logged in to Facebook on a different browser, phone, or tablet, you may see a prompt in its notifications to approve the new login attempt without a code.",
+      "needs": ["password", "another signed-in device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/147926301947841?locale=en_US",
+      "heading": "Troubleshoot login with two-factor authentication on Facebook"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If the other options fail, you can ask Facebook to confirm your identity from the two-factor code screen (\"Need another way to authenticate?\" > \"Other Options\" > \"Get more help\" on a computer); Facebook reviews the request and sends instructions to the account's email or phone.",
+      "needs": ["password", "access to account email or phone number", "identity confirmation"],
+      "slow": "support",
+      "wait": "typically within 1-2 business days",
+      "url": "https://www.facebook.com/help/147926301947841?locale=en_US",
+      "heading": "Troubleshoot login with two-factor authentication on Facebook"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Identity confirmation may involve uploading a photo of a government-issued ID, answering security questions about the account, or confirming through trusted contacts you designated earlier, depending on what was set up on the account.",
+      "needs": ["government-issued ID, security question answers, or trusted contacts"],
+      "slow": "support",
+      "wait": "typically within 1-2 business days",
+      "url": "https://www.facebook.com/help/147926301947841?locale=en_US",
+      "heading": "Troubleshoot login with two-factor authentication on Facebook"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you have no access to your phone at all, the authentication screen may offer \"I don't have my phone\" with a \"Contact Us\" option to reach Facebook support.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://www.facebook.com/help/147926301947841?locale=en_US",
+      "heading": "Troubleshoot login with two-factor authentication on Facebook"
+    },
+    {
+      "topic": "recovery",
+      "claim": "The identity confirmation process is not available in Facebook Lite; it must be done in the full Facebook Android app or in a web browser.",
+      "needs": ["full Facebook app or web browser"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/147926301947841?locale=en_US",
+      "heading": "Troubleshoot login with two-factor authentication on Facebook"
+    },
+    {
+      "topic": "signin",
+      "claim": "With two-factor authentication on, the security code or login approval can come from an SMS code, a security key, a third-party authentication app, approval on a device Facebook already recognizes, or a printed recovery code.",
+      "needs": ["SMS code, security key, authenticator app, recognized signed-in device, or recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/132694786861712?locale=en_US",
+      "heading": "Get security codes"
+    },
+    {
+      "topic": "signin",
+      "claim": "Facebook sends an email alert (and optionally an SMS alert) when someone tries to log in from an unrecognized device or browser.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/1200773850272982?locale=en_US",
+      "heading": "How Facebook uses your Account Center contact information for security notifications"
+    },
+    {
+      "topic": "signin",
+      "claim": "When you use two-factor authentication or unrecognized-login alerts, Facebook remembers your computer and browser; with private browsing or history cleared on close, you might have to enter a security code every time you log in.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/163190627080285?locale=en_US",
+      "heading": "Why you may need to enter a security code when you log into Facebook"
+    },
+    {
+      "topic": "signin",
+      "claim": "With a passkey you do not need to enter your password to access Facebook or Messenger; you verify with the method you use to unlock your device (fingerprint, face scan, or device passcode).",
+      "needs": ["passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/1181045243159511?locale=en_US",
+      "heading": "How passkeys work"
+    },
+    {
+      "topic": "signin",
+      "claim": "Facebook says passkey information is stored on your device and biometric data is never shared with Meta.",
+      "needs": ["device holding the passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/1181045243159511?locale=en_US",
+      "heading": "Passkeys are secure"
+    },
+    {
+      "topic": "signin",
+      "claim": "Creating a passkey on a computer needs at least Windows 10, macOS Ventura or ChromeOS 109 with a supported browser, or a FIDO2 hardware security key.",
+      "needs": ["eligible device and browser or FIDO2 security key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/1181045243159511?locale=en_US",
+      "heading": "Create a passkey on Facebook"
+    },
+    {
+      "topic": "signin",
+      "claim": "Removing a passkey requires re-entering your password, and afterwards you return to alternative methods such as passwords where you had used that passkey.",
+      "needs": ["password", "signed-in session"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/1181045243159511?locale=en_US",
+      "heading": "Create a passkey"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you forgot your password, \"Forgot password?\" on the login screen lets you search for your account by email, mobile number, full name or username and then follow on-screen instructions.",
+      "needs": ["access to account email or phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/213395615347144?locale=en_US",
+      "heading": "Reset a forgotten Facebook password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "With two-factor authentication on, you cannot reset your password with the same mobile number you use for two-factor authentication; you need a different mobile number or an email address on the account.",
+      "needs": ["access to account email or a second phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/213395615347144?locale=en_US",
+      "heading": "Before you change or reset your Facebook password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "You can only reset your password a certain number of times a day.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/213395615347144?locale=en_US",
+      "heading": "Before you change or reset your Facebook password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you can still get emails and text messages from Facebook, the recovery page says to reset your password; if reset codes do not arrive, check spam, check your signal, and request a new code after a few minutes.",
+      "needs": ["access to account email or phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/105487009541643?locale=en_US",
+      "heading": "If you can access the email address or mobile phone number you use to log into Facebook"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you suspect your account was hacked, Facebook says to visit facebook.com/hacked on a device you have used to log into Facebook before.",
+      "needs": ["device previously used to log in"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/105487009541643?locale=en_US",
+      "heading": "How to recover your Facebook account if you can't log in"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Without access to the account email or phone, you first try other emails or phone numbers that might be on the account, or ask your email provider to recover the email account.",
+      "needs": ["another email or phone on the account"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/132243923516844?locale=en_US",
+      "heading": "Check your other email addresses and phone numbers"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Finding your account at facebook.com/login/identify is most helpful on a device you have used to log into Facebook before, in your usual browser.",
+      "needs": ["device previously used to log in"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/132243923516844?locale=en_US",
+      "heading": "Find your Facebook account on a familiar device"
+    },
+    {
+      "topic": "recovery",
+      "claim": "After finding the account you select \"No longer have access to these?\", may be asked for new contact information never used on the account before, confirm the account belongs to you, and then reset the password once all security checks pass.",
+      "needs": ["new email or phone number", "identity confirmation"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.facebook.com/help/132243923516844?locale=en_US",
+      "heading": "Steps to follow after finding your account"
+    },
+    {
+      "topic": "recovery",
+      "claim": "After you complete a security check, you have to wait 24 hours before you can log into your Facebook account.",
+      "needs": [],
+      "slow": "days",
+      "wait": "24 hours",
+      "url": "https://www.facebook.com/help/186388591410463?locale=en_US",
+      "heading": "Wait 24 hours to access your Facebook account for security check"
+    }
+  ],
+  "not_found": [
+    "What a user without two-factor authentication must provide on a new device beyond the password (pages read only say Facebook sends an alert and remembers browsers when 2FA or login alerts are on; no page says whether an email or device confirmation is required without 2FA)",
+    "Whether passkeys sync via iCloud Keychain or Google Password Manager (the passkey page says only that passkey information is stored on your device)",
+    "Whether a 2FA code is still required after a password reset when 2FA is on",
+    "An explicit statement that identity confirmation may be rejected or is not guaranteed",
+    "What happens if you cannot regain any email or phone and identity confirmation fails (the recovery page describes the steps but not an outcome when they fail)"
+  ],
+  "fetch_problems": [
+    {
+      "url": "https://www.facebook.com/help/1181045243159511?locale=en_US",
+      "problem": "automated fetch: success:false, body was empty (title only: Create a passkey on Facebook). Read in the browser on 2026-11-20 (claims 14 onward)."
+    },
+    {
+      "url": "https://www.facebook.com/help/105487009541643?locale=en_US",
+      "problem": "automated fetch: success:true but only a few lines of body. Read in the browser on 2026-11-20; the full body is a short routing page that links to the password reset and no-email/phone recovery articles."
+    }
+  ]
+}

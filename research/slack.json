@@ -1,0 +1,269 @@
+{
+  "service": "Slack",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "You can sign in by entering your email address and then confirming with a passkey (Face ID, fingerprint or PIN).",
+      "needs": [
+        "email address",
+        "passkey"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212681477-Sign-in-to-Slack",
+      "heading": "Sign in with email"
+    },
+    {
+      "topic": "signin",
+      "claim": "You can sign in by entering your email address and then entering a confirmation code that Slack sends to your email.",
+      "needs": [
+        "email address",
+        "access to email inbox"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212681477-Sign-in-to-Slack",
+      "heading": "Sign in with email"
+    },
+    {
+      "topic": "signin",
+      "claim": "You can sign in with your Apple or Google account via Continue with Apple / Continue with Google.",
+      "needs": [
+        "Apple account or Google account"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212681477-Sign-in-to-Slack",
+      "heading": "Sign in with Apple or Google"
+    },
+    {
+      "topic": "signin",
+      "claim": "If the workspace or org requires SSO, you finish signing in with the company's SSO provider.",
+      "needs": [
+        "company SSO account"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212681477-Sign-in-to-Slack",
+      "heading": "Sign in with email / Sign in with Apple or Google"
+    },
+    {
+      "topic": "signin",
+      "claim": "Frontline members can sign in with a username and password, then enter a verification code sent to their email address.",
+      "needs": [
+        "username",
+        "password",
+        "access to email inbox"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212681477-Sign-in-to-Slack",
+      "heading": "Sign in with a username"
+    },
+    {
+      "topic": "signin",
+      "claim": "If the workspace or org requires 2FA, you also need to provide a six-digit authentication code to sign in.",
+      "needs": [
+        "2FA code"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212681477-Sign-in-to-Slack",
+      "heading": "Sign in to Slack (intro note)"
+    },
+    {
+      "topic": "second-step",
+      "claim": "With 2FA on, you enter your password and a verification code each time you sign in, and you need access to your mobile phone.",
+      "needs": [
+        "password",
+        "mobile phone"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/204509068-Set-up-two-factor-authentication",
+      "heading": "How 2FA works:"
+    },
+    {
+      "topic": "second-step",
+      "claim": "2FA codes can come from an authentication app (most TOTP apps work) or by SMS text message.",
+      "needs": [
+        "authenticator app or phone number (SMS)"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/204509068-Set-up-two-factor-authentication",
+      "heading": "How 2FA works: / Turn on 2FA"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Owners can require authenticator apps only, so SMS may not be available as a 2FA method.",
+      "needs": [
+        "authenticator app"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212221668-Mandatory-workspace-two-factor-authentication",
+      "heading": "Turn on mandatory 2FA"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Slack does not support U2F security keys yet.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/204509068-Set-up-two-factor-authentication",
+      "heading": "Step 1: Download and install an authentication app"
+    },
+    {
+      "topic": "second-step",
+      "claim": "2FA is optional for individuals unless the workspace makes it mandatory; on paid subscriptions owners and admins must use 2FA. People who do not set up mandatory 2FA within 24 hours are signed out until they set it up.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212221668-Mandatory-workspace-two-factor-authentication",
+      "heading": "How 2FA works / Turn on mandatory 2FA"
+    },
+    {
+      "topic": "second-step",
+      "claim": "If you belong to several workspaces, 2FA must be set up separately for each account.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/204509068-Set-up-two-factor-authentication",
+      "heading": "Use 2FA with multiple workspaces"
+    },
+    {
+      "topic": "second-step",
+      "claim": "When SSO is used, 2FA should be set up through the identity provider, and Slack's own 2FA turns off when a member connects their SSO account.",
+      "needs": [
+        "identity provider 2FA"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212221668-Mandatory-workspace-two-factor-authentication",
+      "heading": "Use 2FA with single sign-on"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lose your phone or delete your authentication app, you can sign in with one of your backup codes; each code works only once.",
+      "needs": [
+        "password",
+        "backup code"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/204509068-Set-up-two-factor-authentication",
+      "heading": "Backup codes"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Backup codes are given when you set up 2FA and can also be viewed later on your Account page.",
+      "needs": [
+        "signed-in session (to view codes)"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/204509068-Set-up-two-factor-authentication",
+      "heading": "Backup codes"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you have a new phone or no backup codes, a workspace owner or admin can manually disable 2FA on your account.",
+      "needs": [
+        "workspace owner or admin"
+      ],
+      "slow": "support",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/204509068-Set-up-two-factor-authentication",
+      "heading": "Locked out?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Owners and admins can temporarily turn off 2FA for a locked-out person, who is then asked to set up 2FA again at the next sign-in.",
+      "needs": [
+        "workspace owner or admin"
+      ],
+      "slow": "support",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212221668-Mandatory-workspace-two-factor-authentication",
+      "heading": "Restore access for people who are locked out"
+    },
+    {
+      "topic": "recovery",
+      "claim": "A workspace owner who cannot sign in must contact the workspace primary owner; only the primary owner can turn off 2FA for owners, and only owners can turn it off for admins.",
+      "needs": [
+        "workspace primary owner"
+      ],
+      "slow": "support",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/204509068-Set-up-two-factor-authentication",
+      "heading": "Locked out?"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "To reset a forgotten password you enter your email at slack.com/signin, enter the code sent to your inbox, then add a new password from account settings via an emailed link.",
+      "needs": [
+        "access to email inbox"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/201909068-Reset-your-password",
+      "heading": "Reset your password / Add a password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you lost access to your account's email inbox, you cannot reset the password yourself; an owner or admin can update the email address on your account, but admins cannot reset or change passwords.",
+      "needs": [
+        "workspace owner or admin"
+      ],
+      "slow": "support",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/201909068-Reset-your-password",
+      "heading": "I lost access to the email address on my account"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you forget your password you can use password-free sign-in with an email code and then set a new password.",
+      "needs": [
+        "access to email inbox"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212681477-Sign-in-to-Slack",
+      "heading": "You forgot your password"
+    },
+    {
+      "topic": "sessions",
+      "claim": "If you are already signed in on desktop, you can sign in on a mobile device by scanning a QR code from the desktop app (Sign in on mobile).",
+      "needs": [
+        "signed-in desktop app"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212681477-Sign-in-to-Slack",
+      "heading": "Sign in with a username (Tip)"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Removing a passkey in account settings signs you out and you are prompted to sign in again.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://slack.com/intl/en-gb/help/articles/212681477-Sign-in-to-Slack",
+      "heading": "Manage your passkeys"
+    }
+  ],
+  "not_found": [
+    "A statement that access cannot be recovered at all (no-recovery) was not found; the pages only say you must have email inbox access to reset a password yourself",
+    "Recovery through Slack Support for a 2FA lockout (the Locked out? section only points to workspace owners/admins; the sign-in page has a generic 'Let us know' support link)",
+    "Any waiting period for 2FA or account recovery",
+    "Recovery email/phone, trusted contacts, or ID document upload",
+    "Whether a signed-in device can approve a new sign-in (push approval); only the desktop QR-code sign-in for mobile was found",
+    "Whether a passkey satisfies 2FA or replaces the password plus code"
+  ],
+  "fetch_problems": [
+    "https://slack.com/help/articles/212681477-Sign-in-to-Slack, /204509068-Set-up-two-factor-authentication, /212221668-...: Defuddle failed with too many redirects (>5); WebFetch returned HTTP 429. The same articles were read under https://slack.com/intl/en-gb/help/articles/... (UK English edition), so wording may differ slightly from the US edition",
+    "https://slack.com/intl/en-gb/help/articles/360033778714-...: read, but it is about mobile passcodes for Enterprise orgs, not passkeys; no claims taken from it"
+  ]
+}

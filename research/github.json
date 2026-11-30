@@ -1,0 +1,238 @@
+{
+  "service": "GitHub",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "With 2FA enabled, after signing in with your password you complete sign-in with an authentication code, a GitHub Mobile notification, or a security key.",
+      "needs": ["password", "one 2FA method (authenticator app code, SMS code, GitHub Mobile, or security key)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/accessing-github-using-two-factor-authentication",
+      "heading": "Performing 2FA when signing in to the website"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passkey satisfies both the password and 2FA requirements, so sign-in can be completed in a single step without typing the password.",
+      "needs": ["passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/authenticating-with-a-passkey/about-passkeys",
+      "heading": "About passkeys"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passkey registered on a phone can be used to sign in on a nearby device by scanning a QR code or triggering a push notification to the phone.",
+      "needs": ["phone with a passkey", "nearby device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/authenticating-with-a-passkey/about-passkeys",
+      "heading": "About authenticators"
+    },
+    {
+      "topic": "signin",
+      "claim": "Passkeys can be synced through cloud-backed services (Apple, Android, password managers) so they are usable on other devices on the same service, while device-bound passkeys cannot be backed up or moved.",
+      "needs": ["synced passkey (e.g. iCloud, Google, password manager)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/authenticating-with-a-passkey/about-passkeys",
+      "heading": "About passkeys / About authenticators"
+    },
+    {
+      "topic": "signin",
+      "claim": "If 2FA is not enabled, GitHub may ask for additional verification when you sign in for the first time from a new or unrecognized device; using a passkey skips the email verification of a new device.",
+      "needs": ["password", "access to email (new device verification)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/about-two-factor-authentication",
+      "heading": "About two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "2FA is first set up with a TOTP authenticator app or SMS; after that, security keys, passkeys, and GitHub Mobile can be added as additional methods.",
+      "needs": ["authenticator app or phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication",
+      "heading": "Configuring two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "GitHub strongly recommends a TOTP app as the main method and security keys as backups instead of SMS, and recommends cloud-based TOTP apps that can be restored if you lose your device.",
+      "needs": ["authenticator app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication",
+      "heading": "Configuring two-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "GitHub Mobile can be used for 2FA after a TOTP app or SMS is configured; any mobile device signed in to GitHub Mobile with push notifications on can approve or reject sign-in attempts.",
+      "needs": ["signed-in phone (GitHub Mobile)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication",
+      "heading": "Configuring two-factor authentication using GitHub Mobile"
+    },
+    {
+      "topic": "second-step",
+      "claim": "When you enable 2FA you must download and save recovery codes; there are 16 one-time codes, and generating a new set invalidates the old ones.",
+      "needs": ["recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication-recovery-methods",
+      "heading": "About the recovery codes file / Generating a new set of recovery codes"
+    },
+    {
+      "topic": "second-step",
+      "claim": "After 2FA is first configured, the account enters a 28-day check-up period that ends when you successfully perform 2FA; otherwise you are asked to perform 2FA in an existing session on day 28.",
+      "needs": [],
+      "slow": "none",
+      "wait": "28 days",
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication",
+      "heading": "Configuring two-factor authentication"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lose access to your phone, you can authenticate with one of your 2FA recovery codes (under \"More options\" > \"2FA recovery code\" after entering username and password).",
+      "needs": ["password", "recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials",
+      "heading": "Using a two-factor authentication recovery code"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "A registered passkey can be used to regain access without knowing the password.",
+      "needs": ["passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials",
+      "heading": "Authenticating with a passkey"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "A security key configured for 2FA can be used to regain access.",
+      "needs": ["password", "security key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials",
+      "heading": "Authenticating with a security key"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lose your TOTP app or phone number, a code sent to your fallback number can be used to regain access.",
+      "needs": ["password", "fallback phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials",
+      "heading": "Authenticating with a fallback number"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you delete your authenticator app after configuring 2FA, you need a recovery code; many TOTP apps support cloud backup that can be restored on a different device.",
+      "needs": ["recovery codes or authenticator app backup"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/accessing-github-using-two-factor-authentication",
+      "heading": "Generating a code through a TOTP application"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you no longer have access to GitHub Mobile, you can still sign in with security keys or a TOTP app; if you lose a security key, you can still use your phone's code.",
+      "needs": ["another configured 2FA method"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication",
+      "heading": "Configuring two-factor authentication using GitHub Mobile / using a security key"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you know your password but have no 2FA method or recovery codes, you can start account recovery: verify your email with a one-time password, then verify with a previously used device, an SSH key, or a personal access token; GitHub Support reviews the request and replies by email within three business days.",
+      "needs": ["password", "verified email", "previously signed-in device, SSH key, or personal access token"],
+      "slow": "support",
+      "wait": "within three business days",
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials",
+      "heading": "Authenticating with a verified device, SSH token, or personal access token"
+    },
+    {
+      "topic": "recovery",
+      "claim": "During the 3-5 day waiting period of an account recovery request, you can still use your 2FA credentials or recovery codes to regain access.",
+      "needs": ["2FA method or recovery codes"],
+      "slow": "days",
+      "wait": "3-5 day waiting period",
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials",
+      "heading": "Authenticating with a verified device, SSH token, or personal access token"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you have lost your password, your 2FA credentials, and your recovery codes, you can start a recovery request from the password reset email and verify with a previously used device, an SSH key, or a personal access token; GitHub Support replies within three business days.",
+      "needs": ["access to account email", "previously signed-in device, SSH key, or personal access token"],
+      "slow": "support",
+      "wait": "within three business days",
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials",
+      "heading": "Recovering without your password or two-factor authentication credentials"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Recovery methods that can be set up in advance are the recovery codes file, SSH keys, personal access tokens, and verified devices.",
+      "needs": ["recovery codes", "SSH key", "personal access token", "verified device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication-recovery-methods",
+      "heading": "Configuring two-factor authentication recovery methods"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "To reset a forgotten password you request a reset email (link valid for 3 hours), and if 2FA is on you must also use a passkey or security key, GitHub Mobile, a TOTP or SMS code, or a recovery code.",
+      "needs": ["access to account email", "one 2FA method or recovery code"],
+      "slow": "none",
+      "wait": "reset link must be used within 3 hours",
+      "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/updating-your-github-access-credentials",
+      "heading": "Requesting a new password"
+    },
+    {
+      "topic": "sessions",
+      "claim": "GitHub asks for a 2FA code again only if you logged out, use a new device, perform a sensitive action, or your session expires.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/accessing-github-using-two-factor-authentication",
+      "heading": "Performing 2FA when signing in to the website"
+    },
+    {
+      "topic": "sessions",
+      "claim": "A device you have used to sign in to the account before can be chosen as the verification factor in account recovery (\"Verify with this device\").",
+      "needs": ["previously signed-in device"],
+      "slow": "support",
+      "wait": "within three business days",
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials",
+      "heading": "Authenticating with a verified device, SSH token, or personal access token"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Command-line access uses a personal access token or SSH key, and enabling 2FA does not change SSH authentication.",
+      "needs": ["personal access token or SSH key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/accessing-github-using-two-factor-authentication",
+      "heading": "Using two-factor authentication with the command line"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If you have exhausted your recovery options, you can unlink your email address from the locked account so it can be linked to a new or existing account; the page describes this as the path when you are unable to recover access.",
+      "needs": ["access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://docs.github.com/en/account-and-profile/how-tos/account-management/unlinking-your-email-address-from-a-locked-account",
+      "heading": "Unlinking your email address from a locked account (page summary) / Unlinking your email address (on the recovery page)"
+    }
+  ],
+  "not_found": [
+    "An explicit sentence that GitHub Support cannot restore a 2FA-locked account (the extracted text of the recovery page did not contain such a warning; a callout may have been dropped by the extractor, so this is unverified)",
+    "Whether 2FA is mandatory for all personal accounts (the pages read only say GitHub strongly urges enabling it and that organizations can require it)",
+    "Recovery through trusted contacts or identity documents",
+    "Explicit statement that the 3-5 day waiting period and the three-business-day support review are the same or different timers (both appear on the same page)"
+  ],
+  "fetch_problems": []
+}

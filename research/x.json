@@ -1,0 +1,340 @@
+{
+  "read_via": "browser",
+  "service": "X",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "With two-factor authentication on, logging in requires your password plus a secondary method: a code, a login confirmation via an app, or a physical security key.",
+      "needs": ["password", "one 2FA method"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "heading": "How to use two-factor authentication (introduction)"
+    },
+    {
+      "topic": "signin",
+      "claim": "When logging in with 2FA, X prompts for the 2FA method used at your previous login and offers \"Choose a different two-factor authentication method\".",
+      "needs": ["password", "one 2FA method"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "heading": "How to verify your login"
+    },
+    {
+      "topic": "signin",
+      "claim": "To start using Google sign-in with an existing X account, you must choose the Google account whose email matches the X account; a Google account with a different email creates a new X account.",
+      "needs": ["Google account with the same email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/sso",
+      "heading": "How to start using Google SSO with an existing X account"
+    },
+    {
+      "topic": "signin",
+      "claim": "Connecting Apple sign-in to an existing X account requires your Apple ID and password and then verifying your identity with X (a phone number or a different verification method).",
+      "needs": ["Apple ID and password", "phone number or other verification method"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/sso",
+      "heading": "How to start using Apple SSO with an existing X account"
+    },
+    {
+      "topic": "signin",
+      "claim": "If you use Google or Apple sign-in and have no X password, settings such as disconnecting SSO ask for a password, which you must first create via \"Forgot password\".",
+      "needs": ["access to account email or phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/sso",
+      "heading": "Prompt is requesting a password"
+    },
+    {
+      "topic": "second-step",
+      "claim": "X offers three 2FA methods: text message, authentication app, or security key.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "heading": "How to verify your login"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Since March 20, 2023, text message 2FA is not supported for non-Premium subscribers, and its availability for Premium may vary by country and carrier.",
+      "needs": ["X Premium subscription", "phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "heading": "How to use two-factor authentication (Note)"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Enrolling in any 2FA method requires your password and a confirmed email address on the account (confirmed with an emailed code if not already).",
+      "needs": ["password", "access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "heading": "How to verify your login"
+    },
+    {
+      "topic": "second-step",
+      "claim": "The authentication app method works with any TOTP app (for example Google Authenticator, Authy, Duo Mobile, 1Password), linked by scanning a QR code.",
+      "needs": ["authenticator app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "heading": "To sign up via authentication app on iOS"
+    },
+    {
+      "topic": "second-step",
+      "claim": "A security key can be your sole 2FA method; X no longer requires another backup method alongside it.",
+      "needs": ["security key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "heading": "To sign up via Security key on iOS"
+    },
+    {
+      "topic": "second-step",
+      "claim": "After setting up text message 2FA, X shows a backup code and recommends saving it in case you lose your phone or change your number.",
+      "needs": ["recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "heading": "To sign up via text message on iOS"
+    },
+    {
+      "topic": "second-step",
+      "claim": "A backup code is generated automatically when you turn on 2FA in the iOS or Android app, and you can generate more on x.com or in the app; up to five can be active at once.",
+      "needs": ["signed-in session"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "heading": "Using backup codes"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Backup codes must be used in the order they were generated; using one out of order invalidates all previously generated codes.",
+      "needs": ["recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "heading": "Using backup codes (Note)"
+    },
+    {
+      "topic": "second-step",
+      "claim": "With 2FA on, logging in to other devices or apps that ask for your X password requires a temporary password (sent by SMS or generated in settings) instead of your usual password.",
+      "needs": ["temporary password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "heading": "Temporary passwords"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lost your phone and generated a backup code, you can enter the backup code to access your account and update your Mobile settings.",
+      "needs": ["password", "recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "heading": "I lost my phone"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lost your phone, are no longer logged in, and have no active backup code, X says to contact its support team for assistance.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "heading": "I lost my phone"
+    },
+    {
+      "topic": "sessions",
+      "claim": "If SMS is your only 2FA method and you are still logged in, removing your phone in Mobile settings on x.com turns 2FA off automatically.",
+      "needs": ["signed-in session on x.com"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "heading": "I lost my phone (Note)"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Without your old phone, you can turn off 2FA from x.com if you have an existing open web session; otherwise you can log in on x.com with a backup code.",
+      "needs": ["signed-in session on x.com or recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "heading": "I bought a new phone"
+    },
+    {
+      "topic": "sessions",
+      "claim": "A logged-in X iOS or Android app can show a login code via Settings > Account > Security > Login code generator.",
+      "needs": ["signed-in X mobile app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "heading": "How to generate a code on the X for iOS and X for Android apps"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "For a new iPhone, X recommends an encrypted backup to keep the app key; iCloud backups alone typically do not preserve it, so you may need to log back in with a temporary password.",
+      "needs": ["encrypted device backup"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "heading": "I bought a new phone"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "SMS 2FA codes may be delayed; X says to wait at least two minutes before trying again.",
+      "needs": ["phone number (SMS)"],
+      "slow": "none",
+      "wait": "2 minutes",
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "heading": "I didn't receive the SMS code"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Resetting a forgotten password requires access to the phone number or email on the account; without either, you won't be able to recover the password and may need a new account.",
+      "needs": ["access to account email or phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/forgotten-or-lost-password-reset",
+      "heading": "How to reset a lost or forgotten X password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "The password reset code sent by email or text is valid for 60 minutes.",
+      "needs": ["access to account email or phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/forgotten-or-lost-password-reset",
+      "heading": "How to reset a lost or forgotten password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If your account is enrolled in login verification (2FA), password reset by text message is not available and you can only reset through email.",
+      "needs": ["access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/forgotten-or-lost-password-reset",
+      "heading": "How to reset a lost or forgotten password (Note)"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Resetting the password logs you out of all active X sessions.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/forgotten-or-lost-password-reset",
+      "heading": "How to reset a lost or forgotten password (Note)"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Phone number reset does not work if more than one X account is associated with that number.",
+      "needs": ["phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/forgotten-or-lost-password-reset",
+      "heading": "Start with your phone number"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "A \"Locked out!\" error after login attempts clears on its own after about an hour.",
+      "needs": [],
+      "slow": "none",
+      "wait": "about 1 hour",
+      "url": "https://help.x.com/en/managing-your-account/log-in-issues",
+      "heading": "I try to log in and I get a \"Locked out!\" error message."
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you forgot the password, lost access to the account email, and have no mobile number on the account, X says to contact support and that it may be able to help.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/log-in-issues",
+      "heading": "I think my account has been hacked!"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "Without an email or phone number to verify identity, X says recovery options are limited, though knowing your username may let it help.",
+      "needs": ["username"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/forgotten-or-lost-password-reset",
+      "heading": "How do I reset my X password without email or a phone number?"
+    },
+    {
+      "topic": "passkey",
+      "claim": "X supports passkeys on iOS and Android; a passkey is optional and not required for login.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/how-to-use-passkey",
+      "heading": "FAQs"
+    },
+    {
+      "topic": "passkey",
+      "claim": "Adding a passkey requires being logged in to the X app and entering your password.",
+      "needs": ["signed-in X app", "password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/how-to-use-passkey",
+      "heading": "Enabling a passkey"
+    },
+    {
+      "topic": "passkey",
+      "claim": "The passkey's private key stays on your device and is never shared with X; on iOS, passkeys sync across devices signed in to the same iCloud account via iCloud Keychain.",
+      "needs": ["iCloud account"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/how-to-use-passkey",
+      "heading": "How can I use my current passkey for all of my devices?"
+    },
+    {
+      "topic": "passkey",
+      "claim": "If your device with the passkey is lost or stolen, you can still access your account with your password, and if all devices are lost, passkeys can be recovered through iCloud Keychain escrow.",
+      "needs": ["password or iCloud Keychain"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.x.com/en/managing-your-account/how-to-use-passkey",
+      "heading": "What happens if my device is stolen or lost?"
+    }
+  ],
+  "not_found": [
+    "Whether X Support can turn off 2FA for you (the pages only say to contact support; they neither promise nor rule it out)",
+    "Waiting time for X Support responses",
+    "Whether a 2FA code is still required after a password reset when 2FA is on (the reset page does not say)",
+    "Whether a new device triggers an email or other confirmation for logins without 2FA",
+    "Login by QR code (none of the pages read mention it)",
+    "Whether passkeys sync on Android (via Google Password Manager); the passkey page only describes iCloud Keychain",
+    "Whether passkey login skips 2FA",
+    "How long backup codes stay valid (only that up to five can be active and order matters)"
+  ],
+  "fetch_problems": [
+    {
+      "url": "https://help.x.com/en/managing-your-account/two-factor-authentication",
+      "problem": "automated fetch: HTTP 403 (Defuddle extraction and WebFetch both refused)"
+    },
+    {
+      "url": "https://help.x.com/en/managing-your-account/issues-with-login-authentication",
+      "problem": "automated fetch: HTTP 403 (Defuddle)"
+    },
+    {
+      "url": "https://help.x.com/en/managing-your-account/how-to-use-passkey",
+      "problem": "automated fetch: HTTP 403 (Defuddle)"
+    },
+    {
+      "url": "https://help.x.com/en/managing-your-account/forgotten-or-lost-password-reset",
+      "problem": "automated fetch: HTTP 403 (Defuddle)"
+    },
+    {
+      "url": "https://help.twitter.com/en/managing-your-account/two-factor-authentication",
+      "problem": "automated fetch: HTTP 403 (Defuddle; tried once as an alternative official domain)"
+    },
+    {
+      "url": "https://help.x.com/en/managing-your-account/how-to-log-in-to-x",
+      "problem": "browser: 404 page (guessed URL; does not exist)"
+    }
+  ]
+}

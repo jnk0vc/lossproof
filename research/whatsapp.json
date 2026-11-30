@@ -1,0 +1,256 @@
+{
+  "read_via": "browser",
+  "service": "WhatsApp",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "Creating or re-registering an account requires entering a 6-digit registration code sent by SMS or phone call to confirm you own the phone number.",
+      "needs": ["phone number (SMS or voice call)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/506595211487528/",
+      "heading": "About registration and two-step verification"
+    },
+    {
+      "topic": "signin",
+      "claim": "When re-registering an existing account, you may be able to receive the verification code by email if you previously added and verified an email address; no active SIM is needed for this.",
+      "needs": ["verified email added in advance", "access to that email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1082491466048496/?cms_platform=web&locale=en_US",
+      "heading": "How to log in using an email verification code"
+    },
+    {
+      "topic": "signin",
+      "claim": "Email verification is not available for first-time registration; first-time codes come only by SMS or phone call.",
+      "needs": ["phone number (SMS or voice call)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1082491466048496/?cms_platform=web&locale=en_US",
+      "heading": "How to log in using an email verification code (Note)"
+    },
+    {
+      "topic": "signin",
+      "claim": "The account email can only be changed from within WhatsApp while logged in on an active device, not during registration.",
+      "needs": ["signed-in WhatsApp device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1082491466048496/?cms_platform=web&locale=en_US",
+      "heading": "If you can't access your email"
+    },
+    {
+      "topic": "signin",
+      "claim": "After you register your phone number on WhatsApp, all other devices logged into your WhatsApp account are automatically logged out.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/506595211487528/",
+      "heading": "About registration and two-step verification (Note)"
+    },
+    {
+      "topic": "signin",
+      "claim": "Once a passkey is set up, you can use it instead of an SMS code when verifying your identity, such as when registering your phone number or restoring your account.",
+      "needs": ["passkey on your device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1240827368203083/?cms_platform=android&locale=en_US",
+      "heading": "How do passkeys work on WhatsApp?"
+    },
+    {
+      "topic": "pin",
+      "claim": "Two-step verification is optional; when turned on you can choose your phone number, a password, or your email address for additional authentication, and WhatsApp is replacing the 6-digit PIN with a password.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/506595211487528/",
+      "heading": "About registration and two-step verification"
+    },
+    {
+      "topic": "pin",
+      "claim": "After re-registering an existing account, there may be a delay before you can turn on two-step verification.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/506595211487528/",
+      "heading": "About registration and two-step verification"
+    },
+    {
+      "topic": "pin",
+      "claim": "If you can't remember your two-step verification password, you can tap \"Verify another way\" and get a code by email, SMS, or voice call instead (Android instructions).",
+      "needs": ["access to email or phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/2183055648554771/?cms_platform=android&locale=en_US",
+      "heading": "Use another method"
+    },
+    {
+      "topic": "pin",
+      "claim": "If you can't complete two-step verification, an option to reset your account unlocks after a few days, and this reset can't be undone.",
+      "needs": [],
+      "slow": "days",
+      "wait": "a few days",
+      "url": "https://faq.whatsapp.com/2183055648554771/?cms_platform=android&locale=en_US",
+      "heading": "Reset your account"
+    },
+    {
+      "topic": "pin",
+      "claim": "Resetting the account less than 30 days after your last login deletes messages received since that login but keeps your profile; after more than 30 days it deletes your messages and profile permanently.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/2183055648554771/?cms_platform=android&locale=en_US",
+      "heading": "Reset your account (Note)"
+    },
+    {
+      "topic": "pin",
+      "claim": "While logged in, you can create a new two-step verification password without entering the old one.",
+      "needs": ["signed-in WhatsApp device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/2183055648554771/?cms_platform=android&locale=en_US",
+      "heading": "Change your password"
+    },
+    {
+      "topic": "pin",
+      "claim": "If a previous owner of your new number set up two-step verification with an email, you must wait seven days after registering before you can reset the two-step verification method.",
+      "needs": [],
+      "slow": "days",
+      "wait": "7 days",
+      "url": "https://faq.whatsapp.com/1082491466048496/?cms_platform=web&locale=en_US",
+      "heading": "Reset your two-step verification method for a previously owned number"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If your phone is lost or stolen, WhatsApp says to ask your mobile provider to block the SIM, get a new SIM with the same number, and re-register WhatsApp with it.",
+      "needs": ["replacement SIM with the same number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1007324800132703/?cms_platform=android&locale=en_US",
+      "heading": "How to recover a WhatsApp account from a lost or stolen device"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "The lost-or-stolen page says it's not possible to recover an account without a SIM card with the same phone number.",
+      "needs": ["SIM with the same phone number"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1007324800132703/?cms_platform=android&locale=en_US",
+      "heading": "How to recover a WhatsApp account from a lost or stolen device"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Once you re-register, the lost or stolen device is automatically logged out of your account.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1007324800132703/?cms_platform=android&locale=en_US",
+      "heading": "How to recover a WhatsApp account from a lost or stolen device"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "WhatsApp can't deactivate your account for you because it can't verify you own the number, and remote deactivation from another device is not possible.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1007324800132703/?cms_platform=android&locale=en_US",
+      "heading": "How to recover a WhatsApp account from a lost or stolen device (Note)"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "You cannot log out of your WhatsApp account using WhatsApp Web or desktop.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1007324800132703/?cms_platform=android&locale=en_US",
+      "heading": "How to recover a WhatsApp account from a lost or stolen device (Note)"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lose the SIM and start using a new SIM, you might stay logged in for a short period, but you must use the change number feature to move your account to the new number.",
+      "needs": ["signed-in WhatsApp device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1007324800132703/?cms_platform=android&locale=en_US",
+      "heading": "SIM card is inactive or you no longer own the SIM card linked with your WhatsApp account"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "You can link up to four devices, but you still need your primary device to register the account and link new devices.",
+      "needs": ["primary phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/378279804439436/?cms_platform=web",
+      "heading": "About linked devices"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "The link-a-device page says you must log in to WhatsApp on your primary phone every 14 days to keep linked devices connected.",
+      "needs": ["primary phone used every 14 days"],
+      "slow": "days",
+      "wait": "14 days",
+      "url": "https://faq.whatsapp.com/1317564962315842/?cms_platform=android&locale=en_US",
+      "heading": "How to link a device"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "The linked devices page says WhatsApp automatically disconnects linked devices after 30 days of inactivity.",
+      "needs": [],
+      "slow": "days",
+      "wait": "30 days",
+      "url": "https://faq.whatsapp.com/378279804439436/?cms_platform=web",
+      "heading": "Keep your account safer"
+    },
+    {
+      "topic": "linked-devices",
+      "claim": "Linking a device requires scanning its QR code with the primary phone (or using your phone number), after verifying with the phone's biometrics or unlock PIN; WhatsApp Web may also ask for a passkey.",
+      "needs": ["primary phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://faq.whatsapp.com/1317564962315842/?cms_platform=android&locale=en_US",
+      "heading": "Linking your device"
+    }
+  ],
+  "not_found": [
+    "Any WhatsApp support contact path for a lost account (none of the pages read offer one; they say WhatsApp can't verify ownership)",
+    "Exact number of days before the \"Reset account\" option unlocks (the Android page says \"a few days\"; only the previously-owned-number case states seven days)",
+    "Whether linked devices keep working when the primary phone is lost but the account is not re-registered (the 14-day and 30-day rules are on different pages and do not say which applies)",
+    "Where WhatsApp passkeys are stored or whether they sync (the About passkeys page does not say)",
+    "Whether the phone number second-step method in two-step verification is SMS or call",
+    "How long the email verification code is valid (only \"a short time\")"
+  ],
+  "fetch_problems": [
+    {
+      "url": "https://faq.whatsapp.com/585667085685460/?locale=en_US",
+      "problem": "automated fetch: Redirected to https://faq.whatsapp.com/506595211487528/ (About registration and two-step verification); extractor returned success:false with empty content (page body appears to be rendered by JavaScript)"
+    },
+    {
+      "url": "https://faq.whatsapp.com/1082491466048496/?locale=en_US",
+      "problem": "automated fetch: About email verification codes and resetting two-step verification: success:false, empty content"
+    },
+    {
+      "url": "https://faq.whatsapp.com/778359682674722/?locale=en_US",
+      "problem": "automated fetch: How to verify your phone number: redirected to a Japanese page (684051319521343, cms_platform=android); success:false, empty content"
+    },
+    {
+      "url": "https://faq.whatsapp.com/1197347060992858/?locale=en_US",
+      "problem": "automated fetch: About changing phones: success:false, empty content"
+    },
+    {
+      "url": "https://faq.whatsapp.com/1007324800132703/?cms_platform=android&locale=en_US",
+      "problem": "automated fetch: How to recover a WhatsApp account from a lost or stolen device: success:false, empty content"
+    },
+    {
+      "url": "https://faq.whatsapp.com/1317564962315842/?cms_platform=android&locale=en_US",
+      "problem": "automated fetch: How to link a device: success:false, empty content"
+    },
+    {
+      "url": "https://faq.whatsapp.com/2183055648554771/?cms_platform=web&locale=en_US",
+      "problem": "browser: with the Web platform selected the body showed only the intro line; reopened with cms_platform=android, where the steps appeared"
+    },
+    {
+      "url": "https://faq.whatsapp.com/1920866721452534/?cms_platform=web&locale=en_US",
+      "problem": "browser: How to manage two-step verification settings showed only a one-line intro (steps hidden behind platform selection); no claims taken from it"
+    }
+  ]
+}

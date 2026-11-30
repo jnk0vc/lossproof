@@ -1,0 +1,360 @@
+{
+  "service": "Google Account",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "After 2-Step Verification is set up, you can sign in with your password plus a second step.",
+      "needs": [
+        "password",
+        "second step"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185839?hl=en",
+      "heading": "Turn on 2-Step Verification"
+    },
+    {
+      "topic": "signin",
+      "claim": "After 2-Step Verification is set up, you can sign in with a passkey alone, and the passkey bypasses the second step.",
+      "needs": [
+        "passkey (device with screen lock)"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185839?hl=en",
+      "heading": "Verify it's you with a second step"
+    },
+    {
+      "topic": "signin",
+      "claim": "Creating a passkey opts you in to passkey-first, password-less sign-in by default; this can be turned off with the 'Skip password when possible' setting.",
+      "needs": [
+        "passkey"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/13548313?hl=en",
+      "heading": "Sign in with a password instead of a passkey"
+    },
+    {
+      "topic": "signin",
+      "claim": "You can sign in on a computer by scanning a QR code with a phone that holds a passkey and verifying with fingerprint, face or PIN; Bluetooth must be on.",
+      "needs": [
+        "phone with passkey",
+        "Bluetooth"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/13548313?hl=en",
+      "heading": "Sign in on your computer with your phone's passkey"
+    },
+    {
+      "topic": "signin",
+      "claim": "On an Android device you can sign in again with the passkey for up to 6 hours after signing out; after that you need another method.",
+      "needs": [
+        "passkey on Android device"
+      ],
+      "slow": "none",
+      "wait": "6 hours",
+      "url": "https://support.google.com/accounts/answer/13548313?hl=en",
+      "heading": "Sign in with a passkey"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Google prompts are push notifications to a signed-in Android phone, or an iPhone with the Gmail, Google Photos, YouTube or Google app signed in, where you tap Yes or No.",
+      "needs": [
+        "signed-in phone"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185839?hl=en",
+      "heading": "Use Google prompts"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Passkeys and hardware security keys can be used to verify it's you.",
+      "needs": [
+        "passkey or hardware security key"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185839?hl=en",
+      "heading": "Use other verification methods"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Google Authenticator or another verification code app can generate one-time codes without internet or mobile service.",
+      "needs": [
+        "authenticator app"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185839?hl=en",
+      "heading": "Use other verification methods"
+    },
+    {
+      "topic": "second-step",
+      "claim": "A 6-digit code can be sent by text message or voice call to a phone number you provided.",
+      "needs": [
+        "phone number (SMS or voice call)"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185839?hl=en",
+      "heading": "Use other verification methods"
+    },
+    {
+      "topic": "second-step",
+      "claim": "In certain cases Google requires scanning a QR code with your mobile device to verify your phone number.",
+      "needs": [
+        "mobile phone"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185839?hl=en",
+      "heading": "Use other verification methods"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Printable or downloadable 8-digit backup codes can be used for the second step if you lose your phone; each code works once and a new set of 10 can be made at any time.",
+      "needs": [
+        "backup code"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1187538?hl=en",
+      "heading": "Sign in with backup codes"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Google decides which specific second step to ask for when you sign in with a password.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185839?hl=en",
+      "heading": "Verify it's you with a second step"
+    },
+    {
+      "topic": "second-step",
+      "claim": "A newly added 2-Step Verification phone number may take up to 7 days to be trusted, and a trusted passkey or security key can speed this up.",
+      "needs": [
+        "phone number"
+      ],
+      "slow": "days",
+      "wait": "up to 7 days",
+      "url": "https://support.google.com/accounts/answer/185839?hl=en",
+      "heading": "Verify it's you with a second step"
+    },
+    {
+      "topic": "second-step",
+      "claim": "A newly created passkey may not be available at sign-in for 7 days.",
+      "needs": [
+        "passkey"
+      ],
+      "slow": "days",
+      "wait": "7 days",
+      "url": "https://support.google.com/accounts/answer/13548313?hl=en",
+      "heading": "Set up passkeys"
+    },
+    {
+      "topic": "second-step",
+      "claim": "With Advanced Protection, a security key becomes the required second step, and only a backup security key can replace a lost one.",
+      "needs": [
+        "security key"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185834?hl=en",
+      "heading": "My security key was lost or stolen"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If your primary phone is lost you can verify with another signed-in phone, another 2-Step Verification phone number, a saved backup code, a hardware security key, or a passkey on another device.",
+      "needs": [
+        "another signed-in phone",
+        "another phone number",
+        "backup code",
+        "security key",
+        "passkey on another device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185834?hl=en",
+      "heading": "My phone was lost or stolen"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Google recommends signing out of the lost or stolen phone and changing your Google Account password.",
+      "needs": [
+        "access to another signed-in device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185834?hl=en",
+      "heading": "My phone was lost or stolen"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "You can ask your carrier to move your phone number to a new phone or SIM card.",
+      "needs": [
+        "carrier",
+        "same phone number"
+      ],
+      "slow": "visit",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185834?hl=en",
+      "heading": "My phone was lost or stolen"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If a device holding a passkey is lost, sign in on a device you can still access and remove that passkey.",
+      "needs": [
+        "another signed-in device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/13548313?hl=en",
+      "heading": "Fix a problem with a lost or missing passkey"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you have no other second step, use the account recovery page and answer questions; Google says it can take 3-5 business days to confirm it's you.",
+      "needs": [
+        "answers to recovery questions",
+        "reachable email or phone"
+      ],
+      "slow": "days",
+      "wait": "3-5 business days",
+      "url": "https://support.google.com/accounts/answer/185834?hl=en",
+      "heading": "If you don't have another second step or forgot your password"
+    },
+    {
+      "topic": "recovery",
+      "claim": "During recovery you may be asked for a reachable email or phone number and a code sent to it.",
+      "needs": [
+        "email address or phone number"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185834?hl=en",
+      "heading": "If you don't have another second step or forgot your password"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Recovery tips: answer as many questions as possible, guess the most recent password, and use a familiar device, browser and location.",
+      "needs": [
+        "familiar device",
+        "previous password"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/7299973?hl=en",
+      "heading": "Tips to complete account recovery steps"
+    },
+    {
+      "topic": "recovery",
+      "claim": "A recovery email address or phone number can be used to get back in if you forget your password or can't sign in.",
+      "needs": [
+        "recovery email address",
+        "recovery phone number"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/7684753?hl=en",
+      "heading": "How recovery info is used"
+    },
+    {
+      "topic": "recovery",
+      "claim": "A recovery contact (another person's Google Account) can help you get back in; the invite is valid for 7 days and there is a 7-day period after acceptance before it can be used.",
+      "needs": [
+        "recovery contact"
+      ],
+      "slow": "days",
+      "wait": "7 days after the contact accepts",
+      "url": "https://support.google.com/accounts/answer/7684753?hl=en",
+      "heading": "How recovery info is used"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Changes to authentication or recovery factors may take up to 7 days to take effect unless sped up with a trusted passkey or security key.",
+      "needs": [],
+      "slow": "days",
+      "wait": "up to 7 days",
+      "url": "https://support.google.com/accounts/answer/7684753?hl=en",
+      "heading": "Why your authentication or recovery factor isn't available right away"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you can't sign in with a second step, use a device you marked as trusted and go to account recovery.",
+      "needs": [
+        "trusted device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185834?hl=en",
+      "heading": "You can't use a second step to sign in"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "To reset a forgotten password, follow the account recovery steps, answer questions to confirm it's your account, and an email is sent to you.",
+      "needs": [
+        "answers to recovery questions",
+        "email access"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/41078?hl=en",
+      "heading": "Reset your password"
+    },
+    {
+      "topic": "sessions",
+      "claim": "On a device where you checked 'Don't ask again on this computer', you might be able to sign in without a second step and then manage your verification methods.",
+      "needs": [
+        "previously trusted device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185834?hl=en",
+      "heading": "My phone was lost or stolen"
+    },
+    {
+      "topic": "sessions",
+      "claim": "A phone signed in to your Google Account can receive Google prompts and can be used to verify it's you when the primary phone is lost.",
+      "needs": [
+        "signed-in phone"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/185834?hl=en",
+      "heading": "My phone was lost or stolen"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Changing or resetting the password signs you out everywhere except devices used to verify sign-in, some third-party apps and home devices with access.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/41078?hl=en",
+      "heading": "What happens after you change your password"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If Google can't verify the account belongs to you you can try again, and if you still can't sign in Google suggests creating a replacement account.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/7299973?hl=en",
+      "heading": "What if I still can't sign in?"
+    }
+  ],
+  "not_found": [
+    "Whether 2-Step Verification is mandatory for personal Google Accounts (the pages read only describe turning it on)",
+    "Identity documents (ID upload) as a recovery method",
+    "Support contact or in-person visit for consumer account recovery (only 'contact your administrator' for work/school accounts)",
+    "A fixed waiting period for account recovery other than '3-5 business days' on the lost security key / no second step section",
+    "An explicit statement that the account can never be recovered in a specific situation"
+  ],
+  "fetch_problems": [
+    "https://support.google.com/accounts/answer/185833?hl=en was fetched expecting a lost-phone page but it is 'Sign in with app passwords' (not relevant; not used)"
+  ]
+}

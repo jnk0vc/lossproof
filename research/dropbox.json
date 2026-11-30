@@ -1,0 +1,349 @@
+{
+  "service": "Dropbox",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "With 2FA enabled, signing in requires your password plus a code sent to your phone (text message or authenticator app).",
+      "needs": ["password", "one 2FA method (SMS code or authenticator app code)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/issues-2-factor-authentication",
+      "heading": "How to troubleshoot 2-factor authentication issues (introduction)"
+    },
+    {
+      "topic": "signin",
+      "claim": "Dropbox emails a 6-digit one-time security code when you access your account from an unrecognized device or location, and also notifies your linked mobile or desktop device.",
+      "needs": ["access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/one-time-code",
+      "heading": "Why did I get an email about a one-time security code?"
+    },
+    {
+      "topic": "signin",
+      "claim": "If the correct password was entered, the one-time code also appears in the notification panel of the Dropbox mobile or desktop app, if installed.",
+      "needs": ["password", "signed-in Dropbox app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/one-time-code",
+      "heading": "What to do if you didn't receive an email with the one-time security code"
+    },
+    {
+      "topic": "signin",
+      "claim": "Logging in with a passkey bypasses any existing 2FA steps, including on team accounts where the admin requires 2FA.",
+      "needs": ["passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/passkey-log-in",
+      "heading": "Passkeys and 2-factor authentication"
+    },
+    {
+      "topic": "signin",
+      "claim": "To sign in with a passkey held on a different device, you scan the QR code shown on screen with the device that holds the passkey.",
+      "needs": ["device holding the passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/passkey-log-in",
+      "heading": "Log in with a passkey"
+    },
+    {
+      "topic": "signin",
+      "claim": "The passkey is stored locally on your devices; neither the passkey nor biometric data used to access it is stored on Dropbox servers.",
+      "needs": ["device holding the passkey"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/passkey-log-in",
+      "heading": "How to use a passkey to log in to your account (Important note)"
+    },
+    {
+      "topic": "signin",
+      "claim": "Adding a passkey on dropbox.com or in the mobile app requires entering your Dropbox account password.",
+      "needs": ["password", "signed-in session"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/passkey-log-in",
+      "heading": "How to set up a passkey"
+    },
+    {
+      "topic": "signin",
+      "claim": "If a team admin requires SSO, team members cannot create or use passkeys, and passkeys on teams only work after the admin enables them.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/passkey-log-in",
+      "heading": "How to set up a passkey / Enabling passkeys as an admin"
+    },
+    {
+      "topic": "second-step",
+      "claim": "2FA can only be set up on dropbox.com, and you first choose to receive codes by text message or an authenticator app (any TOTP app).",
+      "needs": ["password", "authenticator app or phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "How to turn on 2-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Text message 2FA is only available in select countries.",
+      "needs": ["phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "How to turn on 2-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Dropbox recommends adding a backup phone number that can receive text messages, so a code can be sent there if you lose your primary phone or authenticator app.",
+      "needs": ["backup phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "How to add a backup method for 2-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Turning on 2FA gives 10 eight-digit emergency backup codes, each usable once.",
+      "needs": ["recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "How to use an emergency backup code for 2-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Turning 2FA on or off resets the emergency backup codes, so the new codes must be saved after each change.",
+      "needs": ["recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "How to use an emergency backup code for 2-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Backup codes can be viewed again in Settings > Security > Recovery codes after entering your password.",
+      "needs": ["password", "signed-in session"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "How to find your backup codes"
+    },
+    {
+      "topic": "second-step",
+      "claim": "A security key (U2F or WebAuthn) can be added only after 2FA is set up with SMS or an authenticator app, so that a backup method exists.",
+      "needs": ["authenticator app or phone number (SMS)", "security key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "Where can I use my security key?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Security keys work only for signing in on dropbox.com in Chrome or Firefox, not in the Dropbox desktop or mobile apps.",
+      "needs": ["security key", "Chrome or Firefox"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "Where can I use my security key?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "If you already use 2FA, you can still verify with your existing method (SMS or authenticator app) instead of the passkey, which helps when you don't have the passkey.",
+      "needs": ["password", "one 2FA method"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/passkey-log-in",
+      "heading": "Passkeys and 2-factor authentication"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Having a passkey does not make the account more secure unless 2FA is also set up, because without 2FA the password alone can still log in.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/passkey-log-in",
+      "heading": "Passkeys and 2-factor authentication"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lost your phone, you can enter an emergency backup code via \"Having trouble getting a code?\" on the login screen.",
+      "needs": ["password", "recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/issues-2-factor-authentication",
+      "heading": "What if I lost my phone or changed my phone number?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lost your phone, you can have the code sent to a backup phone number added earlier.",
+      "needs": ["password", "backup phone number (SMS)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/issues-2-factor-authentication",
+      "heading": "What if I lost my phone or changed my phone number?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lost your phone, a recovery email added to the account can receive security codes or reset your password.",
+      "needs": ["recovery email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/issues-2-factor-authentication",
+      "heading": "What if I lost my phone or changed my phone number?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lost your phone, you can choose \"Send me a notification\" and approve the login on any connected device where you are logged in to Dropbox.",
+      "needs": ["password", "signed-in Dropbox desktop or mobile app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/issues-2-factor-authentication",
+      "heading": "What if I lost my phone or changed my phone number?"
+    },
+    {
+      "topic": "sessions",
+      "claim": "A computer running the Dropbox desktop app is a trusted device: clicking the globe icon in the taskbar/menu bar opens dropbox.com already logged in, where 2FA can be turned off or its number changed.",
+      "needs": ["computer signed in to the Dropbox desktop app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/issues-2-factor-authentication",
+      "heading": "What if I lost my phone or changed my phone number?"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Not being asked for a 2FA code usually means you are on a trusted device; trusted status can be revoked in Settings > Security.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/issues-2-factor-authentication",
+      "heading": "What if I'm not prompted to enter a 2-factor authentication code?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Dropbox recommends changing your password if you lost your phone.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "How to use an emergency backup code for 2-factor authentication"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If an SMS code is not delivered because your phone provider limits such messages, you can wait 24 hours and try again.",
+      "needs": ["phone number (SMS)"],
+      "slow": "days",
+      "wait": "24 hours",
+      "url": "https://help.dropbox.com/account-access/issues-2-factor-authentication",
+      "heading": "Why am I seeing a message about an invalid code?"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "To reset a forgotten password, you request a reset link from the login screen and it is sent to the account's email address.",
+      "needs": ["access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/security/password-reset",
+      "heading": "How to reset your Dropbox password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "The password cannot be reset or changed in the Dropbox mobile app; it must be done on dropbox.com in a browser.",
+      "needs": ["web browser"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/security/password-reset",
+      "heading": "How to change your Dropbox password on a phone or mobile device"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you know your password but lost access to your email, log in and immediately change the account email address.",
+      "needs": ["password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/lost-email-access",
+      "heading": "I know my Dropbox password but don't have access to my email address"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If your password has expired but you are still logged in on the desktop or mobile app, you can approve a notification there and update the account email, then reset the password via the new email.",
+      "needs": ["signed-in Dropbox desktop or mobile app", "access to a new email address"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/lost-email-access",
+      "heading": "My password has expired but I'm logged in on the Dropbox desktop or mobile app"
+    },
+    {
+      "topic": "recovery",
+      "claim": "A connected device cannot be used to update login details if you forgot your password or cannot access your email.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/lost-email-access",
+      "heading": "My password has expired but I'm logged in on the Dropbox desktop or mobile app"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you cannot access your registered email and have no verification code, you can fill out a self-serve account access recovery questionnaire via \"Having trouble getting a code?\"; answering as many questions correctly as possible lets you skip the code.",
+      "needs": ["knowledge of account details"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/one-time-code",
+      "heading": "What should I do if I can't access my registered email and I don't have a verification code?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you are not logged in on any Dropbox app and cannot access the account email, you contact Dropbox and complete a security questionnaire; if eligible, Dropbox may defer sending codes to the old email or extend the time before the password expires.",
+      "needs": ["security questionnaire answers"],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/lost-email-access",
+      "heading": "I don't have access to Dropbox on the desktop or mobile app"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If none of the lost-phone methods work, the page advises contacting Dropbox support.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/issues-2-factor-authentication",
+      "heading": "What if I lost my phone or changed my phone number?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "On Dropbox team accounts, a team admin can reset a member's 2FA method, for example after a phone number or device change.",
+      "needs": ["team admin"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/enable-2-factor-authentication",
+      "heading": "How to reset a team member's 2-factor authentication method"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If you forgot the password and cannot regain access to the account email through your email provider, you cannot reset the password or log in, and Dropbox cannot change the account email for you.",
+      "needs": ["access to account email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/lost-email-access",
+      "heading": "I still can't access my email account"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "When the account email cannot be recovered, the page says you may lose access to the existing account and can create a new Dropbox account with a different email.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://help.dropbox.com/account-access/lost-email-access",
+      "heading": "I still can't access my email account"
+    }
+  ],
+  "not_found": [
+    "Whether Dropbox Support can turn off 2FA for a personal account (the pages only say to contact support; they neither promise nor rule it out)",
+    "Waiting time for Dropbox support or for the recovery questionnaire review",
+    "Whether a 2FA code is required after a password reset when 2FA is on (the reset page does not mention 2FA)",
+    "Sign-in with Google or Apple accounts (no page read covered it)",
+    "Whether passkeys sync across devices via iCloud/Google/password managers (the pages only say passkeys are stored locally on your devices)",
+    "Whether SMS can be added only after an authenticator app or vice versa (the pages say you choose either one at setup; a backup phone can be added afterwards)",
+    "How long the emailed one-time code or password reset link stays valid"
+  ],
+  "fetch_problems": []
+}

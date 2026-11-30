@@ -1,0 +1,132 @@
+{
+  "service": "Google Authenticator",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "second-step",
+      "claim": "Google Authenticator generates one-time verification codes for sites and apps that support authenticator-app 2-Step Verification, and works without internet or mobile service.",
+      "needs": [
+        "phone with Google Authenticator"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "Get verification codes with Google Authenticator"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Signing in to your Google Account in Authenticator syncs codes across devices (Android app 6.0+, iOS app 4.0+), and Google encrypts the codes in transit and at rest.",
+      "needs": [
+        "Google Account sign-in"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "Keep your Google Authenticator codes synchronized across all your devices"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Saving codes to a Google Account helps prevent lock-out when changing devices; choosing 'Use without an account' removes codes from Google Accounts and stores them only on the device.",
+      "needs": [
+        "Google Account sign-in"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en&co=GENIE.Platform%3DiOS",
+      "heading": "Use Google Authenticator without a Google Account"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "When you sign in to your Google Account in Authenticator on a new device, codes are synced to it automatically.",
+      "needs": [
+        "Google Account sign-in on new device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "Transfer your Google Authenticator codes"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Without a Google Account, codes can be moved manually by exporting QR codes on the old device and scanning them on the new device; this needs the old device.",
+      "needs": [
+        "old device with codes",
+        "new device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "Transfer your Google Authenticator codes"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If the device is lost or stolen, remotely erase it; if codes are synced you can also remove the device from your Google Account.",
+      "needs": [
+        "remote erase (iOS or Android)",
+        "Google Account access"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "Lost or stolen device"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If codes were not synced to a Google Account and the device is lost, you need to visit every site where Authenticator was set up to remove the codes and relink a new device.",
+      "needs": [
+        "access to each site's own recovery"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "Lost or stolen device"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Google recommends enrolling in additional forms of 2-Step Verification and considering passkeys so you do not lock yourself out.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "Best practices"
+    },
+    {
+      "topic": "second-step",
+      "claim": "When set up for a Google Account, Authenticator may take up to 7 days to appear as a sign-in option, unless sped up with a trusted passkey or security key.",
+      "needs": [],
+      "slow": "days",
+      "wait": "up to 7 days",
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "Set up Google Authenticator for your Google Account"
+    },
+    {
+      "topic": "sessions",
+      "claim": "If codes disappear you may have been signed out of your Google Account in the app or saved codes under another Google Account.",
+      "needs": [
+        "Google Account sign-in"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "My codes disappeared"
+    },
+    {
+      "topic": "signin",
+      "claim": "Signing in to Authenticator needs a Google Account; if you are locked out of that Google Account, Google points you to Google Account recovery.",
+      "needs": [
+        "Google Account"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.google.com/accounts/answer/1066447?hl=en",
+      "heading": "My codes disappeared"
+    }
+  ],
+  "not_found": [
+    "An explicit statement that unsynced codes are permanently lost when the phone is lost (the page only says to visit each site and relink)",
+    "Any backup or export option other than Google Account sync and QR transfer from the old device",
+    "Password-reset steps specific to Authenticator (it uses Google Account sign-in)",
+    "Waiting periods for restoring synced codes on a new device"
+  ],
+  "fetch_problems": []
+}

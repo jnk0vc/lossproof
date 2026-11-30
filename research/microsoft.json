@@ -1,0 +1,260 @@
+{
+  "service": "Microsoft account",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "With two-step verification on, signing in on a device that isn't trusted needs the password plus a security code sent to email, phone, or an authenticator app.",
+      "needs": [
+        "password",
+        "security code from email, phone (SMS), or authenticator app"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-use-two-step-verification-with-your-microsoft-account",
+      "heading": "What happens when you enable two-step verification for your Microsoft account?"
+    },
+    {
+      "topic": "signin",
+      "claim": "With two-step verification off, you only verify with security codes periodically when there might be a risk to the account.",
+      "needs": [
+        "password"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-use-two-step-verification-with-your-microsoft-account",
+      "heading": "What happens when you enable two-step verification for your Microsoft account?"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passwordless account signs in with the Microsoft Authenticator app, Outlook for Android, Windows Hello, a physical security key, or SMS or email codes; an authenticator app must be set up before removing the password.",
+      "needs": [
+        "Microsoft Authenticator or Outlook for Android",
+        "or Windows Hello / security key / email or SMS code"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-go-passwordless-with-your-microsoft-account",
+      "heading": "How to remove the password from your Microsoft account"
+    },
+    {
+      "topic": "signin",
+      "claim": "Microsoft offers to create a passkey at sign-in, which uses the device's built-in Face ID, fingerprint, or PIN.",
+      "needs": [
+        "passkey on a device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/microsoft-to-stop-sending-sms-codes-for-personal-accounts",
+      "heading": "What can I use instead of SMS to authenticate and verify sign-in?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Two-step verification is optional (turned on or off on the Security page) and uses the password plus security info such as an email address, a phone number, or any authenticator app.",
+      "needs": [
+        "email address",
+        "phone number",
+        "authenticator app"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-use-two-step-verification-with-your-microsoft-account",
+      "heading": "How to turn two-step verification on or off for your Microsoft account"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Microsoft is phasing out SMS as a sign-in and recovery method for personal accounts and is replacing it with passkeys and a verified email.",
+      "needs": [
+        "passkey",
+        "verified email"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/microsoft-to-stop-sending-sms-codes-for-personal-accounts",
+      "heading": "Why is SMS no longer a method of authentication and account recovery for a personal Microsoft account?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "VoIP numbers cannot be added as a way to sign in or get verification codes.",
+      "needs": [
+        "mobile phone number"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/troubleshoot-microsoft-verification-code-issues",
+      "heading": "I'm not getting my Microsoft account verification code"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If the authenticator app is temporarily unavailable you can use any other authentication method, and with two-step verification on you need access to two recovery methods.",
+      "needs": [
+        "another registered sign-in method"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-go-passwordless-with-your-microsoft-account",
+      "heading": "What happens if I lose access to the Microsoft Authenticator app?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "After losing or replacing a phone, Microsoft says to remove that device's sign-in notification method from Additional security.",
+      "needs": [
+        "access to the account on another device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-go-passwordless-with-your-microsoft-account",
+      "heading": "What happens if I lose access to the Microsoft Authenticator app?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you know your password but lost all security info, choose \"I don't have any of these\" to replace it, then wait 30 days before you can sign in; using the old info during that time cancels the change.",
+      "needs": [
+        "password",
+        "new email or phone"
+      ],
+      "slow": "days",
+      "wait": "30 days",
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/troubleshoot-microsoft-verification-code-issues",
+      "heading": "I've lost access to my Microsoft account security info"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "Microsoft says a verified email and passkey let you recover the account even if you lose your phone.",
+      "needs": [
+        "verified email",
+        "passkey"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/microsoft-to-stop-sending-sms-codes-for-personal-accounts",
+      "heading": "Will I still be able to recover my account if I lose my phone?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "A 25-digit recovery code can be entered after choosing \"I don't have any of these\" to reset the password; generating a new code invalidates old ones, and an existing code cannot be retrieved.",
+      "needs": [
+        "recovery code (printed)"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/how-to-get-a-microsoft-account-recovery-code",
+      "heading": "Sign in using a Microsoft account recovery code / Download your Microsoft account recovery code"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you forgot your password and have no security info, submit the account recovery form; Microsoft answers by email within 24 hours and you may retry up to two times per day if not verified.",
+      "needs": [
+        "working email address",
+        "details about your account usage (contacts, email subjects, old passwords, Xbox hardware ID, etc.)"
+      ],
+      "slow": "support",
+      "wait": "response within 24 hours; up to two attempts per day",
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/help-with-the-microsoft-account-recovery-form",
+      "heading": "Step 4: What happens after you submit the Microsoft account recovery form"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Microsoft suggests filling out the recovery form on a device and at a location you commonly use for the account.",
+      "needs": [
+        "previously used device"
+      ],
+      "slow": "support",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/help-with-the-microsoft-account-recovery-form",
+      "heading": "Step 3: Fill out the Microsoft account recovery form"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Removing a sign-in verification method has a 30-day waiting period before it is deleted, and it can still be used until then.",
+      "needs": [],
+      "slow": "days",
+      "wait": "30 days",
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/security-info-scheduled-for-removal",
+      "heading": "What does \"Scheduled for removal\" mean?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Support agents are not allowed to send password reset links or access and change account details; the sign-in helper tool is the suggested first step.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-use-two-step-verification-with-your-microsoft-account",
+      "heading": "Need more help?"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Resetting a forgotten password needs a verification code sent to a registered email or phone after confirming its hinted part.",
+      "needs": [
+        "registered email or phone number"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/reset-a-forgotten-microsoft-account-password",
+      "heading": "Step 2: Verify your identity for Microsoft account recovery / Step 3: Get a Microsoft account verification code"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "With two-step verification on, a password reset needs two ways to contact you (for example an authenticator code and a code to a backup email).",
+      "needs": [
+        "two of: authenticator app, backup email, phone number"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-use-two-step-verification-with-your-microsoft-account",
+      "heading": "Reset your password when two-step verification is turned on"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you lose your contact method with two-step verification on, the password alone won't get you back in, regaining access can take 30 days, and you may lose the account; Microsoft recommends three pieces of security info.",
+      "needs": [
+        "three pieces of security info recommended"
+      ],
+      "slow": "days",
+      "wait": "30 days",
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-use-two-step-verification-with-your-microsoft-account",
+      "heading": "What is two-step verification in Microsoft accounts?"
+    },
+    {
+      "topic": "sessions",
+      "claim": "With two-step verification on, a security code is sent every time you sign in on a device that isn't trusted; the page links to adding a trusted device but does not detail it.",
+      "needs": [
+        "trusted device"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-use-two-step-verification-with-your-microsoft-account",
+      "heading": "What happens when you enable two-step verification for your Microsoft account?"
+    },
+    {
+      "topic": "sessions",
+      "claim": "Turning on a passwordless account is confirmed by approving a request sent to the authenticator app.",
+      "needs": [
+        "authenticator app on a phone"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/security/how-to-go-passwordless-with-your-microsoft-account",
+      "heading": "I have already setup my authenticator app"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If you turned on two-step verification and cannot access any alternate verification method, Microsoft says it cannot help.",
+      "needs": [
+        "at least one alternate verification method"
+      ],
+      "slow": "none",
+      "wait": null,
+      "url": "https://support.microsoft.com/en-us/accounts-billing/manage/help-with-the-microsoft-account-recovery-form",
+      "heading": "Steps to take before filling out the Microsoft account recovery form (Important note)"
+    }
+  ],
+  "not_found": [
+    "How long a recovery-code password reset takes to apply when two-step verification is on (not on the pages read)",
+    "Whether an already signed-in device (other than through the authenticator app) can approve a new sign-in",
+    "Identity documents as a recovery method (not mentioned)",
+    "A date for when SMS stops working for personal accounts (only 'start phasing out')",
+    "Details of the 'trusted device' list and how long a device stays trusted (linked page not read)"
+  ],
+  "fetch_problems": []
+}

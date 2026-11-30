@@ -1,0 +1,319 @@
+{
+  "service": "Bitwarden",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "If you do not use two-step login, after entering your master password on a device you have not logged in to before, you must enter a one-time verification code sent to your account email.",
+      "needs": ["master password", "access to account email (new device verification code)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/new-device-verification/",
+      "heading": "New Device Login Protection"
+    },
+    {
+      "topic": "signin",
+      "claim": "Uninstalling and reinstalling a Bitwarden app, or clearing browser cookies for the web app, makes the device count as a new device for email verification.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/new-device-verification/",
+      "heading": "What is considered a new device?"
+    },
+    {
+      "topic": "signin",
+      "claim": "Users who have any two-step login method active, or who log in with SSO, a passkey, or an API key, are excluded from the email-based new device verification.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/new-device-verification/",
+      "heading": "Who is excluded from this account email-based new device verification?"
+    },
+    {
+      "topic": "signin",
+      "claim": "New device verification can be turned off under Settings > My account (Danger Zone), which Bitwarden strongly does not recommend.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/new-device-verification/",
+      "heading": "I want to opt-out! Is there an option to?"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passkey can be used to log in to Bitwarden instead of the master password, and passkeys used this way bypass two-step login.",
+      "needs": ["passkey with user verification (biometrics, PIN, or security key)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/login-with-passkeys/",
+      "heading": "Log in & Unlock with Passkeys"
+    },
+    {
+      "topic": "signin",
+      "claim": "Logging in and unlocking with a passkey is supported only in the web app and in browser extensions for Chromium-based browsers.",
+      "needs": ["web app or Chromium-based browser extension"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/login-with-passkeys/",
+      "heading": "Requirements"
+    },
+    {
+      "topic": "signin",
+      "claim": "A passkey unlocks (decrypts) the vault without the master password only if it was set up for vault encryption, which requires a PRF-capable browser and authenticator; otherwise the master password or another unlock method is still needed after passkey login.",
+      "needs": ["PRF-capable passkey set up for vault encryption, or master password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/login-with-passkeys/",
+      "heading": "Unlock vault requirements"
+    },
+    {
+      "topic": "signin",
+      "claim": "Up to five login passkeys can be added, and Bitwarden will not let you save the passkey for logging in to Bitwarden inside the same Bitwarden vault; the page names security keys, Windows Hello, and Apple Passwords as places a passkey may be stored.",
+      "needs": ["passkey stored outside the Bitwarden vault"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/login-with-passkeys/",
+      "heading": "Passkey restrictions / Create a passkey / Lost or deleted passkey"
+    },
+    {
+      "topic": "signin",
+      "claim": "With Log in with device, a login on one device can be approved from another Bitwarden app you are already logged in to instead of typing the master password; any active two-step login method is still required.",
+      "needs": ["another logged-in Bitwarden app", "active two-step login method (if enabled)"],
+      "slow": "none",
+      "wait": "requests expire after 15 minutes",
+      "url": "https://bitwarden.com/help/log-in-with-device/",
+      "heading": "Log in with a device / Approve a log in request"
+    },
+    {
+      "topic": "signin",
+      "claim": "Log in with device works only on an initiating app that has logged in normally at least once, and not in incognito or private browsing windows.",
+      "needs": ["initiating device previously logged in normally"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/log-in-with-device/",
+      "heading": "Prepare to log in with a device"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Individual two-step login methods include FIDO2 WebAuthn (passkey), YubiKey, Duo, an authenticator app, and email; several can be active at once and the highest-priority one is asked first.",
+      "needs": ["one or more of: security key/passkey, YubiKey, Duo, authenticator app, email"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/setup-two-step-login/",
+      "heading": "Using multiple methods"
+    },
+    {
+      "topic": "second-step",
+      "claim": "When multiple two-step login methods are enabled, a lower-priority method can be used by selecting Use another two-step login method on the login screen.",
+      "needs": ["another enabled two-step login method"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/setup-two-step-login/",
+      "heading": "Using multiple methods"
+    },
+    {
+      "topic": "second-step",
+      "claim": "A recovery code is generated when you turn on any two-step login method, can be viewed later in the web app after entering the master password, and is replaced by a new one after it is used.",
+      "needs": ["master password (to view the code)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/two-step-recovery-code/",
+      "heading": "Save your recovery code"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lose your two-step login device, entering your email, master password, and recovery code on the recover-2fa page logs you in and turns off all two-step login methods.",
+      "needs": ["email address", "master password", "two-step login recovery code"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/two-step-recovery-code/",
+      "heading": "Use your recovery code"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "The recovery code must be saved somewhere outside your vault in advance, and Bitwarden cannot retrieve it for you.",
+      "needs": ["recovery code saved outside the vault"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/lost-two-step-device/",
+      "heading": "Recovery code"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lose both the recovery code and the two-step login device, you may be locked out of your vault.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/two-step-recovery-code/",
+      "heading": "Recovery Code for Two-Step Login"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you set up more than one two-step login method, you can use another one when one is lost.",
+      "needs": ["another enabled two-step login method"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/lost-two-step-device/",
+      "heading": "Possible recovery methods"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you are still logged in to the web app, you can retrieve your recovery code there and use it to disconnect all two-step login methods.",
+      "needs": ["logged-in web app session", "master password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/lost-two-step-device/",
+      "heading": "Other device or Bitwarden app"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you are still logged in to another Bitwarden app (not the web app), the advised path is to export the vault, create a new account, and import the data there.",
+      "needs": ["logged-in Bitwarden app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/lost-two-step-device/",
+      "heading": "Other device or Bitwarden app"
+    },
+    {
+      "topic": "recovery",
+      "claim": "If you designated a trusted emergency contact with takeover access, they can request emergency access; after the wait time, all two-step login methods are turned off and the contact can change the master password.",
+      "needs": ["trusted emergency contact with takeover access set up in advance"],
+      "slow": "days",
+      "wait": "the wait time set for that contact (minimum one day)",
+      "url": "https://bitwarden.com/help/lost-two-step-device/",
+      "heading": "Trusted emergency contact"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Adding a trusted emergency contact requires a premium account (including paid organization members), while the contact can have a free or premium account on the same Bitwarden server.",
+      "needs": ["premium account", "contact with a Bitwarden account on the same server"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/emergency-access/",
+      "heading": "Who can use emergency access"
+    },
+    {
+      "topic": "recovery",
+      "claim": "An emergency access request is granted automatically after the wait time chosen for that contact unless the account holder approves or rejects it first; the minimum wait time is one day.",
+      "needs": ["trusted emergency contact"],
+      "slow": "days",
+      "wait": "minimum one day",
+      "url": "https://bitwarden.com/help/add-and-manage-trusted-emergency-contacts/",
+      "heading": "Wait time"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Emergency access with view permission gives read access to all items in the individual vault, while takeover permission replaces the master password and removes existing two-step login methods.",
+      "needs": ["trusted emergency contact"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/emergency-access/",
+      "heading": "About Emergency Access"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Bitwarden has no way to access, retrieve, or reset your master password because of zero-knowledge encryption.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/forgot-master-password/",
+      "heading": "Forgot My Master Password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "A master password hint can be requested and is sent to your account email if one was set up.",
+      "needs": ["access to account email", "hint set up in advance"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/forgot-master-password/",
+      "heading": "Review master password hint"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you forget your master password but are still logged in on another app with PIN or biometric unlock set up, you can unlock there and copy your data into a new account.",
+      "needs": ["logged-in Bitwarden app with PIN or biometrics"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/forgot-master-password/",
+      "heading": "Use a different Bitwarden app or device"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you forget your master password, a trusted emergency contact can regain read or takeover access to your account.",
+      "needs": ["trusted emergency contact set up in advance"],
+      "slow": "days",
+      "wait": "the wait time set for that contact (minimum one day)",
+      "url": "https://bitwarden.com/help/forgot-master-password/",
+      "heading": "Use emergency access"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you forget your master password, a browser registered as a known device can log in with Log in with device by approving the request from another app.",
+      "needs": ["known device", "another logged-in Bitwarden app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/forgot-master-password/",
+      "heading": "Log in with known device"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you forget your master password, an encryption-enabled (PRF) login passkey registered to the account can be used to log in.",
+      "needs": ["PRF login passkey registered in advance"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/forgot-master-password/",
+      "heading": "Log in with passkey"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you lose or delete your login passkey, it can no longer be used and the master password is required to unlock the vault.",
+      "needs": ["master password"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/login-with-passkeys/",
+      "heading": "Lost or deleted passkey"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If none of the recovery options for a lost two-step login method work, Bitwarden says there is no way for it to recover the account or its data, and you must delete the account and create a new one.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/lost-two-step-device/",
+      "heading": "When recovery methods don’t work"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "If none of the options for a forgotten master password work, Bitwarden says there is no way for it to recover the account or its data, and deleting the account deletes all individually-owned items.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://bitwarden.com/help/forgot-master-password/",
+      "heading": "If none of these options grant you access to your account"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "Contacting Bitwarden after deleting a premium account is described only for moving the existing subscription to the new account, not for recovering access.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://bitwarden.com/help/lost-two-step-device/",
+      "heading": "When recovery methods don’t work"
+    },
+    {
+      "topic": "no-recovery",
+      "claim": "For users locked out by the email-based new device verification, the page says they can reach out to Bitwarden Customer Success.",
+      "needs": [],
+      "slow": "support",
+      "wait": null,
+      "url": "https://bitwarden.com/help/new-device-verification/",
+      "heading": "I want to opt-out! Is there an option to?"
+    }
+  ],
+  "not_found": [
+    "The full list of individual two-step login methods with their requirements (the method chart on the Two-Step Login Methods page was not in the extracted text; the list here comes from the priority order on that page)",
+    "Whether Bitwarden Customer Success can actually restore access for a user locked out by new device verification, and how long it takes",
+    "The maximum emergency access wait time (only the minimum of one day is stated)",
+    "Whether the recovery code is a single code or several codes (the pages refer to it in the singular)"
+  ],
+  "fetch_problems": []
+}

@@ -1,0 +1,262 @@
+{
+  "service": "Proton",
+  "checked": "2026-11-20",
+  "claims": [
+    {
+      "topic": "signin",
+      "claim": "With authenticator app 2FA enabled, signing in requires your username and password and then a six-digit code from an authenticator app linked to the account.",
+      "needs": ["password", "authenticator app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/2fa-authenticator-app",
+      "heading": "How it works"
+    },
+    {
+      "topic": "signin",
+      "claim": "With security key 2FA enabled, signing in requires your username and password and then plugging in or tapping the security key.",
+      "needs": ["password", "security key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/2fa-security-key",
+      "heading": "How it works"
+    },
+    {
+      "topic": "signin",
+      "claim": "When 2FA is enabled, both the password and the second factor are asked for every time you sign in.",
+      "needs": ["password", "one 2FA method"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/two-factor-authentication-2fa#lost-device",
+      "heading": "What is two-factor authentication (2FA)?"
+    },
+    {
+      "topic": "second-step",
+      "claim": "2FA for a Proton Account can be set up with an authenticator app or a physical U2F or FIDO2 security key, on free and paid plans.",
+      "needs": ["authenticator app or security key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/two-factor-authentication-2fa#lost-device",
+      "heading": "Two-factor authentication (2FA)"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Authenticator app 2FA and security key 2FA can be enabled at the same time, and either one can be chosen by tab at sign-in.",
+      "needs": ["authenticator app", "security key"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/two-factor-authentication-2fa#lost-device",
+      "heading": "Use an alternative 2FA device"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Up to four security keys can be added, and platform keys such as Windows Hello, Touch ID, or Face ID can be registered by checking Allow platform keys.",
+      "needs": ["security key or platform authenticator"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/2fa-security-key",
+      "heading": "Set up your security key"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Several authenticator apps or devices can receive codes only if they are all paired with the same QR code or 2FA key, which means disabling and re-enabling authenticator 2FA to add another device later.",
+      "needs": ["authenticator app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/2fa-authenticator-app",
+      "heading": "Add additional 2FA devices"
+    },
+    {
+      "topic": "second-step",
+      "claim": "When you set up authenticator app 2FA you are given one-use recovery codes that let you sign in if you lose access to the authenticator app.",
+      "needs": ["2FA recovery codes"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/2fa-authenticator-app",
+      "heading": "Set up authenticator app 2FA"
+    },
+    {
+      "topic": "second-step",
+      "claim": "Proton Authenticator is recommended and can sync 2FA codes across devices with end-to-end encryption and make automatic backups.",
+      "needs": ["Proton Authenticator"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/2fa-authenticator-app",
+      "heading": "What’s an authenticator app and which one should I use?"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lose a 2FA device but have another 2FA device enabled, you can sign in with that one.",
+      "needs": ["password", "another enabled 2FA device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/two-factor-authentication-2fa#lost-device",
+      "heading": "Use an alternative 2FA device"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you lose your 2FA device, you can sign in by entering one of the one-time recovery codes provided when 2FA was set up.",
+      "needs": ["password", "2FA recovery code"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/two-factor-authentication-2fa#lost-device",
+      "heading": "Use a 2FA recovery code"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you are still signed in, you can disable 2FA from Account and password settings (Lost access to your 2FA device?) by verifying with a password reset recovery method, without changing your password.",
+      "needs": ["signed-in session", "recovery phrase, recovery email, or recovery phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/two-factor-authentication-2fa#lost-device",
+      "heading": "If you’re still signed in"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "A session signed in on a mobile or desktop app can be moved to the web with QR-code sign-in to reach the setting for disabling 2FA.",
+      "needs": ["signed-in Proton app"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/two-factor-authentication-2fa#lost-device",
+      "heading": "If you’re still signed in"
+    },
+    {
+      "topic": "lost-device",
+      "claim": "If you are signed out, after entering your correct username and password you can choose I don't have my 2FA device and then I don't have my back-up code to request a 2FA recovery code through your saved recovery method.",
+      "needs": ["password", "saved recovery method"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/two-factor-authentication-2fa#lost-device",
+      "heading": "If you’re signed out"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Proton does not keep user passwords and cannot reset a lost password for you; without a recovery method you risk permanently losing access to your account and data.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/set-account-recovery-methods",
+      "heading": "How it works"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "If you are locked out, resetting the password requires email or SMS recovery, a recovery phrase, or emergency contacts to be enabled.",
+      "needs": ["recovery email, recovery phone, recovery phrase, or emergency contact"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/reset-password",
+      "heading": "Reset your password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Resetting the password with a code sent to the recovery email or recovery phone gets you back in, but your existing data (emails, contacts, files, calendars, passwords) may stay locked.",
+      "needs": ["access to recovery email or recovery phone"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/reset-password",
+      "heading": "Reset your password with email verification / Reset your password with SMS verification"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "The 12-word recovery phrase resets the password and automatically restores account data at the same time.",
+      "needs": ["recovery phrase"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/reset-password",
+      "heading": "Reset your password with your recovery phrase"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "A recovery phrase can be used only once, so a new one must be downloaded after using it.",
+      "needs": ["recovery phrase"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/reset-password",
+      "heading": "What to do after resetting your password"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Proton advises against storing the recovery phrase in Proton Drive or Proton Pass because those services are unreachable if you are locked out.",
+      "needs": ["recovery phrase stored outside Proton"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/recovery-phrase",
+      "heading": "How to store your recovery phrase safely"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "After a password reset by email or SMS, locked data can be decrypted only with a data recovery method such as the recovery phrase, device data backup, a recovery file, or contact-assisted data recovery.",
+      "needs": ["data recovery method set up in advance"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/set-account-recovery-methods",
+      "heading": "Proton’s recovery methods"
+    },
+    {
+      "topic": "password-reset",
+      "claim": "Having a data recovery method but no password reset method means you cannot get back into the account at all.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/set-account-recovery-methods",
+      "heading": "Not all recovery methods have the same function"
+    },
+    {
+      "topic": "sessions",
+      "claim": "If you are still signed in on another device or Proton app, signed-in reset lets you reset a lost password from that active session.",
+      "needs": ["signed-in session on another device"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/set-account-recovery-methods",
+      "heading": "Recover your account"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Emergency contacts can request access to your account and change your password for you; access is granted after the waiting period you chose, or earlier if you approve.",
+      "needs": ["emergency contact set up in advance"],
+      "slow": "days",
+      "wait": "wait time options: 30, 14, 7, 3, 2, or 1 day",
+      "url": "https://proton.me/support/emergency-access",
+      "heading": "How it works / Add an emergency contact"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Emergency access is available only on paid Proton plans, allows up to five contacts, and requires both you and the contact to have a Proton Mail address.",
+      "needs": ["paid Proton plan", "emergency contact with a Proton Mail address"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/emergency-access",
+      "heading": "Emergency access"
+    },
+    {
+      "topic": "recovery",
+      "claim": "On the password reset page, depending on your settings, an emergency contact may receive access immediately or after a designated waiting period.",
+      "needs": ["emergency contact set up in advance"],
+      "slow": "days",
+      "wait": "immediately or after a designated waiting period",
+      "url": "https://proton.me/support/reset-password",
+      "heading": "Reset your password with emergency access"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Non-private users in a Proton for Business or Proton Visionary organization cannot use recovery methods and must contact their administrator.",
+      "needs": ["organization administrator"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://proton.me/support/set-account-recovery-methods",
+      "heading": "Account recovery for Proton organization members"
+    }
+  ],
+  "not_found": [
+    "Whether a Proton Account can sign in with a passkey (the guessed support URL returned 404 and no official support page about passkey sign-in for the Proton Account was found; platform keys are described only as a second factor)",
+    "Whether a 2FA-locked or password-locked account can be restored by contacting Proton Support, and any waiting time for that",
+    "The number of 2FA recovery codes provided (the pages only say several one-time codes)",
+    "Any verification sent to email when signing in on a new device",
+    "Whether disabling 2FA through a recovery method while signed out involves a waiting period"
+  ],
+  "fetch_problems": [
+    {
+      "url": "https://proton.me/support/passkeys",
+      "problem": "HTTP 404 (success:false); the URL was a guess and does not exist"
+    }
+  ]
+}
