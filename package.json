@@ -1,0 +1,21 @@
+{
+  "name": "lossproof",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "demo:build": "node scripts/build-rl.js --demo demo/demo.rl",
+    "demo:verify": "node scripts/verify-rl.js demo/demo.rl",
+    "rl": "node scripts/build-rl.js",
+    "mcp:check": "node scripts/mcp-check.js"
+  },
+  "dependencies": {
+    "@relate/relate": "^1.1.0",
+    "@relate/relate-wasm": "^1.1.0",
+    "three": "^0.187.0"
+  }
+}
