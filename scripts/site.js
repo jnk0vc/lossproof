@@ -15,8 +15,11 @@ const files = [
   ["@relate/relate-wasm/relate.js", "relate-wasm/relate.js"],
   ["@relate/relate-wasm/relate_bg.wasm", "relate-wasm/relate_bg.wasm"],
   ["@relate/relate-wasm/snippets", "relate-wasm/snippets"],
+  // BudouX: the parser and the Japanese model only (web/main.js breaks Japanese between phrases)
+  ["budoux/module/parser.js", "budoux/parser.js"],
+  ["budoux/module/data/models/ja.js", "budoux/ja.js"],
 ];
-const packages = ["@relate/relate-wasm"];
+const packages = ["@relate/relate-wasm", "budoux"];
 
 /** @param {string} path */
 function need(path) {

@@ -6,11 +6,13 @@
 <title>Lossproof</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Covered+By+Your+Grace&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Covered+By+Your+Grace&family=Yusei+Magic&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <script type="importmap">
 {
   "imports": {
-    "@relate/relate-wasm": "../vendor/relate-wasm/relate.js"
+    "@relate/relate-wasm": "../vendor/relate-wasm/relate.js",
+    "budoux/parser": "../vendor/budoux/parser.js",
+    "budoux/ja": "../vendor/budoux/ja.js"
   }
 }
 </script>
@@ -42,6 +44,10 @@ button { font: inherit; color: inherit; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 [hidden] { display: none !important; }
 .hand { font-family: 'Covered By Your Grace', cursive; font-weight: 400; }
+/* Japanese: Zen Kaku Gothic New under the Latin face, Yusei Magic for the hand, breaks only between phrases (main.js) */
+html[lang="ja"] { word-break: keep-all; overflow-wrap: anywhere; }
+html[lang="ja"] body { font-family: 'Bricolage Grotesque', 'Zen Kaku Gothic New', sans-serif; }
+html[lang="ja"] .hand { font-family: 'Yusei Magic', 'Covered By Your Grace', cursive; }
 
 .page {
   min-height: 100vh;
@@ -167,6 +173,10 @@ button.item { cursor: pointer; }
 .picker .done { margin-top: 36px; border: 0; background: var(--ink); color: #fff; border-radius: 10px; padding: 12px 24px; font-weight: 600; cursor: pointer; font-size: 17px; }
 .picker .done:disabled { opacity: 0.4; cursor: default; }
 
+/* Yusei Magic looks larger than the Latin hand */
+html[lang="ja"] .keynote, html[lang="ja"] .waitnote, html[lang="ja"] .svc .note { font-size: 22px; }
+html[lang="ja"] .item .lostmark { font-size: 30px; }
+
 @media (max-width: 760px) {
   :root { --tile: 72px; --tile-w: 104px; --art: 110px; }
   .page { padding: 0 16px 20px; }
@@ -201,6 +211,7 @@ button.item { cursor: pointer; }
       <button type="button" class="link" id="change-accounts">Change accounts</button>
       <button type="button" class="link" id="change-answers" hidden>Change answers</button>
       <button type="button" class="link" id="save-agent">Save for your AI agent</button>
+      <button type="button" class="link" id="lang" lang="ja">日本語</button>
     </div>
   </div>
   <div class="head" id="head" aria-live="polite">
@@ -211,7 +222,7 @@ button.item { cursor: pointer; }
   <div class="grid" id="grid"></div>
   <p class="reason" id="reason" aria-live="polite"></p>
   <div class="next" id="next"></div>
-  <p class="foot">Logos are trademarks of their owners and are used only to name each service.</p>
+  <p class="foot" id="foot">Logos are trademarks of their owners and are used only to name each service.</p>
 </main>
 <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="picker-title" hidden>
   <div class="in">

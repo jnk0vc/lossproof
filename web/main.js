@@ -1,15 +1,14 @@
 // The page: the things you might lose, your accounts as logo tiles, and the red pen over the ones you cannot get into.
 // It works nothing out itself: web/worker.js runs web/model.js, and the page draws what comes back.
-import { PICKABLE, DEFAULT_SERVICES, LOSABLE, cleanServices, cleanAnswers, cleanSkipped } from './model.js';
+import { PICKABLE, DEFAULT_SERVICES, LOSABLE, cleanServices, cleanAnswers, cleanSkipped, shortName } from './model.js';
 import { ART, logoMarkup, crossMarkup, clockMarkup } from './art.js';
+import { WORDS, LANGS } from './words.js';
 
 const STORE_KEY = 'lossproof.web.v1';
-const NAMES = new Map(PICKABLE.map((s) => [s.id, s.name]));
-const SAID = { now: 'open now', later: 'opens after a wait', gone: 'no way in' };
 
 // ---------------------------------------------------------------------------
 // State: saved choices (localStorage), then what the URL asks for
-//   ?lost=phone,computer, &answers=google.step:app,inbox:gmail, &services=google,apple,...
+//   ?lost=phone,computer, &answers=google.step:app,inbox:gmail, &services=google,apple,..., &lang=ja
 // ---------------------------------------------------------------------------
 const state = {
   services: [...DEFAULT_SERVICES],
@@ -17,8 +16,10 @@ const state = {
   answers: {},
   skipped: [],
   trying: null,             // the "one thing to add" being tried; not saved
-  picked: null              // the tile whose reason is showing
+  picked: null,             // the tile whose reason is showing
+  lang: null                // 'en' | 'ja'
 };
+const words = () => WORDS[state.lang];
 
 function loadSaved() {
   try {
@@ -26,6 +27,7 @@ function loadSaved() {
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (!saved || typeof saved !== 'object') return;
+    if (LANGS.includes(saved.lang)) state.lang = saved.lang;
     if (Array.isArray(saved.services)) {
       const services = cleanServices(saved.services.filter((x) => typeof x === 'string'));
       if (services.length) state.services = services;
@@ -56,15 +58,30 @@ if (params.has('answers')) {
   state.answers = cleanAnswers(state.services, raw);
   state.skipped = [];
 }
+// the language: the URL, then the saved one, then the browser's
+if (LANGS.includes(params.get('lang'))) state.lang = params.get('lang');
+state.lang ??= (navigator.language || '').toLowerCase().startsWith('ja') ? 'ja' : 'en';
 
 function save() {
   if (fromUrl) return; // a link for checking: do not overwrite what the person chose
   try {
     window.localStorage.setItem(STORE_KEY, JSON.stringify({
-      services: state.services, answers: state.answers, skipped: state.skipped
+      services: state.services, answers: state.answers, skipped: state.skipped, lang: state.lang
     }));
   } catch {
     // storage blocked: nothing to do
+  }
+}
+
+/** Keep the language even on a link for checking, leaving the rest of what is saved as it is. */
+function saveLang() {
+  if (!fromUrl) return save();
+  try {
+    let saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || '{}');
+    if (!saved || typeof saved !== 'object') saved = {};
+    window.localStorage.setItem(STORE_KEY, JSON.stringify({ ...saved, lang: state.lang }));
+  } catch {
+    // storage blocked or broken: nothing to do
   }
 }
 
@@ -81,10 +98,57 @@ const ui = {
   changeAccounts: $('change-accounts'),
   changeAnswers: $('change-answers'),
   saveAgent: $('save-agent'),
+  lang: $('lang'),
   picker: $('picker'),
+  pickerTitle: $('picker-title'),
   all: $('all'),
-  done: $('done')
+  done: $('done'),
+  foot: $('foot')
 };
+
+// ---------------------------------------------------------------------------
+// Japanese breaks only between phrases: BudouX (loaded the first time Japanese is shown) joins them with
+// zero-width spaces, and the CSS keeps the rest together. Without it the text goes in as it is.
+// ---------------------------------------------------------------------------
+let phrases = null; // a BudouX parser
+let phrasesLoading = null;
+
+function loadPhrases() {
+  phrasesLoading ??= Promise.all([import('budoux/parser'), import('budoux/ja')])
+    .then(([{ Parser }, { model }]) => {
+      phrases = new Parser(model);
+      if (state.lang === 'ja') paintWords();
+    })
+    .catch((err) => console.warn('[lossproof] BudouX did not load; Japanese breaks anywhere', err));
+}
+
+/** Text as it goes into the page: Japanese with its phrase breaks marked. */
+const fit = (text) => (state.lang === 'ja' && phrases && text ? phrases.parse(text).join('\u200b') : text);
+/** Put a sentence into an element. */
+const put = (el, text) => {
+  el.textContent = fit(text);
+};
+
+/** Everything the page writes in its current language: the fixed words, and the last result. */
+function paintWords() {
+  const w = words();
+  document.documentElement.lang = state.lang;
+  ui.changeAccounts.textContent = w.changeAccounts;
+  ui.changeAnswers.textContent = w.changeAnswers;
+  if (!saving) ui.saveAgent.textContent = w.saveAgent;
+  ui.lang.textContent = w.switchTo;
+  ui.lang.lang = w.switchLang;
+  put(ui.pickerTitle, w.pickTitle);
+  ui.done.textContent = w.done;
+  put(ui.foot, w.foot);
+  for (const [id, b] of pickTiles) b.querySelector('.label span').textContent = shortName(id, state.lang);
+  for (const el of thingEls.values()) {
+    const mark = el.querySelector('.lostmark');
+    if (mark) mark.textContent = w.lostMark;
+  }
+  if (dbFailed) put(ui.headline, w.dbFailed);
+  else if (current && shownLang === state.lang) render();
+}
 
 // ---------------------------------------------------------------------------
 // The database: in a worker (web/worker.js), loaded in the background
@@ -139,7 +203,7 @@ function failDb(err) {
   if (dbFailed) return;
   dbFailed = true;
   ui.head.classList.remove('busy');
-  ui.headline.textContent = 'This browser could not start the database.';
+  put(ui.headline, words().dbFailed);
   ui.sub.textContent = '';
   ui.next.textContent = '';
   ui.saveAgent.disabled = true;
@@ -154,10 +218,11 @@ dbReady.catch(failDb);
 // The last result, and the one being worked out. The last one stays on screen until the new one arrives.
 let current = null;
 let currentScene = null; // sceneKey of what is on screen
+let shownLang = null; // the language of current
 let computeToken = 0;
 
 /** What changes the result, other than the picked tile (the same fields as the cache key in web/model.js). */
-const sceneKey = (input) => JSON.stringify([input.services, input.lost, input.answers, input.skipped, input.trying && input.trying.id]);
+const sceneKey = (input) => JSON.stringify([input.services, input.lost, input.answers, input.skipped, input.trying && input.trying.id, input.lang]);
 
 // A new scene is drawn first from the default answers alone ('quick'), then again from the full result,
 // which adds the next question and what is assumed. A reply for an older request is dropped.
@@ -175,7 +240,8 @@ async function compute({ busy = true } = {}) {
     answers: state.answers,
     skipped: state.skipped,
     trying: state.trying,
-    picked: state.picked
+    picked: state.picked,
+    lang: state.lang
   };
   const scene = sceneKey(input);
   try {
@@ -195,6 +261,7 @@ function show(r, scene, token) {
   if (token !== computeToken || dbFailed) return false;
   current = r;
   currentScene = scene;
+  shownLang = state.lang; // no newer request, so no change of language since this one
   ui.head.classList.remove('busy');
   render();
   return true;
@@ -205,8 +272,8 @@ function show(r, scene, token) {
 // ---------------------------------------------------------------------------
 function render() {
   const r = current;
-  ui.headline.textContent = r.headline;
-  ui.sub.textContent = r.sub;
+  put(ui.headline, r.headline);
+  put(ui.sub, r.sub);
   ui.changeAnswers.hidden = Object.keys(state.answers).length === 0;
   renderThings(r.things);
   renderTiles(r.accounts);
@@ -232,8 +299,10 @@ function thingEl(t) {
   el.className = 'item';
   el.dataset.art = t.art;
   el.innerHTML = ART[t.art] + '<span class="name"><span></span></span>'
-    + (t.canLose ? '<span class="lostmark hand" aria-hidden="true">lost</span>' : '')
+    + (t.canLose ? '<span class="lostmark hand" aria-hidden="true"></span>' : '')
     + '<span class="keynote hand"></span><span class="waitnote hand"></span>';
+  const mark = el.querySelector('.lostmark');
+  if (mark) mark.textContent = words().lostMark;
   if (t.canLose) {
     el.type = 'button';
     el.addEventListener('click', () => toggleLost(t.id));
@@ -245,15 +314,16 @@ function thingEl(t) {
 function paintLost(el, name, lost, note) {
   el.classList.toggle('lost', lost);
   el.setAttribute('aria-pressed', String(lost));
-  el.setAttribute('aria-label', (lost ? name + ', lost. Press to get it back.' : name + '. Press if you lose it.') + (note ? ' ' + note + '.' : ''));
+  el.setAttribute('aria-label', words().thingSaid(name, lost, note));
 }
 
 function renderThings(list) {
   place(ui.things, list.map((t) => {
     const el = thingEl(t);
+    el.dataset.name = t.name; // for the label read aloud, without the phrase breaks
     el.querySelector('.name span').textContent = t.name;
-    el.querySelector('.keynote').textContent = t.note ?? '';
-    el.querySelector('.waitnote').textContent = t.wait ?? '';
+    put(el.querySelector('.keynote'), t.note ?? '');
+    put(el.querySelector('.waitnote'), t.wait ?? '');
     el.classList.toggle('key', t.keystone);
     el.classList.toggle('warn', !!t.warn); // the note says what losing it would do, in red
     if (t.canLose) paintLost(el, t.name, t.lost, t.note);
@@ -281,11 +351,12 @@ function renderTiles(list) {
   place(ui.grid, list.map((a) => {
     const el = tileEl(a.id);
     el.querySelector('.label span').textContent = a.name;
-    el.querySelector('.note').textContent = a.note ?? '';
-    el.querySelector('.keynote').textContent = a.keystone ?? '';
+    put(el.querySelector('.note'), a.note ?? '');
+    put(el.querySelector('.keynote'), a.keystone ?? '');
     el.classList.toggle('key', !!a.keystone);
     el.setAttribute('aria-expanded', String(state.picked === a.id));
-    el.setAttribute('aria-label', [a.name, a.status && SAID[a.status], a.note, a.keystone].filter(Boolean).join(', '));
+    const w = words();
+    el.setAttribute('aria-label', [a.name, a.status && w.said[a.status], a.note, a.keystone].filter(Boolean).join(w.list));
     return el;
   }));
   // the pen draws the new marks one tile after another
@@ -323,13 +394,13 @@ function renderReason(r) {
   if (!a) return;
   const name = document.createElement('b');
   name.textContent = a.name + ': ';
-  ui.reason.append(name, r.reason.text);
+  ui.reason.append(name, fit(r.reason.text));
   if (r.reason.source) {
     const link = document.createElement('a');
     link.href = r.reason.source;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.textContent = 'Source';
+    link.textContent = words().source;
     ui.reason.append(' ', link);
   }
 }
@@ -338,7 +409,7 @@ function button(className, text, onClick) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = className;
-  b.textContent = text;
+  put(b, text);
   b.addEventListener('click', onClick);
   return b;
 }
@@ -350,7 +421,7 @@ function renderNext(r) {
   if (q) {
     const text = document.createElement('p');
     text.className = 'q';
-    text.textContent = q.text;
+    put(text, q.text);
     const opts = document.createElement('div');
     opts.className = 'opts';
     for (const [value, label] of q.options) {
@@ -360,7 +431,7 @@ function renderNext(r) {
         compute();
       }));
     }
-    opts.append(button('opt skip', "I don't know", () => {
+    opts.append(button('opt skip', words().dontKnow, () => {
       if (!state.skipped.includes(q.id)) state.skipped = [...state.skipped, q.id];
       save();
       compute();
@@ -377,7 +448,7 @@ function renderNext(r) {
     if (a.note) {
       const note = document.createElement('span');
       note.className = 'hint';
-      note.textContent = a.note;
+      put(note, a.note);
       ui.next.append(note);
     }
   }
@@ -391,9 +462,21 @@ function toggleLost(id) {
   if (state.lost.has(id)) state.lost.delete(id);
   else state.lost.add(id);
   const el = thingEls.get(id);
-  paintLost(el, el.querySelector('.name span').textContent, state.lost.has(id), '');
+  paintLost(el, el.dataset.name, state.lost.has(id), '');
   compute();
 }
+
+ui.lang.addEventListener('click', () => {
+  state.lang = words().switchLang;
+  saveLang();
+  if (params.has('lang')) {
+    params.set('lang', state.lang);
+    history.replaceState(null, '', '?' + params);
+  }
+  if (state.lang === 'ja') loadPhrases();
+  paintWords();
+  compute();
+});
 
 function pick(id) {
   state.picked = state.picked === id ? null : id;
@@ -411,7 +494,6 @@ ui.changeAnswers.addEventListener('click', () => {
 });
 
 // The graph with the answers written in, as a JSON file for an AI agent (src/core/portable.js).
-const SAVE_LABEL = ui.saveAgent.textContent;
 ui.saveAgent.addEventListener('click', async () => {
   if (saving || dbFailed) return;
   saving = true;
@@ -429,14 +511,14 @@ ui.saveAgent.addEventListener('click', async () => {
     a.remove();
     // revoked on the next turn, after the click has started the download
     setTimeout(() => URL.revokeObjectURL(url), 0);
-    said = 'Saved lossproof.json';
+    said = words().saved;
   } catch (err) {
     console.error('[lossproof] could not save the file for an AI agent', err);
-    said = 'Could not save. Try again.';
+    said = words().saveFailed;
   }
   ui.saveAgent.textContent = said;
   setTimeout(() => {
-    ui.saveAgent.textContent = SAVE_LABEL;
+    ui.saveAgent.textContent = words().saveAgent;
     saving = false;
     ui.saveAgent.disabled = dbFailed;
   }, 4000);
@@ -501,5 +583,7 @@ ui.picker.addEventListener('keydown', (e) => {
 });
 
 // The tiles are known before the database is ready; the rest comes with the first result.
-renderTiles(state.services.map((id) => ({ id, name: NAMES.get(id) ?? id })));
+if (state.lang === 'ja') loadPhrases();
+paintWords();
+renderTiles(state.services.map((id) => ({ id, name: shortName(id, state.lang) })));
 compute();

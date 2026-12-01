@@ -6,17 +6,23 @@ import { syncCatalog } from '../src/core/setup.js';
 import { questionsFor, scenario, explore, baseStatus, waysOf, keystone } from '../src/core/whatif.js';
 import { suggest, cascade } from '../src/core/cascade.js';
 import { exportDump } from '../src/core/portable.js';
+import { WORDS } from './words.js';
 
 export const DEFAULT_SERVICES = ['google', 'apple', 'microsoft', 'github', '1password', 'slack', 'bank'];
 export const LOSABLE = ['phone', 'computer'];
 
-const SHORT = { google: 'Google', apple: 'Apple', microsoft: 'Microsoft', proton: 'Proton', aws: 'AWS', bank: 'Bank' };
+/** 'ja' or 'en' (anything else). */
+export const langOf = (lang) => (lang === 'ja' ? 'ja' : 'en');
+// The Japanese text when asked for and set, else the English.
+const pick = (lang, en, ja) => (lang === 'ja' && ja ? ja : en);
 
 /** Short display name of a service (account ids are service ids). */
-export function shortName(id) {
-  if (SHORT[id]) return SHORT[id];
+export function shortName(id, lang = 'en') {
+  const short = WORDS[langOf(lang)].short;
+  if (short[id]) return short[id];
   try {
-    return getService(id).name;
+    const s = getService(id);
+    return pick(lang, s.name, s.name_ja);
   } catch {
     return id;
   }
@@ -24,11 +30,6 @@ export function shortName(id) {
 
 /** Every service for the pick screen, in catalog order. */
 export const PICKABLE = SERVICES.map((s) => ({ id: s.id, name: shortName(s.id) }));
-
-// Counts are words up to twelve, then digits.
-const NUM = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const word = (n) => (n < NUM.length ? NUM[n] : String(n));
-const Word = (n) => word(n).charAt(0).toUpperCase() + word(n).slice(1);
 
 /** Keep only known service ids, in catalog order. */
 export function cleanServices(ids) {
@@ -53,50 +54,47 @@ export function cleanSkipped(services, skipped) {
   return [...new Set(skipped || [])].filter((id) => ids.has(id));
 }
 
-const ITEM_NAMES = {
-  phone: 'phone', computer: 'laptop at home', number: 'phone number', inbox: 'email inbox',
-  passwords: 'saved passwords', authapp: 'authenticator app', seckey: 'security key',
-  notebook: 'password notebook', idcard: 'photo ID', '1password.kit': '1Password Emergency Kit'
-};
-
 /**
  * How an item is called in a sentence ("your …"). Brand names keep their capitals.
- * @param {{ id: string, kind?: string, name?: string }} item
+ * @param {{ id: string, kind?: string, name?: string, name_ja?: string }} item
+ * @param {'en'|'ja'} [lang]
  */
-export function itemName(item) {
+export function itemName(item, lang = 'en') {
   const { id } = item;
-  if (ITEM_NAMES[id]) return ITEM_NAMES[id];
-  if (item.kind === 'account') return shortName(id) + ' account';
+  const W = WORDS[langOf(lang)];
+  if (W.items[id]) return W.items[id];
+  if (item.kind === 'account') return W.account(shortName(id, lang));
   const m = /^([^.]+)\.(password|codes|code)$/.exec(id);
-  if (m) return shortName(m[1]) + (m[2] === 'password' ? ' password' : ' backup codes');
-  return (item.name ?? id).replace(/\s*\([^)]*\)/g, '').replace(/^Your /, '').trim();
+  if (m) return (m[2] === 'password' ? W.password : W.codes)(shortName(m[1], lang));
+  return (pick(lang, item.name, item.name_ja) ?? id).replace(/\s*\([^)]*\)/g, '').replace(/^Your /, '').trim();
 }
 
 /** The same name as it stands on its own (first letter capital). */
-export function itemLabel(item) {
-  const n = itemName(item);
+export function itemLabel(item, lang = 'en') {
+  const n = itemName(item, lang);
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 
 /** Button text for a "one thing to add" candidate. */
-export function candidateLabel(c) {
+export function candidateLabel(c, lang = 'en') {
+  const W = WORDS[langOf(lang)];
   if (c.type === 'way') {
-    const way = c.wayLabel ?? c.text;
-    return 'Turn on: ' + way;
+    const way = c.wayLabel ?? pick(lang, c.text, c.text_ja);
+    return W.turnOn(way);
   }
-  if (c.id === 'seckey') return 'Add a security key';
-  if (c.id === 'notebook') return 'Keep a password notebook';
-  if (c.id === '1password.kit') return 'Keep your 1Password Emergency Kit';
+  if (c.id === 'seckey') return W.addSeckey;
+  if (c.id === 'notebook') return W.keepNotebook;
+  if (c.id === '1password.kit') return W.keepKit;
   const m = /^([^.]+)\.(codes|code)$/.exec(c.id);
-  if (m) return 'Keep ' + shortName(m[1]) + ' backup codes';
-  return 'Prepare: ' + c.text;
+  if (m) return W.keepCodes(shortName(m[1], lang));
+  return W.prepare(pick(lang, c.text, c.text_ja));
 }
 
 // The drawing of each thing on the page; any other thing gets the key.
 const ART = { phone: 'phone', computer: 'laptop', number: 'sim', idcard: 'id', seckey: 'seckey', inbox: 'envelope', passwords: 'key' };
-const THING_LABELS = { computer: 'Laptop' };
 const STATUS = { now: 'now', later: 'later', never: 'gone' };
 const LONGEST_WAIT = 40; // a longer wait is written "after a wait"
+const A_WAIT = 'a wait'; // a wait with no phrase to write: the clock on the tile already says it
 
 /**
  * The model over one database. Results are remembered per input.
@@ -107,7 +105,7 @@ export function createModel(run) {
   let synced = '';
   const cache = new Map(); // full results and reason lines
   const quicks = new Map(); // quick results, until the full one is known
-  let wayLabels = new Map(); // way id -> label, refreshed after each sync
+  let wayLabels = new Map(); // way id -> way (label, label_ja), refreshed after each sync
 
   function sync(services) {
     const key = services.join(',');
@@ -116,7 +114,7 @@ export function createModel(run) {
     synced = key;
     cache.clear();
     quicks.clear();
-    wayLabels = new Map(listWays(run).map((w) => [w.id, w.label]));
+    wayLabels = new Map(listWays(run).map((w) => [w.id, w]));
   }
 
   /**
@@ -147,13 +145,14 @@ export function createModel(run) {
     const skipped = cleanSkipped(services, input.skipped);
     const lost = LOSABLE.filter((x) => (input.lost || []).includes(x)); // in one order, so pressing in another order hits the cache
     const trying = input.trying || null;
-    const key = JSON.stringify([services, lost, answers, skipped, trying && trying.id]);
-    return { key, args: { services, lost, answers, skipped, trying } };
+    const lang = langOf(input.lang);
+    const key = JSON.stringify([services, lost, answers, skipped, trying && trying.id, lang]);
+    return { key, args: { services, lost, answers, skipped, trying, lang } };
   }
 
   /**
-   * Everything the page shows.
-   * @param {{ services: string[], lost: string[], answers: Record<string,string>, skipped: string[], trying: object|null, picked: string|null }} input
+   * Everything the page shows, its sentences in `lang` ('en' when not given).
+   * @param {{ services: string[], lost: string[], answers: Record<string,string>, skipped: string[], trying: object|null, picked: string|null, lang?: 'en'|'ja' }} input
    */
   function result(input) {
     const { key, args } = clean(input);
@@ -179,53 +178,53 @@ export function createModel(run) {
     const id = picked && core.view.accounts.some((a) => a.id === picked) ? picked : null;
     if (!id) return { ...core.view, reason: null };
     const rkey = key + '|' + id;
-    if (!cache.has(rkey)) cache.set(rkey, reasonFor(id, core.scene));
+    if (!cache.has(rkey)) cache.set(rkey, reasonFor(id, core.scene, core.lang));
     return { ...core.view, reason: cache.get(rkey) };
   }
 
   /** The quick result, plus what trying the other answers tells: how sure each status is, the next question, one thing to add. */
   function fullResult(key, args) {
-    const { services, lost, answers, skipped, trying } = args;
+    const { services, lost, answers, skipped, trying, lang } = args;
+    const W = WORDS[lang];
     const { view, scene, ks, items } = quicks.get(key) ?? quickResult(args);
     quicks.delete(key);
     const ex = explore(run, { services, held: scene.base, answers, skipped, extra: scene.tryWays });
     const unsure = new Set(ex.accounts.filter((a) => a.status === 'depends').map((a) => a.id));
     const accounts = view.accounts.map((a) => ({ ...a, sure: !unsure.has(a.id) }));
-    const sub = unsure.size ? (view.sub ? view.sub + ' ' : '') + 'This assumes the most common setup.' : view.sub;
+    const sub = unsure.size ? (view.sub ? view.sub + W.space : '') + W.assumes : view.sub;
 
     // the next step: a question, or one thing to add
     let question = null;
     if (ex.next && !trying) {
       const q = scene.questions.find((x) => x.id === ex.next);
-      question = { id: q.id, text: q.text, options: q.options.map((o) => [o.id, o.label]) };
+      question = { id: q.id, text: pick(lang, q.text, q.text_ja), options: q.options.map((o) => [o.id, pick(lang, o.label, o.label_ja)]) };
     }
     let add = null;
     if (!question) {
-      if (trying) add = { candidate: trying, label: 'Take it away', note: 'You are trying it.', trying: true };
+      if (trying) add = { candidate: trying, label: W.takeAway, note: W.trying, trying: true };
       // first choice: a way in that does not go through the keystone
-      if (!add && ks) add = bypass(scene, ks, items);
+      if (!add && ks) add = bypass(scene, ks, items, lang);
       if (!add) {
         const plain = sceneOf({ services, lost, answers, trying: null });
         const top = suggest(run, { held: plain.held, extra: plain.extra, off: plain.off })[0];
         if (top) {
-          const c = candidateOf(top);
+          const c = candidateOf(top, lang);
           const moreNow = top.now.after - top.now.before;
           const moreLater = top.later.after - top.later.before;
-          const note = moreNow > 0
-            ? (moreNow === 1 ? '1 more opens right away' : moreNow + ' more open right away')
-            : (moreLater === 1 ? '1 more opens after a wait' : moreLater + ' more open after a wait');
-          add = { candidate: c, label: candidateLabel(c), note, trying: false };
+          const note = moreNow > 0 ? W.moreNow(moreNow) : W.moreLater(moreLater);
+          add = { candidate: c, label: candidateLabel(c, lang), note, trying: false };
         } else if (accounts.some((a) => a.status !== 'now')) {
-          add = { candidate: null, label: '', note: 'Nothing you could add would change this scene.', trying: false };
+          add = { candidate: null, label: '', note: W.nothingToAdd, trying: false };
         }
       }
     }
 
-    return { view: { ...view, sub, accounts, question, add, partial: false }, scene };
+    return { view: { ...view, sub, accounts, question, add, partial: false }, scene, lang };
   }
 
   /** Each account at the default answers, the keystone, the notes and the headline: no explore. */
-  function quickResult({ services, lost, answers, skipped, trying }) {
+  function quickResult({ services, lost, answers, skipped, trying, lang }) {
+    const W = WORDS[lang];
     const scene = sceneOf({ services, lost, answers, trying });
     // ways being tried win over the answers that turn them off
     const states = baseStatus(run, { services, held: scene.base, answers, skipped, extra: scene.tryWays });
@@ -237,23 +236,21 @@ export function createModel(run) {
     const shown = ks && lost.length && others ? ks.id : null;
     // a keystone is at hand, so the phone or the laptop as keystone is a thing you could still lose: say what that does
     const warn = LOSABLE.includes(shown);
-    const keyNote = warn
-      ? 'lose this too and ' + (others === 1 ? '1 account is gone' : others + ' accounts are gone')
-      : others === 1 ? '1 account depends on this' : others + ' accounts depend on this';
+    const keyNote = warn ? W.keyWarn(others) : W.keyNote(others);
 
-    const waitOf = laterWaits(scene);
+    const waitOf = laterWaits(scene, lang);
     // The keystone's own wait is written once, next to it. A tile repeats neither that nor the plain "a wait"
     // (the clock already says so).
     const keyWait = shown ? waitOf(shown) : null;
     const noteOf = (id) => {
       const wait = waitOf(id);
-      return !wait || wait === 'a wait' || wait === keyWait ? null : 'after ' + wait;
+      return !wait || wait === A_WAIT || wait === keyWait ? null : W.waitNote(wait);
     };
     const order = new Map(services.map((id, k) => [id, k]));
     const accounts = states
       .map((a) => ({
         id: a.id,
-        name: shortName(a.id),
+        name: shortName(a.id, lang),
         status: STATUS[a.status],
         note: a.status === 'later' ? noteOf(a.id) : null,
         sure: true,
@@ -267,14 +264,14 @@ export function createModel(run) {
     for (const id of trying ? trying.add : []) if (!thingIds.includes(id)) thingIds.push(id);
     const things = thingIds.map((id) => ({
       id,
-      name: THING_LABELS[id] ?? itemLabel(items.get(id) ?? { id }),
+      name: W.things[id] ?? itemLabel(items.get(id) ?? { id }, lang),
       art: ART[id] ?? 'key',
       lost: lost.includes(id),
       canLose: LOSABLE.includes(id),
       keystone: id === shown,
       note: id === shown ? keyNote : null,
       warn: id === shown && warn,
-      wait: id === shown && keyWait && keyWait !== 'a wait' ? 'back after ' + keyWait : null
+      wait: id === shown && keyWait && keyWait !== A_WAIT ? W.backAfter(keyWait) : null
     }));
 
     const count = (st) => accounts.filter((a) => a.status === st).length;
@@ -283,28 +280,28 @@ export function createModel(run) {
     let headline;
     let sub;
     if (!lost.length) {
-      headline = 'Press the things you might lose.';
-      sub = 'Lossproof shows which accounts you could still get into.';
+      headline = W.nothingLost;
+      sub = W.nothingLostSub;
     } else if (gone) {
-      headline = 'You are locked out of ' + word(gone) + (gone === 1 ? ' account.' : ' accounts.');
-      sub = later === 1 ? 'One more opens only after a wait.' : later ? Word(later) + ' more open only after a wait.' : '';
+      headline = W.lockedOut(gone);
+      sub = later ? W.moreWait(later) : '';
     } else if (later) {
-      headline = later === 1 ? 'One account has to wait.' : Word(later) + ' accounts have to wait.';
-      sub = count('now') ? 'You can still get into the rest right away.' : '';
+      headline = W.haveToWait(later);
+      sub = count('now') ? W.restNow : '';
     } else {
-      headline = 'You can still get into everything.';
+      headline = W.everything;
       sub = '';
     }
 
     const view = { headline, sub, things, accounts, question: null, add: null, partial: true, services, answers, skipped };
-    return { view, scene, ks, items };
+    return { view, scene, ks, items, lang };
   }
 
   /**
    * For an account that opens only after a wait: the wait of the slow way it opens through,
-   * its own or that of something it needs ("a visit to a carrier shop"), or "a wait".
+   * its own or that of something it needs ("a visit to a carrier shop"), in `lang`, or A_WAIT.
    */
-  function laterWaits(scene) {
+  function laterWaits(scene, lang) {
     let fast = null;
     let slow = null;
     let ways = null;
@@ -313,11 +310,11 @@ export function createModel(run) {
       if (seen.has(id)) return null;
       seen.add(id);
       const usable = ways.filter((w) => w.of === id && inUse(w) && w.needs.every((n) => slow.has(n)));
-      for (const w of usable) if (w.slow && w.wait) return w.wait;
+      for (const w of usable) if (w.slow && w.wait) return w;
       for (const w of usable) {
         for (const n of w.needs) {
-          const wait = fast.has(n) ? null : find(n, seen);
-          if (wait) return wait;
+          const way = fast.has(n) ? null : find(n, seen);
+          if (way) return way;
         }
       }
       return null;
@@ -329,16 +326,18 @@ export function createModel(run) {
         ways = listWays(run);
       }
       if (fast.has(id)) return null; // at hand or open right away: no wait to name
-      const wait = find(id, new Set());
-      return wait && wait.length <= LONGEST_WAIT ? wait : 'a wait';
+      const way = find(id, new Set());
+      // the English length decides in both languages, so both write the same waits
+      return way && way.wait.length <= LONGEST_WAIT ? pick(lang, way.wait, way.wait_ja) : A_WAIT;
     };
   }
 
   /** A candidate as the add button keeps it. */
-  function candidateOf(c) {
+  function candidateOf(c, lang) {
+    const way = c.type === 'way' ? wayLabels.get(c.id) : undefined;
     return {
-      type: c.type, id: c.id, add: c.add, ways: c.ways, text: c.text,
-      wayLabel: c.type === 'way' ? wayLabels.get(c.id) : undefined
+      type: c.type, id: c.id, add: c.add, ways: c.ways, text: c.text, text_ja: c.text_ja,
+      wayLabel: way ? pick(lang, way.label, way.label_ja) : undefined
     };
   }
 
@@ -346,7 +345,7 @@ export function createModel(run) {
    * The one thing to add that lets most of the keystone's accounts open without it, or null.
    * Suggestions come from the scene with the keystone blocked; those that are the keystone or a way into it are left out.
    */
-  function bypass(scene, ks, items) {
+  function bypass(scene, ks, items, lang) {
     const into = listWays(run).filter((w) => w.of === ks.id).map((w) => w.id);
     const blocked = {
       held: scene.held.filter((id) => id !== ks.id),
@@ -371,24 +370,24 @@ export function createModel(run) {
     }
     if (!best) return null;
     const n = ks.accounts.length;
-    const name = itemName(items.get(ks.id) ?? { id: ks.id, kind: ks.kind });
+    const W = WORDS[lang];
+    const name = itemName(items.get(ks.id) ?? { id: ks.id, kind: ks.kind }, lang);
     const note = most === n
-      ? (n === 1 ? 'Opens it without your ' + name + '.' : 'Opens all ' + word(n) + ' without your ' + name + '.')
-      : 'Opens ' + word(most) + ' of the ' + word(n) + ' without your ' + name + '.';
-    const c = candidateOf(best);
-    return { candidate: c, label: candidateLabel(c), note, trying: false };
+      ? (n === 1 ? W.opensIt(name) : W.opensAll(n, name))
+      : W.opensSome(most, n, name);
+    const c = candidateOf(best, lang);
+    return { candidate: c, label: candidateLabel(c, lang), note, trying: false };
   }
 
-  function reasonFor(id, scene) {
+  function reasonFor(id, scene, lang) {
     const ways = waysOf(run, id, { held: scene.held, extra: scene.extra, off: scene.off });
     const way = ways.find((w) => w.state === 'now')
       ?? ways.find((w) => w.state === 'later')
       ?? ways.find((w) => w.basis !== 'session')
       ?? ways[0];
     if (!way) return { text: '', source: null };
-    let text = way.label;
-    if (way.state === 'blocked' && way.missing.length) text += '. Missing: ' + way.missing.map((m) => m.name).join(', ') + '.';
-    else if (!/[.?!]$/.test(text)) text += '.';
+    const missing = way.state === 'blocked' ? way.missing.map((m) => pick(lang, m.name, m.name_ja)) : [];
+    const text = WORDS[lang].reason(pick(lang, way.label, way.label_ja), missing);
     return { text, source: way.basis === 'official' ? way.source : null };
   }
 

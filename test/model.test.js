@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { openMemory } from "../src/engine/wasm-node.js";
 import { questionsFor } from "../src/core/whatif.js";
 import { createModel, DEFAULT_SERVICES } from "../web/model.js";
+import { WORDS } from "../web/words.js";
 
 // What the page draws for the seven default accounts, in a WASM memory DB like the worker's.
 const model = createModel(openMemory().run);
@@ -117,4 +118,49 @@ test("pressing a tile gives its reason with the source", () => {
   assert.ok(r.reason.text.length > 0);
   assert.match(r.reason.source, /^https:\/\//);
   assert.equal(show(["phone", "computer"], { picked: "nope" }).reason, null);
+});
+
+// The same scenes in Japanese.
+const ja = (lost, more = {}) => show(lost, { lang: "ja", ...more });
+
+test("ja, nothing lost: the page asks you to press what you might lose", () => {
+  const r = ja([]);
+  assert.equal(r.headline, "なくすかもしれない物を押してください。");
+  assert.equal(r.sub, "どのアカウントに入れなくなるかが分かります。");
+  assert.deepEqual(r.things.map((t) => t.name), ["スマホ", "ノートパソコン"]);
+  assert.equal(r.accounts.find((a) => a.id === "bank").name, "銀行");
+  assert.equal(r.accounts.find((a) => a.id === "google").name, "Google");
+});
+
+test("ja, the phone lost: the laptop warns, and the bank waits for the carrier shop", () => {
+  const r = ja(["phone"]);
+  assert.equal(r.headline, "1つのアカウントは、すぐには入れません。");
+  assert.equal(r.sub, "残りには今すぐ入れます。");
+  assert.equal(r.things.find((t) => t.id === "computer").note, "これもなくすと2つに入れない");
+  assert.equal(r.accounts.find((a) => a.id === "bank").note, "携帯会社の店に行ったあと");
+  assert.deepEqual([r.add.label, r.add.note], ["セキュリティキーを足す", "家のパソコンがなくても、2つのうち1つに入れます"]);
+});
+
+test("ja, both lost: two locked out, five wait, the phone number is the keystone", () => {
+  const r = ja(["phone", "computer"], { picked: "google" });
+  assert.equal(r.headline, "2つのアカウントに入れなくなります。");
+  assert.equal(r.sub, "あと5つは、待てば入れます。よくある設定を仮に置いた結果です。");
+  const key = r.things.find((t) => t.keystone);
+  assert.deepEqual([key.name, key.note, key.wait], ["電話番号", "これがないと4つに入れない", "携帯会社の店に行ったあとに戻る"]);
+  assert.equal(r.question.text, "パスワードのあと、Googleは何を求めますか?");
+  assert.deepEqual(r.question.options.map(([, label]) => label), ["SMSのコード", "認証アプリのコード", "セキュリティキー"]);
+  assert.equal(r.reason.text, "パスワードとSMSか電話のコード。");
+});
+
+test("ja does not change the English result, and each language is kept apart", () => {
+  const en = show(["phone", "computer"]);
+  ja(["phone", "computer"]);
+  assert.deepEqual(show(["phone", "computer"]), en);
+  assert.equal(show(["phone"], { lang: "en" }).headline, "One account has to wait.");
+});
+
+test("WORDS has the same keys, of the same types, in English and Japanese", () => {
+  const shape = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) =>
+    [k, v && typeof v === "object" ? shape(v) : typeof v]));
+  assert.deepEqual(shape(WORDS.ja), shape(WORDS.en));
 });

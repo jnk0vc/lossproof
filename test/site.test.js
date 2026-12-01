@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
@@ -17,9 +17,18 @@ test("dist has the page, the worker and the vendored dependencies", () => {
     "web/logos.js",
     "vendor/relate-wasm/relate.js",
     "vendor/relate-wasm/relate_bg.wasm",
+    "vendor/budoux/parser.js",
+    "vendor/budoux/ja.js",
   ]) {
     assert.ok(existsSync(join(dist, file)), file);
   }
+});
+
+test("the BudouX files work on their own and are named in NOTICE", async () => {
+  const { Parser } = await import(pathToFileURL(join(dist, "vendor/budoux/parser.js")).href);
+  const { model } = await import(pathToFileURL(join(dist, "vendor/budoux/ja.js")).href);
+  assert.ok(new Parser(model).parse("どのアカウントにも入れます。").length > 1);
+  assert.match(readFileSync(join(dist, "vendor/NOTICE.txt"), "utf8"), /^budoux \S+ \(Apache-2\.0\)$/m);
 });
 
 test("every import map target exists inside dist", () => {
