@@ -14,6 +14,7 @@
     "mcp:check": "node scripts/mcp-check.js",
     "site": "node scripts/site.js",
     "logos": "node scripts/logos.js",
+    "fonts": "node scripts/fonts.js",
     "postinstall": "node scripts/site.js"
   },
   "dependencies": {

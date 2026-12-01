@@ -9,6 +9,7 @@ const STORE_KEY = 'lossproof.web.v1';
 // ---------------------------------------------------------------------------
 // State: saved choices (localStorage), then what the URL asks for
 //   ?lost=phone,computer, &answers=google.step:app,inbox:gmail, &services=google,apple,..., &lang=ja
+// The language is decided by the script at the top of web/index.html (?lang=, saved, browser) and read from <html lang>.
 // ---------------------------------------------------------------------------
 const state = {
   services: [...DEFAULT_SERVICES],
@@ -17,7 +18,7 @@ const state = {
   skipped: [],
   trying: null,             // the "one thing to add" being tried; not saved
   picked: null,             // the tile whose reason is showing
-  lang: null                // 'en' | 'ja'
+  lang: LANGS.includes(document.documentElement.lang) ? document.documentElement.lang : 'en'
 };
 const words = () => WORDS[state.lang];
 
@@ -27,7 +28,6 @@ function loadSaved() {
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (!saved || typeof saved !== 'object') return;
-    if (LANGS.includes(saved.lang)) state.lang = saved.lang;
     if (Array.isArray(saved.services)) {
       const services = cleanServices(saved.services.filter((x) => typeof x === 'string'));
       if (services.length) state.services = services;
@@ -58,9 +58,6 @@ if (params.has('answers')) {
   state.answers = cleanAnswers(state.services, raw);
   state.skipped = [];
 }
-// the language: the URL, then the saved one, then the browser's
-if (LANGS.includes(params.get('lang'))) state.lang = params.get('lang');
-state.lang ??= (navigator.language || '').toLowerCase().startsWith('ja') ? 'ja' : 'en';
 
 function save() {
   if (fromUrl) return; // a link for checking: do not overwrite what the person chose
@@ -100,10 +97,8 @@ const ui = {
   saveAgent: $('save-agent'),
   lang: $('lang'),
   picker: $('picker'),
-  pickerTitle: $('picker-title'),
   all: $('all'),
-  done: $('done'),
-  foot: $('foot')
+  done: $('done')
 };
 
 // ---------------------------------------------------------------------------
@@ -124,23 +119,30 @@ function loadPhrases() {
 
 /** Text as it goes into the page: Japanese with its phrase breaks marked. */
 const fit = (text) => (state.lang === 'ja' && phrases && text ? phrases.parse(text).join('\u200b') : text);
-/** Put a sentence into an element. */
+/**
+ * Put a sentence into an element, always as text. In the Japanese hand the digits are drawn in the English hand
+ * (Yusei Magic's are hard to read), so they go into <span class="num">.
+ */
 const put = (el, text) => {
-  el.textContent = fit(text);
+  const s = fit(text);
+  if (state.lang !== 'ja' || !el.classList.contains('hand') || !/\d/.test(s)) {
+    el.textContent = s;
+    return;
+  }
+  el.replaceChildren(...s.split(/(\d+)/).filter(Boolean).map((part) => {
+    if (!/^\d+$/.test(part)) return document.createTextNode(part);
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = part;
+    return num;
+  }));
 };
 
-/** Everything the page writes in its current language: the fixed words, and the last result. */
+/** Everything the page writes in its current language, and the last result. The fixed words are in web/index.html. */
 function paintWords() {
   const w = words();
   document.documentElement.lang = state.lang;
-  ui.changeAccounts.textContent = w.changeAccounts;
-  ui.changeAnswers.textContent = w.changeAnswers;
-  if (!saving) ui.saveAgent.textContent = w.saveAgent;
-  ui.lang.textContent = w.switchTo;
-  ui.lang.lang = w.switchLang;
-  put(ui.pickerTitle, w.pickTitle);
-  ui.done.textContent = w.done;
-  put(ui.foot, w.foot);
+  window.lossproofFonts?.(state.lang); // the Japanese faces, the first time Japanese is shown (web/index.html)
   for (const [id, b] of pickTiles) b.querySelector('.label span').textContent = shortName(id, state.lang);
   for (const el of thingEls.values()) {
     const mark = el.querySelector('.lostmark');
@@ -165,6 +167,7 @@ function startRemote() {
     worker.terminate();
   };
   worker.addEventListener('message', (event) => {
+    // a request replaced by a newer one comes back ok with no value
     const { id, ok, value, error } = event.data || {};
     const p = pending.get(id);
     if (!p) return;
@@ -194,7 +197,11 @@ function startRemote() {
   };
 }
 
+// Two workers, each with its own database, so a full result being worked out never holds up a quick one.
+// The one for full results and the export starts with the first full result, after the first quick one is drawn.
 let remote = null;
+let full = null;
+const fullRemote = () => (full ??= startRemote());
 let dbFailed = false;
 let saving = false; // the file for an AI agent is being made, or its message is showing
 
@@ -220,6 +227,8 @@ let current = null;
 let currentScene = null; // sceneKey of what is on screen
 let shownLang = null; // the language of current
 let computeToken = 0;
+const seen = new Map(); // full results by scene and picked tile
+const SEEN_MOST = 60;
 
 /** What changes the result, other than the picked tile (the same fields as the cache key in web/model.js). */
 const sceneKey = (input) => JSON.stringify([input.services, input.lost, input.answers, input.skipped, input.trying && input.trying.id, input.lang]);
@@ -244,13 +253,21 @@ async function compute({ busy = true } = {}) {
     lang: state.lang
   };
   const scene = sceneKey(input);
+  // a full result seen before is drawn at once, with no quick one in between
+  const key = scene + '|' + (input.picked ?? '');
+  if (seen.has(key)) {
+    show(seen.get(key), scene, token);
+    return;
+  }
   try {
-    let r = scene === currentScene ? null : await remote.quick(input);
-    if (r && !show(r, scene, token)) return;
-    if (!r || r.partial) {
-      r = await remote.result(input);
-      show(r, scene, token);
-    }
+    const quick = scene === currentScene ? null : await remote.quick(input);
+    if (quick && !show(quick, scene, token)) return;
+    // asked for only now: on a busy machine two workers starting together slow the first drawing
+    const r = await fullRemote().result(input);
+    if (!r) return; // replaced by a newer request
+    if (seen.size >= SEEN_MOST) seen.clear();
+    seen.set(key, r);
+    show(r, scene, token);
   } catch (err) {
     if (token === computeToken) failDb(err);
   }
@@ -494,6 +511,7 @@ ui.changeAnswers.addEventListener('click', () => {
 });
 
 // The graph with the answers written in, as a JSON file for an AI agent (src/core/portable.js).
+const saveAgentWords = [...ui.saveAgent.childNodes]; // both languages, from web/index.html
 ui.saveAgent.addEventListener('click', async () => {
   if (saving || dbFailed) return;
   saving = true;
@@ -501,7 +519,7 @@ ui.saveAgent.addEventListener('click', async () => {
   let said;
   try {
     await dbReady;
-    const data = await remote.export({ services: state.services, answers: state.answers, skipped: state.skipped });
+    const data = await fullRemote().export({ services: state.services, answers: state.answers, skipped: state.skipped });
     const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
@@ -518,7 +536,7 @@ ui.saveAgent.addEventListener('click', async () => {
   }
   ui.saveAgent.textContent = said;
   setTimeout(() => {
-    ui.saveAgent.textContent = words().saveAgent;
+    ui.saveAgent.replaceChildren(...saveAgentWords);
     saving = false;
     ui.saveAgent.disabled = dbFailed;
   }, 4000);
