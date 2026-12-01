@@ -321,10 +321,11 @@ test("suggest counts match the one-statement cascade", () => {
 function referenceKeystone({ held, extra = [], off = [], assumed = false }, d = plainData) {
   const accounts = d.items.filter((i) => i.kind === "account").map((i) => i.id);
   const base = reference({ held, extra, off, allowSlow: true }, d);
+  const accountIds = new Set(accounts);
   const needed = new Set(
     d.ways
       .filter((w) => (w.on || extra.includes(w.id)) && !off.includes(w.id))
-      .filter((w) => assumed || w.basis !== "typical")
+      .filter((w) => assumed || (w.basis !== "typical" && accountIds.has(w.of)))
       .flatMap((w) => w.needs),
   );
   const out = new Map();
@@ -346,13 +347,13 @@ test("keystone: the one thing most accounts hang on, matching the query-free ref
   const { keystone } = whatif;
   const before = JSON.stringify(dump(plain));
 
-  // without devices the phone number comes first: sourced ways ask for it
+  // without devices the phone number comes first: sourced ways into accounts ask for it
   const none = keystone(plain, scene(without("phone", "computer")));
   assert.equal(none[0].id, "number");
   assert.deepEqual([...none[0].accounts].sort(), ["apple", "google", "microsoft", "slack"]);
-  assert.ok(!none.some((k) => k.id === "idcard"), "only assumed ways ask for the photo ID");
+  assert.ok(!none.some((k) => k.id === "idcard"), "no sourced way into an account asks for the photo ID");
 
-  // with assumed ways counted the photo ID comes first: the bank branch and the carrier are assumed to check it
+  // with every way counted the photo ID comes first: the carrier checks it, and the bank branch is assumed to
   const guessed = keystone(plain, { ...scene(without("phone", "computer")), assumed: true });
   assert.equal(guessed[0].id, "idcard");
   assert.deepEqual([...guessed[0].accounts].sort(), ["apple", "bank", "google", "microsoft", "slack"]);

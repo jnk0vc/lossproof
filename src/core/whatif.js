@@ -224,9 +224,10 @@ export function depths(run, { held, extra = [], off = [] } = {}) {
  * For every candidate item that is open (held, or opened with slow ways allowed) and that at least one way in use needs:
  * block it (take it out of `held`, and put every way into it in `off`), run the slow cascade again,
  * and list the accounts that were open and are not any more (the candidate itself included when it is an account).
- * A thing that only assumed ways ask for (basis "typical", such as the photo ID a carrier or a bank branch is
- * assumed to check) is not a candidate unless `assumed` is true: what gets named should rest on a way that is
- * sourced or already in place. Assumed ways still take part in the cascades.
+ * Unless `assumed` is true, a candidate must be asked for by a way into an account that is sourced or already
+ * in place (basis "official" or "session"). So the photo ID is not named: a bank branch is only assumed to check
+ * it, and the carrier checks it to hand back the phone number, which is what the accounts ask for.
+ * Every way still takes part in the cascades.
  * @param {Run} run
  * @param {{ held?: string[], extra?: string[], off?: string[], assumed?: boolean }} scene `held` defaults to every root you have
  * @returns {{ id: string, kind: string, accounts: string[] }[]} most accounts first; candidates with none are left out
@@ -237,7 +238,8 @@ export function keystone(run, { held, extra = [], off = [], assumed = false } = 
   const accounts = items.filter((i) => i.kind === "account").map((i) => i.id);
   const ways = listWays(run);
   const inUse = ways.filter((w) => (w.on || extra.includes(w.id)) && !off.includes(w.id));
-  const needed = new Set(inUse.filter((w) => assumed || w.basis !== "typical").flatMap((w) => w.needs));
+  const direct = (/** @type {import('./schema.js').Way} */ w) => w.basis !== "typical" && kinds.get(w.of) === "account";
+  const needed = new Set(inUse.filter((w) => assumed || direct(w)).flatMap((w) => w.needs));
   const base = cascade(run, { held: held ?? defaultHeld(run), extra, off, allowSlow: true }).open;
   const openAccounts = accounts.filter((a) => base.has(a));
 
