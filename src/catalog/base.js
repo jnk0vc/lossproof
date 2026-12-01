@@ -21,7 +21,7 @@ const DOCOMO_LOST = "https://www.docomo.ne.jp/support/discontinuance/";
  * @property {string} [source]
  * @property {string} [source_heading]
  * @property {string} [evidence]
- * @property {string} [wait]
+ * @property {string} [wait]    how long, as a short phrase that reads after "after"; details go in evidence
  * @property {string[]} [claims]  research claim refs ("<file>#<index>"), not stored in the graph
  */
 

@@ -58,7 +58,7 @@ export const CONSTRAINTS = Object.freeze([
  * @property {Basis} [basis]
  * @property {string} [source_heading]
  * @property {string} [evidence]  what the source page says, in one English sentence
- * @property {string} [wait]      the waiting period as written (absent when none)
+ * @property {string} [wait]      how long, as a short phrase that reads after "after" (absent when none)
  * @property {boolean} [catalog]
  * @property {boolean} [addable]  can be added later without changing how other ways work
  *

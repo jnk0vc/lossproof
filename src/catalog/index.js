@@ -29,7 +29,7 @@ import { globalQuestions } from "./questions.js";
  * @typedef {object} LastResort
  * @property {string} text
  * @property {string} text_ja
- * @property {string|null} wait
+ * @property {string|null} wait   as a way's wait: a short phrase that reads after "after"; details go in text
  * @property {string} source
  * @property {string} heading
  *

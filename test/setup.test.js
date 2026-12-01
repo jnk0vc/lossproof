@@ -28,7 +28,7 @@ test("account items carry service, checked and last resort; ways carry basis and
   assert.equal(google.service, "google");
   assert.equal(google.checked, "2026-11-20");
   assert.equal(google.catalog, true);
-  assert.equal(google.last_resort_wait, "3-5 business days");
+  assert.equal(google.last_resort_wait, "3 to 5 business days");
   assert.match(google.last_resort_source, /^https:/);
   const bank = listItems(run).find((i) => i.id === "bank");
   assert.equal(bank.checked, undefined);

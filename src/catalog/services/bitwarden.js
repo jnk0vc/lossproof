@@ -63,8 +63,8 @@ export default {
       label: "Trusted emergency contact takes over after the wait time (premium)",
       label_ja: "緊急アクセスの連絡先に、待ち時間のあと引き継いでもらう(プレミアム)",
       source: LOST, source_heading: "Trusted emergency contact",
-      evidence: "A trusted emergency contact with takeover access can request access; after the wait time all two-step login methods are turned off and the contact can change the master password.",
-      wait: "the wait time set for that contact (minimum one day)",
+      evidence: "A trusted emergency contact with takeover access can request access; after the wait time all two-step login methods are turned off and the contact can change the master password. The wait time is chosen for each contact, and the shortest is one day.",
+      wait: "at least one day",
       claims: ["bitwarden#19", "bitwarden#20", "bitwarden#21"],
     },
     {

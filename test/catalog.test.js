@@ -71,6 +71,20 @@ test("basis rules: official has evidence, session and typical have no source", (
   }
 });
 
+test("every wait is a short phrase that reads after \"after\"", () => {
+  const LONGEST = 40; // web/model.js writes a longer one as "a wait"
+  const waits = [
+    ...allWays.filter((w) => w.wait).map((w) => [w.id, w.wait]),
+    ...SERVICES.filter((s) => s.lastResort?.wait).map((s) => [`${s.id} lastResort`, s.lastResort.wait]),
+  ];
+  assert.ok(waits.length > 0);
+  for (const [id, wait] of waits) {
+    assert.ok(wait.length <= LONGEST, `${id}: ${wait}`);
+    assert.doesNotMatch(wait, /[;(]/, id);
+    assert.doesNotMatch(wait, /^(after|within|typically|response|the )/i, id);
+  }
+});
+
 test("every item and way has Japanese text without spaces next to ASCII", () => {
   const texts = [
     ...BASE.items.map((i) => [i.id, i.name_ja]),

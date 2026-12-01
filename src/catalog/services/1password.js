@@ -58,7 +58,7 @@ export default {
       label: "Recovery code + account email", label_ja: "リカバリーコードとアカウントのメール",
       source: "https://support.1password.com/recovery-codes/", source_heading: "Recover your account / Get help",
       evidence: "A recovery code used on 1Password.com with access to the account email lets you set a new password, but it is blocked for 24 hours after a recent sign-in.",
-      wait: "up to 24 hours if you signed in recently",
+      wait: "up to 24 hours",
       claims: ["1password#12", "1password#13"],
     },
     {

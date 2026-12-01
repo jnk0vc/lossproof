@@ -84,7 +84,7 @@ export default {
   lastResort: {
     text: "If the other options fail, you can ask Facebook to confirm your identity (a photo of a government ID, questions about the account or trusted contacts); instructions typically arrive within 1-2 business days. Without the account's email or phone you may be asked for new contact information on a device you have used before, and after a security check you wait 24 hours.",
     text_ja: "ほかの方法が使えなければ、Facebookに本人確認を頼める(身分証の写真、アカウントについての質問、信頼できる連絡先)。案内はふつう1〜2営業日で届く。アカウントのメールにも電話番号にも入れない場合は、前に使った端末で新しい連絡先を出すよう求められることがあり、セキュリティチェックのあとは24時間待つ。",
-    wait: "typically within 1-2 business days",
+    wait: "1 to 2 business days",
     source: TROUBLE,
     heading: TROUBLE_HEADING,
   },
