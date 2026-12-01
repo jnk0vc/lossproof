@@ -1,5 +1,10 @@
 // Things a person holds, and shared "link" items that services add ways into.
-// Ways here are typical setups (assumptions), not taken from a specific official page.
+// Ways here are typical setups (assumptions), not taken from a specific official page, with one exception:
+// getting the phone number back from the carrier comes from research/carriers.json (checked 2026-12-01).
+// Three carriers say plainly that a lost SIM is reissued at a shop with identity documents (au also asks for a
+// seal, which is not modelled). The others read work differently; see that file.
+
+const DOCOMO_LOST = "https://www.docomo.ne.jp/support/discontinuance/";
 
 /** @typedef {import('../core/schema.js').Item} Item */
 
@@ -42,9 +47,13 @@ export const ways = [
     label: "SIM in your phone (assumed)", label_ja: "スマホのSIM(仮定)",
   },
   {
-    id: "number/carrier-reissue", of: "number", needs: ["idcard"], on: true, slow: true, basis: "typical", addable: false,
-    label: "Carrier moves your number to a new SIM (assumed; differs by carrier)",
-    label_ja: "携帯会社で新しいSIMに移す(仮定。会社ごとに違う)",
+    id: "number/carrier-reissue", of: "number", needs: ["idcard"], on: true, slow: true, basis: "official", addable: false,
+    label: "Carrier reissues your SIM at a shop, with photo ID (read for NTT Docomo, au and SoftBank; differs by carrier)",
+    label_ja: "携帯会社の店で、本人確認書類を見せてSIMを再発行する(ドコモ・au・ソフトバンクで確認。会社ごとに違う)",
+    wait: "a visit to a carrier shop",
+    source: DOCOMO_LOST, source_heading: "電話機の紛失・盗難などによるサービスの一時利用中断・再開",
+    evidence: "NTT Docomo says that reissuing the UIM card when you resume service after a loss needs a visit to a docomo Shop with the contract holder's identity documents. au and SoftBank each say a lost SIM card is reissued at a shop with identity documents. All three charge 4,950 yen.",
+    claims: ["carriers#0", "carriers#1", "carriers#3", "carriers#4", "carriers#10", "carriers#11"],
   },
   {
     id: "authapp/on-phone", of: "authapp", needs: ["phone"], on: true, slow: false, basis: "typical", addable: false,

@@ -1,0 +1,138 @@
+{
+  "service": "Mobile carriers (getting a phone number back after losing the phone)",
+  "checked": "2026-12-01",
+  "claims": [
+    {
+      "topic": "recovery",
+      "claim": "NTT Docomo: when you resume service after a loss or theft and have the docomo UIM card reissued, you must visit a docomo Shop, and the contract holder's identity documents are required.",
+      "needs": ["visit to a docomo Shop", "contract holder's identity documents"],
+      "slow": "shop visit",
+      "wait": null,
+      "url": "https://www.docomo.ne.jp/support/discontinuance/",
+      "heading": "電話機の紛失・盗難などによるサービスの一時利用中断・再開"
+    },
+    {
+      "topic": "recovery",
+      "claim": "NTT Docomo: reissuing the UIM card when resuming service costs a handling fee of 4,950 yen (tax included), billed the following month; resuming without a new card is free.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.docomo.ne.jp/support/discontinuance/",
+      "heading": "電話機の紛失・盗難などによるサービスの一時利用中断・再開"
+    },
+    {
+      "topic": "recovery",
+      "claim": "NTT Docomo: resuming service on a new phone can be applied for only at a docomo Shop counter.",
+      "needs": ["visit to a docomo Shop"],
+      "slow": "shop visit",
+      "wait": null,
+      "url": "https://www.docomo.ne.jp/support/discontinuance/",
+      "heading": "新しい電話機などで利用を再開される場合"
+    },
+    {
+      "topic": "recovery",
+      "claim": "au: a SIM card can be reissued at a nearby shop; bring the phone in use, the SIM card (not needed when it is lost or stolen), identity documents and a seal.",
+      "needs": ["visit to an au shop", "identity documents", "seal"],
+      "slow": "shop visit",
+      "wait": null,
+      "url": "https://www.au.com/support/faq/details/00/0000/000023/pg00002351/",
+      "heading": "お持ち物"
+    },
+    {
+      "topic": "recovery",
+      "claim": "au: reissuing a SIM card costs 4,950 yen (tax included), billed the following month.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.au.com/support/faq/details/00/0000/000023/pg00002351/",
+      "heading": "SIM発行手数料"
+    },
+    {
+      "topic": "recovery",
+      "claim": "AT&T: for security, only the account owner or a retail authorized user can activate a new SIM card, by calling AT&T or going to a store. The page does not say which documents are checked.",
+      "needs": ["being the account owner or a retail authorized user", "phone call or store visit"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.att.com/support/article/wireless/KM1455633/",
+      "heading": "Get a new physical SIM card"
+    },
+    {
+      "topic": "recovery",
+      "claim": "AT&T: a new eSIM can be requested from a web browser after signing in to the wireless account, under Device options > Manage your SIM; the option is shown only when the line already has an eSIM.",
+      "needs": ["AT&T account sign-in", "line that already has an eSIM"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.att.com/support/article/wireless/KM1455633/",
+      "heading": "Get a new eSIM"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Rakuten Mobile: reissuing a SIM in my Rakuten Mobile needs a one-time password received by SMS; when the original device is lost, stolen or broken and SMS cannot be received, the reissue is requested through the SIM reissue application form.",
+      "needs": ["SIM reissue application form"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://network.mobile.rakuten.co.jp/faq/detail/00001406/",
+      "heading": "SIMカードやeSIMの交換・再発行はどこから手続きできますか？"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Rakuten Mobile: for the SIM reissue application form, Rakuten Mobile may ask for identity documents to be submitted, for security.",
+      "needs": ["identity documents (may be asked)"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://network.mobile.rakuten.co.jp/faq/detail/00001914/",
+      "heading": "楽天モバイルの手続き時にワンタイムパスワードが確認・入力できない場合はどうすればよいですか？"
+    },
+    {
+      "topic": "recovery",
+      "claim": "T-Mobile: digital ID scan is another way to complete two-factor authentication when the device is broken, lost or stolen and a one-time PIN cannot be received; it takes the T-Mobile ID password and a photo of an accepted ID such as a U.S. state driver's license or a passport.",
+      "needs": ["T-Mobile ID password", "accepted photo ID"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.t-mobile.com/support/plans-features/help-with-t-mobile-account-fraud",
+      "heading": "Set up digital ID scan"
+    },
+    {
+      "topic": "recovery",
+      "claim": "SoftBank: when a lost or stolen USIM card is not found, it is reissued at a SoftBank shop; bring the contract holder's identity documents such as a driver's licence.",
+      "needs": ["visit to a SoftBank shop", "contract holder's identity documents"],
+      "slow": "shop visit",
+      "wait": null,
+      "url": "https://www.softbank.jp/support/faq/view/10169",
+      "heading": "USIMカードの再発行"
+    },
+    {
+      "topic": "recovery",
+      "claim": "SoftBank: reissuing a USIM card costs 4,950 yen, added to the phone bill.",
+      "needs": [],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.softbank.jp/support/faq/view/10169",
+      "heading": "USIMカードの再発行"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Verizon: to get a new eSIM profile after losing or deleting one, sign in to the My Verizon app, pick the device under the Mobile tab and choose Activate or get SIM; only the Account Owner or an Account Manager can use the app for this.",
+      "needs": ["My Verizon app sign-in", "being the Account Owner or an Account Manager"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.verizon.com/support/my-verizon-app-esim-faqs/",
+      "heading": "How can I get a new eSIM profile if I lost or deleted mine?"
+    },
+    {
+      "topic": "recovery",
+      "claim": "Verizon: moving a line to another device in the My Verizon app needs the old phone for authentication when the account has only one line; with several lines, another device on the account can authenticate.",
+      "needs": ["old phone, or another device on the same account"],
+      "slow": "none",
+      "wait": null,
+      "url": "https://www.verizon.com/support/my-verizon-app-esim-faqs/",
+      "heading": "Do I need my old phone during the transfer?"
+    }
+  ],
+  "read_via": "text extraction; the SoftBank and Verizon pages in a browser, because their answers sit in folded sections",
+  "not_confirmed": [
+    "Verizon: the page read does not say what to do when the only phone on a single-line account is lost.",
+    "AT&T and Verizon: neither page says which documents a store checks.",
+    "No page read gives a waiting time for the reissue itself."
+  ]
+}
