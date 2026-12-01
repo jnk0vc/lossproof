@@ -1,6 +1,6 @@
 // A dump for AI agents: the person's answers written into the graph, so queries need no scenario parameters.
 import { Q } from "./queries.js";
-import { ITEM, WAY, META } from "./schema.js";
+import { ITEM, WAY, META, KIND_LABELS } from "./schema.js";
 import { dump } from "./store.js";
 import { questionsFor, scenario } from "./whatif.js";
 
@@ -11,21 +11,33 @@ import { questionsFor, scenario } from "./whatif.js";
 export const AGENT_GUIDE = `Lossproof: which accounts one person can still get into after losing things.
 
 (:Item {id, kind, name}) is something the person holds, or an account (kind = 'account').
+Every item also carries a second label that says the same as kind: ${KIND_LABELS.join(", ")}.
 (:Item)-[:ENTER_BY]->(:Way {id, label, on, slow, basis, source}) is one way into that item.
 (:Way)-[:NEEDS]->(:Item): the way works only when every item it needs is open.
-A way counts when on = true. slow = true means a wait (days, or a visit to a shop).
-basis: official = read on the service's own page (see source), session = already signed in on a device, typical = an assumption.
+A way counts when on = true. slow = true means a wait (days, or a visit to a shop); wait says how long when the page gives it.
+basis: official = read on the service's own page (see source and evidence), session = already signed in on a device, typical = an assumption.
+An account can also carry last_resort, last_resort_wait and last_resort_source: what the service offers when no way works, such as a request to its support. These are notes, not ways, and the statement below does not count them.
 
 Things held in the hand are the items with no way in (have = false means the person does not have it):
 ${Q.roots}
 
 To ask "what if I lose X", run this with read_cypher:
 ${Q.cascadeOneShot}
-Parameters: $held = the held ids minus what is lost. $steps = the number of Item nodes. $allowSlow = false for what opens right away, true to include waits. $extra and $off = way ids to try adding or taking away ([] for none). $fresh = true to leave out signed-in sessions.
+Parameters: $held = the held ids minus what is lost. $steps = the number of Item nodes. $allowSlow = false for what opens right away, true to include waits. $extra and $off = way ids to try adding or taking away ([] for none).
+$fresh = false when something is lost: a session on a lost device already stops, because that way needs the device. Use true only to ask what opens from a brand-new device with nothing signed in.
 An account that is not in the result is one the person cannot get into.
 
-(:Meta).assumed lists the questions the person left unanswered. The ways behind those are the most common setup, not something this person said.
+(:Meta).assumed lists the questions the person left unanswered, each with the answer that was assumed. The ways behind those are the most common setup, not something this person said.
 `;
+
+/**
+ * One unanswered question as an agent can repeat it: the question and the answer that was assumed.
+ * @param {import('../catalog/index.js').Question} q
+ */
+export function assumedLine(q) {
+  const label = q.options.find((o) => o.id === q.default)?.label ?? q.default;
+  return `${q.text} Assumed: ${label}`;
+}
 
 /**
  * The graph as a dump, with the answers written in: ways turned on or off and items the person has.
@@ -60,7 +72,7 @@ export function exportDump(run, { services, answers = {}, skipped = [], now = ne
     }
   }
   meta.props.exported = now.toISOString();
-  meta.props.assumed = questions.filter((q) => given[q.id] === undefined).map((q) => q.id).sort();
+  meta.props.assumed = questions.filter((q) => given[q.id] === undefined).map(assumedLine).sort();
   meta.props.guide = AGENT_GUIDE;
   return d;
 }

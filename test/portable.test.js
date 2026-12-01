@@ -7,7 +7,7 @@ import { assess } from "../src/core/cascade.js";
 import { questionsFor, scenario } from "../src/core/whatif.js";
 import { checkDump } from "../src/core/schema.js";
 import { Q } from "../src/core/queries.js";
-import { exportDump, AGENT_GUIDE } from "../src/core/portable.js";
+import { exportDump, assumedLine, AGENT_GUIDE } from "../src/core/portable.js";
 import { demo } from "../src/data/demo.js";
 
 const services = demo.services;
@@ -64,8 +64,14 @@ test("Meta carries the export time, the unanswered questions and the guide", () 
   const d = exportDump(run, { services, answers, skipped, now });
   const meta = d.nodes.find((n) => n.labels.includes("Meta"));
   assert.equal(meta.props.exported, now.toISOString());
-  const unanswered = questions.map((q) => q.id).filter((id) => answers[id] === undefined || skipped.includes(id)).sort();
-  assert.deepEqual(meta.props.assumed, unanswered);
+  const unanswered = questions.filter((q) => answers[q.id] === undefined || skipped.includes(q.id));
+  assert.ok(unanswered.length > 0);
+  assert.deepEqual(meta.props.assumed, unanswered.map(assumedLine).sort());
+  for (const q of unanswered) {
+    const line = meta.props.assumed.find((a) => a.startsWith(q.text));
+    assert.ok(line?.endsWith(q.options.find((o) => o.id === q.default).label), `${q.id}: ${line}`);
+  }
+  assert.ok(AGENT_GUIDE.includes("$fresh = false when something is lost"));
   assert.equal(meta.props.guide, AGENT_GUIDE);
   assert.ok(AGENT_GUIDE.includes(Q.cascadeOneShot));
   assert.ok(AGENT_GUIDE.includes(Q.roots));
