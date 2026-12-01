@@ -1,6 +1,7 @@
 // Works out results off the main thread, so the glass keeps moving.
 // Import maps do not apply in workers: relate-wasm is loaded by URL (the same files web/index.html maps).
-// Requests: { id, type: 'open' | 'sync' | 'result', services?, input? }  Replies: { id, ok, value | error }
+// Requests: { id, type: 'open' | 'sync' | 'result' | 'export', services?, input? }
+// 'export' replies with the dump for AI agents (src/core/portable.js).  Replies: { id, ok, value | error }
 import { openMemoryWith } from '../src/engine/wasm-memory.js';
 import { createModel } from './model.js';
 
@@ -33,7 +34,8 @@ const handlers = {
   result: async ({ input }) => {
     const { scene, ...value } = (await model()).result(input); // the scene stays here; the page does not use it
     return value;
-  }
+  },
+  export: async ({ input }) => (await model()).exportDump(input)
 };
 
 self.addEventListener('message', async (event) => {

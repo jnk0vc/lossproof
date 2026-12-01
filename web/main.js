@@ -129,6 +129,7 @@ const ui = {
   dbError: $('db-error'),
   changeAccounts: $('change-accounts'),
   changeAnswers: $('change-answers'),
+  saveAgent: $('save-agent'),
   said: $('said'),
   headline: $('headline'),
   counts: $('counts'),
@@ -185,12 +186,14 @@ function startRemote() {
   return {
     open: () => call('open'),
     sync: (services) => call('sync', { services }),
-    result: (input) => call('result', { input })
+    result: (input) => call('result', { input }),
+    export: (input) => call('export', { input })
   };
 }
 
 let remote = null;
 let dbFailed = false;
+let saving = false; // the file for an AI agent is being made, or its message is showing
 let dbStarted = false;
 let waitingForDb = false;
 
@@ -514,6 +517,7 @@ function update() {
   // screen 2: what does not need the model
   if (state.removedFor && state.removedFor !== sceneKey()) state.removedFor = null;
   ui.changeAnswers.hidden = Object.keys(state.answers).length === 0;
+  ui.saveAgent.disabled = saving || dbFailed;
   setThing(ui.phone, !state.lost.has('phone'));
   setThing(ui.computer, !state.lost.has('computer'));
   if (onPick) {
@@ -561,6 +565,39 @@ ui.go.addEventListener('click', async () => {
   update();
 });
 ui.changeAccounts.addEventListener('click', () => { state.view = 'pick'; update(); });
+
+// The graph with the answers written in, as a JSON file for an AI agent (src/core/portable.js).
+const SAVE_LABEL = ui.saveAgent.textContent;
+ui.saveAgent.addEventListener('click', async () => {
+  if (saving || dbFailed) return;
+  saving = true;
+  ui.saveAgent.disabled = true;
+  let said;
+  try {
+    await dbReady;
+    const { services, answers, skipped } = inputOf();
+    const data = await remote.export({ services, answers, skipped });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'lossproof.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    // revoked on the next turn, after the click has started the download
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+    said = 'Saved lossproof.json';
+  } catch (err) {
+    console.error('[lossproof] could not save the file for an AI agent', err);
+    said = 'Could not save. Try again.';
+  }
+  ui.saveAgent.textContent = said;
+  setTimeout(() => {
+    ui.saveAgent.textContent = SAVE_LABEL;
+    saving = false;
+    ui.saveAgent.disabled = dbFailed;
+  }, 4000);
+});
 ui.changeAnswers.addEventListener('click', () => {
   state.answers = {};
   state.skipped = [];

@@ -5,6 +5,7 @@ import { init, defaultHeld, listItems, listWays } from '../src/core/store.js';
 import { syncCatalog } from '../src/core/setup.js';
 import { questionsFor, scenario, explore, waysOf, keystone } from '../src/core/whatif.js';
 import { suggest, cascade } from '../src/core/cascade.js';
+import { exportDump } from '../src/core/portable.js';
 
 export const DEFAULT_SERVICES = ['google', 'apple', 'microsoft', 'github', '1password', 'slack', 'bank'];
 export const LOSABLE = ['phone', 'computer'];
@@ -349,5 +350,19 @@ export function createModel(run) {
     return { text, source: way.basis === 'official' ? way.source : null };
   }
 
-  return { sync, result, questionsFor };
+  /**
+   * The graph with these answers written in, for an AI agent to read.
+   * @param {{ services: string[], answers: Record<string,string>, skipped: string[] }} input
+   */
+  function exportFor(input) {
+    const services = cleanServices(input.services);
+    sync(services);
+    return exportDump(run, {
+      services,
+      answers: cleanAnswers(services, input.answers),
+      skipped: cleanSkipped(services, input.skipped)
+    });
+  }
+
+  return { sync, result, questionsFor, exportDump: exportFor };
 }
