@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { openMemory } from "../src/engine/wasm-node.js";
 import { listWays, dump } from "../src/core/store.js";
 import { syncCatalog, applyChoices, catalogData } from "../src/core/setup.js";
-import { cascade, cascadeOneShot, assess, why, rings } from "../src/core/cascade.js";
-import { questionsFor, explore, depths, waysOf } from "../src/core/whatif.js";
+import { cascade, cascadeOneShot, assess, why, rings, suggest } from "../src/core/cascade.js";
+import * as whatif from "../src/core/whatif.js";
+import { questionsFor, scenario, explore, depths, waysOf } from "../src/core/whatif.js";
 import { demo } from "../src/data/demo.js";
 
 // The demo person's services at catalog defaults (answers decide the rest).
@@ -18,15 +19,17 @@ applyChoices(person, { on: demo.on });
 const S = demo.scenes;
 const data = catalogData(demo.services);
 data.ways = data.ways.map((w) => (w.id in demo.on ? { ...w, on: demo.on[w.id] } : w));
+// The demo services at catalog defaults, as plain data (the same graph as `plain`).
+const plainData = catalogData(demo.services);
 
 /** Query-free cascade with off and fresh. */
-function reference({ held, extra = [], off = [], fresh = false, allowSlow = false }) {
+function reference({ held, extra = [], off = [], fresh = false, allowSlow = false }, d = data) {
   const open = new Set(held);
   for (;;) {
-    const add = data.items
+    const add = d.items
       .filter((it) => !open.has(it.id))
       .filter((it) =>
-        data.ways.some(
+        d.ways.some(
           (w) =>
             w.of === it.id &&
             (w.on || extra.includes(w.id)) &&
@@ -175,4 +178,202 @@ test("waysOf lists the ways in use, in rank order, with what is missing", () => 
   assert.ok(now.every((w) => w.state === "now" && w.missing.length === 0));
   const off = waysOf(person, "google", { held: S.all, off: ["google/on-phone"], fresh: true });
   assert.deepEqual(off.map((w) => w.id), ["google/password-authapp"]);
+});
+
+test("waysOf gives the source of official ways and none for session ways", () => {
+  const sources = new Map(listWays(person).map((w) => [w.id, w]));
+  let official = 0;
+  let session = 0;
+  for (const id of ["google", "apple", "github", "slack"]) {
+    for (const w of waysOf(person, id, { held: S.travelNoDevices })) {
+      assert.ok("source" in w && "source_heading" in w, w.id);
+      if (w.basis === "official") {
+        official += 1;
+        assert.equal(typeof w.source, "string", w.id);
+        assert.equal(w.source, sources.get(w.id).source);
+        assert.equal(w.source_heading, sources.get(w.id).source_heading ?? null);
+      }
+      if (w.basis === "session") {
+        session += 1;
+        assert.equal(w.source, null, w.id);
+        assert.equal(w.source_heading, null, w.id);
+      }
+    }
+  }
+  assert.ok(official > 0 && session > 0, `${official} official, ${session} session`);
+  const sms = waysOf(person, "apple", { held: S.travelNoDevices }).find((w) => w.id === "apple/password-sms");
+  assert.match(sms.source, /^https:\/\//);
+  assert.ok(sms.source_heading);
+});
+
+/** The demo person's answers (the travel scene of demo:verify). */
+function demoAnswers() {
+  const answers = Object.fromEntries(questionsFor(demo.services).map((q) => [q.id, q.default]));
+  return Object.assign(answers, {
+    "google.step": "app", "google.sync": "yes", inbox: "gmail", passwords: "onepassword", "github.step": "app",
+  });
+}
+
+test("explore: the caller's extra wins over the answers' off, and the caller's off wins over everything", () => {
+  const answers = demoAnswers();
+  const held = S.travelNoDevices;
+  const sc = scenario({ questions: questionsFor(demo.services), answers });
+  const sms = "google/password-sms";
+  assert.ok(sc.off.includes(sms), "the answers turn the SMS way off");
+  const base = explore(plain, { services: demo.services, held, answers });
+  assert.equal(byId(base.accounts).google, "never");
+  const tried = explore(plain, { services: demo.services, held, answers, extra: [sms] });
+  assert.equal(byId(tried.accounts).google, "later");
+  assert.ok(tried.never.max < base.never.max, JSON.stringify([tried.never, base.never]));
+  // the same as running the cascade with the way moved from off to extra
+  const scene = { held, extra: [...sc.extra, sms], off: sc.off.filter((w) => w !== sms) };
+  const fast = reference({ ...scene }, plainData);
+  const slow = reference({ ...scene, allowSlow: true }, plainData);
+  for (const a of tried.accounts) assert.equal(a.status, fast.has(a.id) ? "now" : slow.has(a.id) ? "later" : "never", a.id);
+  // off wins over extra
+  const off = explore(plain, { services: demo.services, held, answers, extra: [sms], off: [sms] });
+  assert.deepEqual(off.accounts, base.accounts);
+  // off also takes out a way the answers turned on
+  const noApp = explore(plain, { services: demo.services, held: S.all, answers, off: ["google/on-phone", "google/on-computer", "google/password-authapp"] });
+  assert.notEqual(byId(noApp.accounts).google, "now");
+});
+
+/** Every answer combination explore assesses, worked out without queries. */
+function referenceOutcomes(r, { held, answers = {} }) {
+  const questions = questionsFor(demo.services);
+  const open = questions.filter((q) => answers[q.id] === undefined);
+  /** @type {Record<string, string>[]} */
+  const choices = [{}];
+  for (const q of open) for (const o of q.options) if (o.id !== q.default) choices.push({ [q.id]: o.id });
+  let combos = [{}];
+  for (const id of r.enumerated) {
+    const q = questions.find((x) => x.id === id);
+    combos = combos.flatMap((c) => q.options.map((o) => ({ ...c, [id]: o.id })));
+  }
+  const accounts = plainData.items.filter((i) => i.kind === "account").map((i) => i.id);
+  const seen = new Map();
+  for (const choice of [...choices, ...combos]) {
+    const sc = scenario({ questions, answers: { ...answers, ...choice } });
+    const scene = { held: [...held, ...sc.have], extra: sc.extra, off: sc.off };
+    const fast = reference(scene, plainData);
+    const slow = reference({ ...scene, allowSlow: true }, plainData);
+    const out = Object.fromEntries(accounts.map((a) => [a, fast.has(a) ? "now" : slow.has(a) ? "later" : "never"]));
+    seen.set(JSON.stringify(out), out);
+  }
+  return seen;
+}
+
+const outcomeKey = (/** @type {Record<string, string>} */ o) => JSON.stringify(Object.fromEntries(Object.entries(o).sort()));
+
+test("explore outcomes: one per distinct result, matching the reference and the per-account statuses", () => {
+  for (const args of [{ held: S.travelNoDevices }, { held: S.noPhone }, { held: S.travelNoDevices, answers: demoAnswers() }]) {
+    const r = explore(plain, { services: demo.services, ...args });
+    assert.ok(r.outcomes.length >= 1 && r.outcomes.length <= r.combinations);
+    const keys = r.outcomes.map(outcomeKey);
+    assert.equal(new Set(keys).size, keys.length, "no duplicates");
+    // per account: the statuses seen across outcomes are the account's statuses
+    for (const a of r.accounts) {
+      const seen = new Set(r.outcomes.map((o) => o[a.id]));
+      assert.deepEqual(["now", "later", "never"].filter((s) => seen.has(s)), a.statuses, a.id);
+    }
+    const nevers = r.outcomes.map((o) => Object.values(o).filter((s) => s === "never").length);
+    assert.deepEqual({ min: Math.min(...nevers), max: Math.max(...nevers) }, r.never);
+    // the same outcomes as the query-free reference (the slow cascade started from the fast one changes nothing)
+    const want = [...referenceOutcomes(r, args).values()].map(outcomeKey).sort();
+    assert.deepEqual([...keys].sort(), want);
+  }
+  const one = explore(plain, { services: demo.services, held: S.travelNoDevices, answers: demoAnswers() });
+  assert.equal(one.outcomes.length, 1);
+});
+
+test("suggest counts match the one-statement cascade", () => {
+  const accounts = new Set(plainData.items.filter((i) => i.kind === "account").map((i) => i.id));
+  const sc = scenario({ questions: questionsFor(demo.services), answers: demoAnswers() });
+  const scenes = [
+    { held: S.travelNoDevices },
+    { held: S.noPhone },
+    { held: [...S.travelNoDevices, ...sc.have], extra: sc.extra, off: sc.off },
+    { held: S.travelNoDevices, fresh: true },
+  ];
+  let checked = 0;
+  for (const scene of scenes) {
+    const { held, extra = [], off = [], fresh = false } = scene;
+    const count = (/** @type {string[]} */ hold, /** @type {string[]} */ add, /** @type {boolean} */ allowSlow) =>
+      cascadeOneShot(plain, {
+        held: hold, extra: [...new Set([...extra, ...add])], off: off.filter((id) => !add.includes(id)), fresh, allowSlow,
+      }).filter((id) => accounts.has(id)).length;
+    const list = suggest(plain, scene);
+    for (const c of list.slice(0, 4)) {
+      const hold = [...new Set([...held, ...c.add])];
+      assert.deepEqual(c.now, { before: count(held, [], false), after: count(hold, c.ways, false) }, c.id);
+      assert.deepEqual(c.later, { before: count(held, [], true), after: count(hold, c.ways, true) }, c.id);
+      checked += 1;
+    }
+    for (let k = 1; k < list.length; k += 1) {
+      const [a, b] = [list[k - 1], list[k]];
+      assert.ok(a.now.after > b.now.after || (a.now.after === b.now.after && a.later.after >= b.later.after), `${a.id} before ${b.id}`);
+    }
+  }
+  assert.ok(checked >= 8, `${checked}`);
+});
+
+/** Keystones worked out without queries: block each candidate in turn and compare the slow cascades. */
+function referenceKeystone({ held, extra = [], off = [], assumed = false }, d = plainData) {
+  const accounts = d.items.filter((i) => i.kind === "account").map((i) => i.id);
+  const base = reference({ held, extra, off, allowSlow: true }, d);
+  const needed = new Set(
+    d.ways
+      .filter((w) => (w.on || extra.includes(w.id)) && !off.includes(w.id))
+      .filter((w) => assumed || w.basis !== "typical")
+      .flatMap((w) => w.needs),
+  );
+  const out = new Map();
+  for (const id of base) {
+    if (!needed.has(id)) continue;
+    const into = d.ways.filter((w) => w.of === id).map((w) => w.id);
+    const after = reference({ held: held.filter((x) => x !== id), extra, off: [...off, ...into], allowSlow: true }, d);
+    const lost = accounts.filter((a) => base.has(a) && !after.has(a));
+    if (lost.length) out.set(id, lost.sort());
+  }
+  return out;
+}
+
+test("keystone: the one thing most accounts hang on, matching the query-free reference", () => {
+  const sc = scenario({ questions: questionsFor(demo.services), answers: {} });
+  const all = [...new Set([...S.all, ...sc.have])];
+  const without = (/** @type {string[]} */ ...gone) => all.filter((id) => !gone.includes(id));
+  const scene = (/** @type {string[]} */ held) => ({ held, extra: sc.extra, off: sc.off });
+  const { keystone } = whatif;
+  const before = JSON.stringify(dump(plain));
+
+  // without devices the phone number comes first: sourced ways ask for it
+  const none = keystone(plain, scene(without("phone", "computer")));
+  assert.equal(none[0].id, "number");
+  assert.deepEqual([...none[0].accounts].sort(), ["apple", "google", "microsoft", "slack"]);
+  assert.ok(!none.some((k) => k.id === "idcard"), "only assumed ways ask for the photo ID");
+
+  // with assumed ways counted the photo ID comes first: the bank branch and the carrier are assumed to check it
+  const guessed = keystone(plain, { ...scene(without("phone", "computer")), assumed: true });
+  assert.equal(guessed[0].id, "idcard");
+  assert.deepEqual([...guessed[0].accounts].sort(), ["apple", "bank", "google", "microsoft", "slack"]);
+  assert.equal(guessed[1].id, "number");
+  assert.deepEqual(
+    new Map(guessed.map((k) => [k.id, [...k.accounts].sort()])),
+    referenceKeystone({ ...scene(without("phone", "computer")), assumed: true }),
+  );
+
+  const noPhone = keystone(plain, scene(without("phone")));
+  assert.equal(noPhone[0].id, "computer");
+  assert.deepEqual([...noPhone[0].accounts].sort(), ["1password", "github"]);
+
+  const everything = keystone(plain, scene(all));
+  assert.equal(everything[0].accounts.length, 1);
+
+  for (const held of [without("phone", "computer"), without("phone"), all]) {
+    const got = keystone(plain, scene(held));
+    const want = referenceKeystone(scene(held));
+    assert.deepEqual(new Map(got.map((k) => [k.id, [...k.accounts].sort()])), want);
+    for (let k = 1; k < got.length; k += 1) assert.ok(got[k - 1].accounts.length >= got[k].accounts.length);
+  }
+  assert.equal(JSON.stringify(dump(plain)), before);
 });

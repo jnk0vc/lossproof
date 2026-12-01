@@ -122,16 +122,21 @@ export function suggest(run, { held, extra = [], off = [], fresh = false } = {})
   const h = [...new Set(held ?? defaultHeld(run))];
   const items = listItems(run);
   const accounts = new Set(items.filter((i) => i.kind === "account").map((i) => i.id));
-  const steps = items.length;
-  const score = (/** @type {string[]} */ hold, /** @type {string[]} */ add, /** @type {boolean} */ allowSlow) =>
-    cascadeOneShot(run, {
-      held: hold,
-      extra: [...new Set([...extra, ...add])],
-      off: off.filter((id) => !add.includes(id)),
-      fresh,
-      allowSlow,
-      steps,
-    }).filter((id) => accounts.has(id)).length;
+  /** @param {Map<string, unknown>} open */
+  const countAccounts = (open) => {
+    let n = 0;
+    for (const id of open.keys()) if (accounts.has(id)) n += 1;
+    return n;
+  };
+  // Counted wave by wave (about ten times faster on WASM than the one-statement cascade).
+  // The cascade only ever adds, and a candidate only adds held items and usable ways,
+  // so each run starts from what is already known to open.
+  const reach = (/** @type {string[]} */ start, /** @type {string[]} */ add, /** @type {Iterable<string>} */ slowStart = []) => {
+    const scene = { extra: [...new Set([...extra, ...add])], off: off.filter((id) => !add.includes(id)), fresh };
+    const fast = cascade(run, { ...scene, held: start, allowSlow: false }).open;
+    const slow = cascade(run, { ...scene, held: [...fast.keys(), ...slowStart], allowSlow: true }).open;
+    return { fast, slow };
+  };
 
   const ways = listWays(run);
   const missing = new Set(listRoots(run).filter((r) => !r.have).map((r) => r.id));
@@ -158,15 +163,16 @@ export function suggest(run, { held, extra = [], off = [], fresh = false } = {})
     candidates.push({ type: "item", id: r, add: [r], ways: group, text: it?.name ?? r, text_ja: it?.name_ja ?? r });
   }
 
-  const now0 = score(h, [], false);
-  const later0 = score(h, [], true);
+  const base = reach(h, []);
+  const now0 = countAccounts(base.fast);
+  const later0 = countAccounts(base.slow);
   return candidates
     .map((c) => {
-      const hold = [...new Set([...h, ...c.add])];
+      const got = reach([...base.fast.keys(), ...c.add], c.ways, base.slow.keys());
       return {
         ...c,
-        now: { before: now0, after: score(hold, c.ways, false) },
-        later: { before: later0, after: score(hold, c.ways, true) },
+        now: { before: now0, after: countAccounts(got.fast) },
+        later: { before: later0, after: countAccounts(got.slow) },
       };
     })
     .filter((c) => c.now.after > c.now.before || c.later.after > c.later.before)

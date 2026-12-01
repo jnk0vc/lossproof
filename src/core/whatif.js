@@ -67,10 +67,12 @@ export function scenario({ questions, answers = {} }) {
  * 2. Enumerate: take the kept questions, most accounts changed first, while the number of answer combinations
  *    stays within `cap`; the rest stay at their defaults. Every combination is assessed (now / later / never).
  * Every assessed combination (screening included) is a real way to answer, so all of them feed the results.
+ * `extra` and `off` are added to every combination: the caller's extra wins over the answers' off,
+ * and the caller's off wins over everything (as $off wins over $extra in the queries).
  * @param {Run} run
- * @param {{ services: string[], held: string[], answers?: Record<string, string>, skipped?: string[], cap?: number }} args
+ * @param {{ services: string[], held: string[], answers?: Record<string, string>, skipped?: string[], cap?: number, extra?: string[], off?: string[] }} args
  */
-export function explore(run, { services, held, answers = {}, skipped = [], cap = 200 }) {
+export function explore(run, { services, held, answers = {}, skipped = [], cap = 200, extra = [], off = [] }) {
   let queries = 0;
   /** @type {Run} */
   const counted = (q, p) => {
@@ -86,6 +88,8 @@ export function explore(run, { services, held, answers = {}, skipped = [], cap =
 
   const items = listItems(counted);
   const accounts = items.filter((i) => i.kind === "account").map((i) => i.id);
+  const callerExtra = new Set(extra);
+  const callerOff = new Set(off);
 
   /** @type {Map<string, { choice: Record<string, string>, status: Status[] }>} */
   const seen = new Map();
@@ -97,10 +101,14 @@ export function explore(run, { services, held, answers = {}, skipped = [], cap =
     if (hit) return hit.status;
     const full = Object.fromEntries(open.map((q) => [q.id, choice[q.id] ?? q.default]));
     const sc = scenario({ questions, answers: { ...fixed, ...full } });
+    const scene = {
+      extra: [...new Set([...sc.extra, ...extra])],
+      off: [...new Set([...sc.off.filter((w) => !callerExtra.has(w)), ...callerOff])],
+    };
     // Wave by wave: on the WASM engine this is about ten times faster than the one-statement cascade.
-    const scene = { held: [...new Set([...held, ...sc.have])], extra: sc.extra, off: sc.off };
-    const fast = cascade(counted, { ...scene, allowSlow: false }).open;
-    const slow = cascade(counted, { ...scene, allowSlow: true }).open;
+    // The cascade only ever adds, so the slow one starts from what the fast one opened.
+    const fast = cascade(counted, { ...scene, held: [...held, ...sc.have], allowSlow: false }).open;
+    const slow = cascade(counted, { ...scene, held: [...fast.keys()], allowSlow: true }).open;
     /** @type {Status[]} */
     const status = accounts.map((a) => (fast.has(a) ? "now" : slow.has(a) ? "later" : "never"));
     seen.set(key, { choice: full, status });
@@ -173,6 +181,14 @@ export function explore(run, { services, held, answers = {}, skipped = [], cap =
     if (!next || impact[q.id] > impact[next]) next = q.id;
   }
 
+  // Distinct outcomes: account id -> status, one per different result.
+  /** @type {Map<string, Record<string, Status>>} */
+  const outcomes = new Map();
+  for (const r of results) {
+    const key = r.status.join("|");
+    if (!outcomes.has(key)) outcomes.set(key, Object.fromEntries(accounts.map((id, k) => [id, r.status[k]])));
+  }
+
   const inEnum = new Set(enumerated.map((q) => q.id));
   return {
     accounts: perAccount,
@@ -184,6 +200,7 @@ export function explore(run, { services, held, answers = {}, skipped = [], cap =
     // Questions that change something but did not fit within cap; they stayed at their defaults.
     leftOut: effective.filter((q) => !inEnum.has(q.id)).map((q) => q.id),
     combinations: results.length,
+    outcomes: [...outcomes.values()],
     queries,
   };
 }
@@ -200,6 +217,49 @@ export function depths(run, { held, extra = [], off = [] } = {}) {
   const { open } = cascade(run, { held: held ?? defaultHeld(run), extra, off, fresh: true, allowSlow: true });
   const deepest = Math.max(0, ...[...open.values()].map((o) => o.wave));
   return Object.fromEntries(listItems(run).map((i) => [i.id, open.get(i.id)?.wave ?? deepest + 1]));
+}
+
+/**
+ * The single things most accounts hang on in this scene.
+ * For every candidate item that is open (held, or opened with slow ways allowed) and that at least one way in use needs:
+ * block it (take it out of `held`, and put every way into it in `off`), run the slow cascade again,
+ * and list the accounts that were open and are not any more (the candidate itself included when it is an account).
+ * A thing that only assumed ways ask for (basis "typical", such as the photo ID a carrier or a bank branch is
+ * assumed to check) is not a candidate unless `assumed` is true: what gets named should rest on a way that is
+ * sourced or already in place. Assumed ways still take part in the cascades.
+ * @param {Run} run
+ * @param {{ held?: string[], extra?: string[], off?: string[], assumed?: boolean }} scene `held` defaults to every root you have
+ * @returns {{ id: string, kind: string, accounts: string[] }[]} most accounts first; candidates with none are left out
+ */
+export function keystone(run, { held, extra = [], off = [], assumed = false } = {}) {
+  const items = listItems(run);
+  const kinds = new Map(items.map((i) => [i.id, i.kind]));
+  const accounts = items.filter((i) => i.kind === "account").map((i) => i.id);
+  const ways = listWays(run);
+  const inUse = ways.filter((w) => (w.on || extra.includes(w.id)) && !off.includes(w.id));
+  const needed = new Set(inUse.filter((w) => assumed || w.basis !== "typical").flatMap((w) => w.needs));
+  const base = cascade(run, { held: held ?? defaultHeld(run), extra, off, allowSlow: true }).open;
+  const openAccounts = accounts.filter((a) => base.has(a));
+
+  const found = [];
+  for (const [id, { wave }] of base) {
+    if (!needed.has(id)) continue;
+    const into = ways.filter((w) => w.of === id).map((w) => w.id);
+    // Blocking an item only takes ways away, so whatever opened in an earlier wave still opens without it.
+    const start = [...base].filter(([x, o]) => x !== id && (o.wave === 0 || o.wave < wave)).map(([x]) => x);
+    const after = cascade(run, { held: start, extra, off: [...new Set([...off, ...into])], allowSlow: true }).open;
+    const lost = openAccounts.filter((a) => !after.has(a));
+    if (lost.length) found.push({ id, kind: kinds.get(id) ?? "", accounts: lost, wave });
+  }
+  return found
+    .sort(
+      (a, b) =>
+        b.accounts.length - a.accounts.length ||
+        Number(a.kind === "account") - Number(b.kind === "account") ||
+        a.wave - b.wave ||
+        a.id.localeCompare(b.id),
+    )
+    .map(({ id, kind, accounts: list }) => ({ id, kind, accounts: list }));
 }
 
 /**
@@ -225,6 +285,8 @@ export function waysOf(run, id, { held, extra = [], off = [], fresh = false } = 
         label: w.label,
         label_ja: w.label_ja,
         basis: w.basis ?? null,
+        source: w.source ?? null,
+        source_heading: w.source_heading ?? null,
         slow: w.slow,
         wait: w.wait ?? null,
         missing: missing.map((n) => ({ id: n, name: names.get(n)?.name ?? n, name_ja: names.get(n)?.name_ja ?? n })),
