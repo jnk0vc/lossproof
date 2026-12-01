@@ -14,9 +14,7 @@ test("dist has the page, the worker and the vendored dependencies", () => {
     "index.html",
     "web/index.html",
     "web/worker.js",
-    "vendor/three/three.module.js",
-    "vendor/three/three.core.js",
-    "vendor/three/addons/renderers/CSS3DRenderer.js",
+    "web/logos.js",
     "vendor/relate-wasm/relate.js",
     "vendor/relate-wasm/relate_bg.wasm",
   ]) {

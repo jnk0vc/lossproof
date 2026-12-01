@@ -13,11 +13,14 @@
     "rl": "node scripts/build-rl.js",
     "mcp:check": "node scripts/mcp-check.js",
     "site": "node scripts/site.js",
+    "logos": "node scripts/logos.js",
     "postinstall": "node scripts/site.js"
   },
   "dependencies": {
     "@relate/relate": "^1.1.0",
-    "@relate/relate-wasm": "^1.1.0",
-    "three": "^0.187.0"
+    "@relate/relate-wasm": "^1.1.0"
+  },
+  "devDependencies": {
+    "simple-icons": "^16.39.0"
   }
 }

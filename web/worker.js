@@ -1,7 +1,8 @@
-// Works out results off the main thread, so the glass keeps moving.
+// Works out results off the main thread, so the page keeps responding.
 // Import maps do not apply in workers: relate-wasm is loaded by URL from vendor/ (the same files web/index.html maps).
-// Requests: { id, type: 'open' | 'sync' | 'result' | 'export', services?, input? }
-// 'export' replies with the dump for AI agents (src/core/portable.js).  Replies: { id, ok, value | error }
+// Requests: { id, type: 'open' | 'quick' | 'result' | 'export', input? }
+// 'quick' replies with the scene from the default answers (model.js); 'export' with the dump for AI agents
+// (src/core/portable.js).  Replies: { id, ok, value | error }
 import { openMemoryWith } from '../src/engine/wasm-memory.js';
 import { createModel } from './model.js';
 
@@ -27,14 +28,8 @@ const handlers = {
     await model();
     return null;
   },
-  sync: async ({ services }) => {
-    (await model()).sync(services);
-    return null;
-  },
-  result: async ({ input }) => {
-    const { scene, ...value } = (await model()).result(input); // the scene stays here; the page does not use it
-    return value;
-  },
+  quick: async ({ input }) => (await model()).quick(input),
+  result: async ({ input }) => (await model()).result(input),
   export: async ({ input }) => (await model()).exportDump(input)
 };
 

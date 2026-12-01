@@ -6,305 +6,220 @@
 <title>Lossproof</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Covered+By+Your+Grace&display=swap" rel="stylesheet">
 <script type="importmap">
 {
   "imports": {
-    "three": "../vendor/three/three.module.js",
-    "three/addons/": "../vendor/three/addons/",
     "@relate/relate-wasm": "../vendor/relate-wasm/relate.js"
   }
 }
 </script>
 <style>
 :root {
-  --sky: #eef4fb;
-  --ink: #0e1b3d;
-  --ink-soft: #3d4b6e;
-  --action: #1a5cff;
-  --glass-near: rgba(255, 255, 255, 0.72);
-  --glass-far: rgba(255, 255, 255, 0.30);
-  --glass-edge: rgba(255, 255, 255, 0.85);
-  --shadow-pane: 0 28px 60px rgba(30, 60, 120, 0.14);
+  --paper: #FCFCFA;
+  --dot: #DDE2EA;
+  --ink: #1B1F2A;
+  --pencil: #667085;
+  --red: #E0312B;
+  --marker: #FFE45C;
+  --tile: 92px;
+  --tile-w: 136px;
+  --art: 150px;
 }
-html, body { margin: 0; background: var(--sky); }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
 body {
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, var(--dot) 1.3px, transparent 1.6px);
+  background-size: 24px 24px;
   color: var(--ink);
-  font-family: Figtree, system-ui, sans-serif;
+  font: 400 17px/1.45 'Bricolage Grotesque', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
-button { font: inherit; }
-button:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
-
-.sky {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(circle at 78% 18%, #bfe3ff 0%, rgba(191, 227, 255, 0) 46%),
-    radial-gradient(circle at 92% 82%, #d9d2ff 0%, rgba(217, 210, 255, 0) 42%),
-    radial-gradient(circle at 30% 100%, #c9f2ea 0%, rgba(201, 242, 234, 0) 48%),
-    var(--sky);
-}
+button { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.hand { font-family: 'Covered By Your Grace', cursive; font-weight: 400; }
 
 .page {
-  max-width: 1440px;
   min-height: 100vh;
+  max-width: 1160px;
   margin: 0 auto;
-  box-sizing: border-box;
-  padding: 48px 64px 64px;
-  display: grid;
-  grid-template-columns: minmax(300px, 520px) minmax(0, 1fr);
-  align-items: center;
-  gap: 32px 64px;
+  padding: 0 40px 24px;
+  display: flex;
+  flex-direction: column;
 }
 
-/* left column */
-.words { min-width: 0; display: flex; flex-direction: column; gap: 32px; }
-.brand { font-size: 22px; font-weight: 700; }
-h1 { margin: 0; font-size: 68px; line-height: 70px; font-weight: 700; letter-spacing: -0.025em; }
-.counts { margin: 24px 0 0; font-size: 20px; line-height: 30px; color: var(--ink-soft); }
-.held { display: flex; flex-direction: column; gap: 16px; }
-.held-label { font-size: 18px; line-height: 24px; font-weight: 600; color: var(--ink-soft); }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.pill {
-  height: 60px;
-  padding: 0 32px;
-  border-radius: 999px;
-  font-size: 20px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 300ms ease, color 300ms ease;
-}
-.thing {
-  background: var(--glass-near);
-  color: var(--ink);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--shadow-pane);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-}
-.thing.off { background: var(--glass-far); color: var(--ink-soft); text-decoration: line-through; }
-.key { background: var(--action); color: #fff; border: 0; box-shadow: 0 12px 28px rgba(26, 92, 255, 0.28); }
-.key.taken { background: var(--glass-near); color: var(--ink); box-shadow: var(--shadow-pane); }
-.key-note { font-size: 18px; line-height: 24px; color: var(--ink-soft); }
-.key:disabled { background: var(--glass-far); color: var(--ink-soft); box-shadow: none; cursor: default; }
-[hidden] { display: none !important; }
-.col { min-width: 0; }
-.top-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; }
+/* top edge */
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding: 18px 0 8px; }
+.brand { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin-right: auto; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .link {
-  padding: 0;
-  background: none;
-  border: 0;
-  font-size: 16px;
-  line-height: 22px;
-  color: var(--ink-soft);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+  border: 0; background: none; padding: 6px 0; cursor: pointer;
+  color: var(--pencil); font-size: 16px; text-decoration: underline; text-underline-offset: 3px;
 }
-.question { display: flex; flex-direction: column; gap: 16px; }
-.q-text { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
-.pill.answer { height: auto; min-height: 60px; padding: 14px 28px; text-align: left; line-height: 26px; }
-.pill.unsure { background: var(--glass-far); color: var(--ink-soft); }
+.link:hover { color: var(--ink); }
+.link:disabled { cursor: default; color: var(--pencil); }
 
-/* the glass stage */
-.stage {
-  min-width: 0;
-  position: relative;
-  height: clamp(600px, calc(100vh - 112px), 860px);
-}
-.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.stage .css3d { position: absolute; left: 0; top: 0; }
-.flat-stage { display: none; }
+/* headline */
+.head { padding: 28px 0 8px; min-height: 120px; transition: opacity 200ms; }
+.head.busy { opacity: 0.5; transition-delay: 150ms; }
+h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; font-weight: 700; letter-spacing: -0.02em; margin: 0; max-width: 24ch; }
+.sub { color: var(--pencil); font-size: 18px; margin: 10px 0 0; min-height: 1.45em; }
 
-/* panes: the DOM part (text and buttons) */
-.pane { box-sizing: border-box; }
-.pane-in {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 28px 32px 28px 124px;
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+/* things you hold */
+.things { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px 56px; padding: 36px 0 8px; min-height: calc(var(--art) + 80px); }
+.item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: none; padding: 4px; }
+button.item { cursor: pointer; }
+.item .art { height: var(--art); width: auto; display: block; overflow: visible; }
+.item .name { position: relative; font-size: 17px; font-weight: 500; }
+.item .name span { position: relative; }
+.item.key .name::before, .svc.key .label::before {
+  content: ''; position: absolute; left: -10px; right: -12px; bottom: -3px; height: 0.72em;
+  background: var(--marker); border-radius: 3px 10px 4px 12px; transform: rotate(-2deg) skewX(-12deg);
 }
-.names { display: flex; flex-wrap: wrap; gap: 8px 32px; }
-.acct { padding: 0; background: transparent; border: 0; text-align: left; cursor: pointer; color: inherit; }
-.acct-name { display: block; font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.01em; }
-.pane-near .acct-name { font-size: 34px; line-height: 40px; letter-spacing: -0.015em; }
-/* the keystone: one name, a step larger than the names on the other panes */
-.keystone {
-  padding: 0;
-  background: transparent;
-  border: 0;
-  text-align: left;
-  cursor: pointer;
-  color: var(--ink);
-  font-size: 44px;
-  line-height: 50px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+.item.lost .art * { fill: none !important; stroke: var(--pencil) !important; stroke-dasharray: 7 6; stroke-width: 2px; }
+.item .lostmark {
+  position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%) rotate(-9deg);
+  color: var(--red); font-size: 40px; line-height: 1; pointer-events: none;
+  clip-path: inset(0 100% 0 0); transition: clip-path 240ms ease-out;
 }
-.keystone[aria-pressed="true"] { color: #3d4b6e; text-decoration: line-through; text-decoration-thickness: 3px; }
-@media (max-width: 640px) {
-  .keystone { font-size: 38px; line-height: 44px; }
-}
-.acct-state { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 22px; font-weight: 500; }
-.dot { width: 10px; height: 10px; box-sizing: border-box; border-radius: 999px; border: 2px solid currentColor; }
-.reason { margin: 12px 0 0; font-size: 18px; line-height: 26px; color: var(--ink-soft); }
-.source { font-size: 16px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; }
-.more {
-  align-self: flex-end;
-  min-height: 44px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
-  color: var(--ink-soft);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.said { transition: opacity 200ms ease; }
-.said.busy { opacity: 0.5; }
+.item.lost .lostmark { clip-path: inset(0 0 0 0); }
+.keynote { font-size: 28px; line-height: 1; color: var(--ink); text-align: center; transform: rotate(-2deg); }
+.item.warn .keynote { color: var(--red); }
+.item .keynote { white-space: nowrap; }
 
-/* the pick pane: one name per cell, the star is cut into the glass left of the name */
-.pick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 8px; }
-.pick-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.svc {
-  min-height: 44px;
-  padding: 0 4px 0 42px;
-  background: transparent;
-  border: 0;
-  border-radius: 12px;
-  text-align: left;
-  font-size: 20px;
-  line-height: 26px;
-  font-weight: 400;
-  color: var(--ink-soft);
-  cursor: pointer;
-  white-space: nowrap;
+/* logo tiles */
+.grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 12px; padding-top: 40px; }
+.svc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: var(--tile-w); border: 0; background: none; padding: 0; cursor: pointer; }
+.svc .sq {
+  position: relative; width: var(--tile); height: var(--tile); border-radius: 22px; background: #fff;
+  border: 1px solid #E4E7ED; box-shadow: 0 1px 2px rgba(27, 31, 42, 0.06);
+  display: grid; place-items: center; transition: border-color 150ms;
 }
-.svc[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+.svc:hover .sq, .svc[aria-expanded="true"] .sq { border-color: var(--ink); }
+.svc .logo { width: 46%; height: 46%; transition: opacity 200ms, filter 200ms; }
+.svc .letter { font-size: 42px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; transition: opacity 200ms, filter 200ms; }
+.svc .letter.small { font-size: 30px; }
+.svc .label { position: relative; font-size: 16px; font-weight: 500; text-align: center; line-height: 1.2; }
+.svc .label span { position: relative; }
+.svc .note { font-size: 28px; line-height: 1; color: var(--red); text-align: center; transform: rotate(-3deg); margin-top: -2px; }
+.waitnote { font-size: 28px; line-height: 1; color: var(--red); text-align: center; white-space: nowrap; transform: rotate(-2deg); }
+.svc .note:empty, .keynote:empty, .waitnote:empty { display: none; }
+.svc.gone .logo, .svc.gone .letter { filter: grayscale(1); opacity: 0.32; }
+.svc.gone .label { color: var(--pencil); }
 
-/* without WebGL2: frosted glass in CSS */
-.stage.flat .flat-stage { display: block; position: absolute; inset: 0; perspective: 1400px; perspective-origin: 30% 20%; }
-.stage.flat .pane {
-  position: absolute;
-  left: 6%;
-  width: 82%;
-  max-width: 520px;
-  overflow: hidden;
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.56);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--shadow-pane);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1), background 500ms ease;
-}
-.stage.flat .pane-near { background: var(--glass-near); }
-.stage.flat .pane::before {
-  content: "";
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 92px;
-  background: rgba(255, 255, 255, 0.45);
-  border-right: 1px solid var(--glass-edge);
-  transition: background 500ms ease;
-}
-.stage.flat .pane.gone { background: var(--glass-far); }
-.stage.flat .pane.gone::before { background: rgba(110, 124, 156, 0.30); }
-.stage.flat .pane-in { position: relative; min-height: 200px; }
-.stage.flat .pane.pane-pick { left: 4%; width: 92%; max-width: 760px; }
-.stage.flat .pane.pane-pick::before { width: 64px; }
-.stage.flat .pane.pane-pick .pane-in { padding-left: 88px; }
-.stage.flat .pane.away { display: none; }
+/* the red pen: a cross over a tile with no way in, a clock on one that opens after a wait */
+.x { position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); overflow: visible; pointer-events: none; transition: opacity 150ms; }
+.clock { position: absolute; top: -16px; right: -16px; width: 40px; height: 40px; overflow: visible; pointer-events: none; transition: opacity 150ms; }
+.x path, .clock path { fill: none; stroke: var(--red); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }
+.x path { stroke-width: 7.5; }
+.clock path { stroke-width: 3.6; }
+.clock .face { fill: var(--paper); opacity: 0; }
+.svc.gone .x .a { animation: draw 180ms cubic-bezier(0.55, 0, 0.9, 0.7) forwards; animation-delay: var(--d, 0ms); }
+.svc.gone .x .b { animation: draw 160ms cubic-bezier(0.55, 0, 0.9, 0.7) forwards; animation-delay: calc(var(--d, 0ms) + 240ms); }
+.svc.later .clock .face { animation: show 1ms forwards; animation-delay: var(--d, 0ms); }
+.svc.later .clock .c { animation: draw 300ms cubic-bezier(0.45, 0, 0.75, 0.9) forwards; animation-delay: var(--d, 0ms); }
+.svc.later .clock .h { animation: draw 110ms cubic-bezier(0.55, 0, 0.9, 0.7) forwards; animation-delay: calc(var(--d, 0ms) + 360ms); }
+.svc.later .clock .m { animation: draw 120ms cubic-bezier(0.55, 0, 0.9, 0.7) forwards; animation-delay: calc(var(--d, 0ms) + 520ms); }
+/* settled: drawn for good, so moving the tile does not draw it again */
+.svc.gone.settled .x path, .svc.later.settled .clock path, .svc.later.settled .clock .face,
+.svc.erasing-gone .x path, .svc.erasing-later .clock path, .svc.erasing-later .clock .face { animation: none; stroke-dashoffset: 0; opacity: 1; }
+.svc.erasing-gone .x, .svc.erasing-later .clock { opacity: 0; }
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes show { to { opacity: 1; } }
 
-/* 900-1200px: still two columns, both narrower */
-@media (max-width: 1200px) {
-  .page { padding: 40px 40px 48px; column-gap: 40px; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); }
-  h1 { font-size: 52px; line-height: 56px; }
-  .words { gap: 28px; }
-}
-/* under 900px: the stage goes below the words */
-@media (max-width: 1099px) {
-  .page { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .words { max-width: 560px; }
-  .stage { height: 720px; }
-}
-@media (max-width: 640px) {
-  .page { padding: 32px 16px 48px; }
-  h1 { font-size: 44px; line-height: 48px; }
-  .stage { height: 700px; }
-  .pill { padding: 0 24px; }
-}
-/* ?closeup=1: the front pane alone, for checking the cuts */
-.closeup .words { display: none; }
-.closeup .page { display: block; max-width: none; padding: 0; min-height: 0; }
-.closeup .stage { width: 100vw; height: 100vh; }
+/* the reason for a pressed tile: one line kept under the tiles */
+.reason { margin: 20px 0 0; min-height: 1.45em; font-size: 17px; max-width: 80ch; }
+.reason b { font-weight: 600; }
+.reason a { color: var(--pencil); text-underline-offset: 3px; }
 
+/* the next step */
+.next { margin-top: auto; padding-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.next .q { font-size: 20px; font-weight: 600; margin: 0; flex-basis: 100%; }
+.next .opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.next button.opt { border: 1.5px solid var(--ink); background: #fff; border-radius: 10px; padding: 9px 16px; cursor: pointer; font-size: 16px; }
+.next button.opt:hover { background: var(--ink); color: #fff; }
+.next button.opt.skip { border-color: transparent; background: none; color: var(--pencil); text-decoration: underline; text-underline-offset: 3px; }
+.next button.opt.skip:hover { color: var(--ink); background: none; }
+.next button.add { border: 0; background: var(--ink); color: #fff; border-radius: 10px; padding: 12px 20px; font-weight: 600; cursor: pointer; font-size: 17px; }
+.next button.add.taken { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.next .hint { color: var(--pencil); font-size: 16px; }
+
+.foot { margin: 28px 0 0; color: var(--pencil); font-size: 16px; }
+
+/* the account picker */
+.picker {
+  position: fixed; inset: 0; z-index: 20; overflow-y: auto; padding: 28px 40px 40px;
+  background-color: var(--paper);
+  background-image: radial-gradient(circle, var(--dot) 1.3px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+.picker .in { max-width: 1000px; margin: 0 auto; }
+.picker h2 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin: 24px 0 28px; }
+.picker .all { display: flex; flex-wrap: wrap; gap: 24px 10px; }
+.picker .svc { --tile: 76px; --tile-w: 104px; }
+.picker .svc.off .sq { background: transparent; border: 1.5px dashed #B6BCC8; box-shadow: none; }
+.picker .svc.off .logo, .picker .svc.off .letter { filter: grayscale(1); opacity: 0.3; }
+.picker .svc.off .label { color: var(--pencil); }
+.picker .done { margin-top: 36px; border: 0; background: var(--ink); color: #fff; border-radius: 10px; padding: 12px 24px; font-weight: 600; cursor: pointer; font-size: 17px; }
+.picker .done:disabled { opacity: 0.4; cursor: default; }
+
+@media (max-width: 760px) {
+  :root { --tile: 72px; --tile-w: 104px; --art: 110px; }
+  .page { padding: 0 16px 20px; }
+  .head { min-height: 104px; }
+  .things { gap: 20px 28px; justify-content: center; }
+  .grid { gap: 22px 8px; justify-content: center; }
+  .svc .note, .keynote, .waitnote { font-size: 24px; }
+  .item .keynote, .waitnote { white-space: normal; }
+  .picker { padding: 20px 16px 32px; }
+  .picker .svc { --tile: 64px; --tile-w: 84px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  * { transition-duration: 0s !important; }
+  .svc.gone .x .a, .svc.gone .x .b, .svc.later .clock .c, .svc.later .clock .h, .svc.later .clock .m,
+  .svc.later .clock .face { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .x, .clock, .head, .item .lostmark { transition: none; }
 }
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="pen" filterUnits="userSpaceOnUse" x="-40" y="-40" width="200" height="200">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
 <main class="page">
-  <div class="col">
-    <!-- screen 1: pick the services you use -->
-    <div class="words" id="words-pick">
-      <span class="brand">Lossproof</span>
-      <div>
-        <h1>Which of these do you use?</h1>
-        <p class="counts">Press the ones you use. Nothing to type, and Lossproof never asks for a password or a code.</p>
-        <p class="counts" id="db-error" hidden>This browser could not start the database.</p>
-      </div>
-      <div class="row">
-        <button type="button" class="pill key" id="go">See what breaks</button>
-        <span class="key-note" id="chosen-note"></span>
-      </div>
-    </div>
-
-    <!-- screen 2: what breaks -->
-    <div class="words" id="words-result" hidden>
-      <div class="top-row">
-        <span class="brand">Lossproof</span>
-        <button type="button" class="link" id="change-accounts">Change accounts</button>
-        <button type="button" class="link" id="change-answers">Change answers</button>
-        <button type="button" class="link" id="save-agent">Save for your AI agent</button>
-      </div>
-      <div class="said" id="said">
-        <h1 id="headline"></h1>
-        <p class="counts" id="counts"></p>
-      </div>
-      <div class="held">
-        <span class="held-label">With you. Press to lose it.</span>
-        <div class="row">
-          <button type="button" class="pill thing" id="thing-phone" aria-pressed="true">Phone</button>
-          <button type="button" class="pill thing" id="thing-computer" aria-pressed="true">Laptop at home</button>
-        </div>
-      </div>
-      <div class="row" id="key-row">
-        <button type="button" class="pill key" id="key">Add a security key</button>
-        <span class="key-note" id="key-note"></span>
-      </div>
-      <div class="question" id="question" hidden>
-        <p class="q-text" id="q-text"></p>
-        <div class="row" id="q-options"></div>
-        <span class="key-note" id="q-note"></span>
-      </div>
+  <div class="bar">
+    <span class="brand">Lossproof</span>
+    <div class="links">
+      <button type="button" class="link" id="change-accounts">Change accounts</button>
+      <button type="button" class="link" id="change-answers" hidden>Change answers</button>
+      <button type="button" class="link" id="save-agent">Save for your AI agent</button>
     </div>
   </div>
-  <div class="stage" id="stage">
-    <canvas id="glass-canvas" aria-hidden="true"></canvas>
-    <div class="flat-stage" id="flat-stage"></div>
+  <div class="head" id="head" aria-live="polite">
+    <h1 id="headline"></h1>
+    <p class="sub" id="sub"></p>
   </div>
+  <div class="things" id="things"></div>
+  <div class="grid" id="grid"></div>
+  <p class="reason" id="reason" aria-live="polite"></p>
+  <div class="next" id="next"></div>
+  <p class="foot">Logos are trademarks of their owners and are used only to name each service.</p>
 </main>
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="picker-title" hidden>
+  <div class="in">
+    <h2 id="picker-title">Which accounts do you use?</h2>
+    <div class="all" id="all"></div>
+    <button type="button" class="done" id="done">Done</button>
+  </div>
+</div>
 <script type="module" src="./main.js"></script>
 </body>
 </html>

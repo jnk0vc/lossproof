@@ -143,6 +143,45 @@ test("explore with the demo person's answers: one outcome, the travel scene of d
   assert.notEqual(s.next, "google.step");
 });
 
+test("explore base: the status with every unanswered question at its default answer", () => {
+  const defaults = Object.fromEntries(questionsFor(demo.services).map((q) => [q.id, q.default]));
+  const base = (/** @type {{ id: string, base: string }[]} */ list) => Object.fromEntries(list.map((a) => [a.id, a.base]));
+  const cases = [
+    { held: S.travelNoDevices, answers: {}, skipped: [] },
+    { held: S.travelNoDevices, answers: { "google.step": "app", inbox: "gmail" }, skipped: [] },
+    // a skipped question is open again, so it is at its default
+    { held: S.travelNoDevices, answers: { "google.step": "app" }, skipped: ["google.step"] },
+    { held: S.all, answers: {}, skipped: [] },
+  ];
+  for (const { held, answers, skipped } of cases) {
+    const open = explore(plain, { services: demo.services, held, answers, skipped });
+    const kept = Object.fromEntries(Object.entries(answers).filter(([id]) => !skipped.includes(id)));
+    const fixed = explore(plain, { services: demo.services, held, answers: { ...defaults, ...kept } });
+    assert.equal(fixed.combinations, 1);
+    assert.deepEqual(base(open.accounts), byId(fixed.accounts), JSON.stringify({ answers, skipped }));
+  }
+});
+
+test("baseStatus gives explore's base without trying the other answers", () => {
+  const base = (/** @type {{ id: string, base: string }[]} */ list) => Object.fromEntries(list.map((a) => [a.id, a.base]));
+  const sms = "google/password-sms";
+  const cases = [
+    { held: S.travelNoDevices, answers: {}, skipped: [] },
+    { held: S.travelNoDevices, answers: { "google.step": "app", inbox: "gmail" }, skipped: [] },
+    { held: S.travelNoDevices, answers: { "google.step": "app" }, skipped: ["google.step"] },
+    { held: S.all, answers: {}, skipped: [] },
+    // the caller's extra wins over the answers' off, and the caller's off over everything
+    { held: S.travelNoDevices, answers: { "google.step": "app" }, skipped: [], extra: [sms] },
+    { held: S.travelNoDevices, answers: {}, skipped: [], extra: [sms], off: [sms] },
+  ];
+  for (const args of cases) {
+    const want = base(explore(plain, { services: demo.services, ...args }).accounts);
+    assert.deepEqual(byId(whatif.baseStatus(plain, { services: demo.services, ...args })), want, JSON.stringify(args));
+  }
+  // the first case is not the same as every account at "now": the test is not empty
+  assert.ok(Object.values(byId(whatif.baseStatus(plain, { services: demo.services, held: S.travelNoDevices }))).includes("never"));
+});
+
 test("a smaller cap enumerates fewer questions and assesses fewer combinations", () => {
   const big = explore(plain, { services: demo.services, held: S.travelNoDevices });
   const small = explore(plain, { services: demo.services, held: S.travelNoDevices, cap: 6 });

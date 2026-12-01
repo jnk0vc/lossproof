@@ -12,15 +12,11 @@ const dist = join(root, "dist");
 
 /** [source under node_modules, target under vendor] */
 const files = [
-  ["three/build/three.module.js", "three/three.module.js"],
-  ["three/build/three.core.js", "three/three.core.js"],
-  ["three/examples/jsm/renderers/CSS3DRenderer.js", "three/addons/renderers/CSS3DRenderer.js"],
-  ["three/LICENSE", "three/LICENSE"],
   ["@relate/relate-wasm/relate.js", "relate-wasm/relate.js"],
   ["@relate/relate-wasm/relate_bg.wasm", "relate-wasm/relate_bg.wasm"],
   ["@relate/relate-wasm/snippets", "relate-wasm/snippets"],
 ];
-const packages = ["three", "@relate/relate-wasm"];
+const packages = ["@relate/relate-wasm"];
 
 /** @param {string} path */
 function need(path) {

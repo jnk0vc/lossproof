@@ -147,10 +147,11 @@ export function explore(run, { services, held, answers = {}, skipped = [], cap =
 
   // Results over every assessed combination.
   const results = [...seen.values()];
+  // `base`: the status with every unanswered question at its default answer.
   const perAccount = accounts.map((id, k) => {
     const set = new Set(results.map((r) => r.status[k]));
     const statuses = STATUSES.filter((s) => set.has(s));
-    return { id, statuses, status: statuses.length === 1 ? statuses[0] : "depends" };
+    return { id, statuses, status: statuses.length === 1 ? statuses[0] : "depends", base: base[k] };
   });
   const range = (/** @type {Status} */ s) => {
     const n = results.map((r) => r.status.filter((x) => x === s).length);
@@ -203,6 +204,22 @@ export function explore(run, { services, held, answers = {}, skipped = [], cap =
     outcomes: [...outcomes.values()],
     queries,
   };
+}
+
+/**
+ * Each account's status with every unanswered (or skipped) question at its default answer: explore's `base`,
+ * without trying the other answers (two cascades instead of one pair per combination).
+ * @param {Run} run
+ * @param {{ services: string[], held: string[], answers?: Record<string, string>, skipped?: string[], extra?: string[], off?: string[] }} args
+ * @returns {{ id: string, status: Status }[]}
+ */
+export function baseStatus(run, { services, held, answers = {}, skipped = [], extra = [], off = [] }) {
+  const skip = new Set(skipped);
+  const all = Object.fromEntries(
+    questionsFor(services).map((q) => [q.id, answers[q.id] !== undefined && !skip.has(q.id) ? answers[q.id] : q.default]),
+  );
+  // with every question answered, explore assesses that one combination and nothing else
+  return explore(run, { services, held, answers: all, extra, off }).accounts.map(({ id, base }) => ({ id, status: base }));
 }
 
 /**
