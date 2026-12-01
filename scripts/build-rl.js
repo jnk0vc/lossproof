@@ -5,6 +5,7 @@ import { readFileSync, rmSync, readdirSync, mkdirSync, statSync } from "node:fs"
 import { dirname, basename, resolve } from "node:path";
 import { openFile } from "../src/engine/native.js";
 import { restore, counts } from "../src/core/store.js";
+import { checkDump } from "../src/core/schema.js";
 import { syncCatalog, applyChoices } from "../src/core/setup.js";
 import { demo } from "../src/data/demo.js";
 
@@ -22,6 +23,13 @@ if (src) {
     data = JSON.parse(readFileSync(src, "utf8"));
   } catch (e) {
     console.error(`Cannot read dump ${src}: ${/** @type {Error} */ (e).message}`);
+    process.exit(1);
+  }
+  // Before the output is removed or opened, so a bad file leaves the old one in place.
+  try {
+    checkDump(data);
+  } catch (e) {
+    console.error(`Cannot use dump ${src}: ${/** @type {Error} */ (e).message}`);
     process.exit(1);
   }
 }

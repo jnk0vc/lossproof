@@ -97,6 +97,97 @@ export function checkWay(way) {
 
 export const BASES = Object.freeze(["official", "session", "typical"]);
 
+const MAX_NODES = 5000;
+const MAX_RELS = 20000;
+const MAX_EID = 200;
+const MAX_STRING = 8000;
+const MAX_LIST = 200;
+const PROP_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
+/** Relationship type -> [start label, end label], as dump() writes them. */
+const REL_ENDS = Object.freeze({ [ENTER_BY]: [ITEM, WAY], [NEEDS]: [WAY, ITEM] });
+
+/** @param {unknown} v */
+const isPlain = (v) => typeof v === "object" && v !== null && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
+
+/** @param {unknown} v */
+const scalarOk = (v) =>
+  v === null || typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v)) ||
+  (typeof v === "string" && v.length <= MAX_STRING);
+
+/** @param {unknown} props @param {string} where */
+function checkProps(props, where) {
+  if (!isPlain(props)) throw new Error(`${where}: props must be an object`);
+  for (const [k, v] of Object.entries(/** @type {object} */ (props))) {
+    if (!PROP_KEY.test(k) || k === "_eid") throw new Error(`${where}: bad property name ${JSON.stringify(k)}`);
+    const ok = Array.isArray(v) ? v.length <= MAX_LIST && v.every((x) => !Array.isArray(x) && scalarOk(x)) : scalarOk(v);
+    if (!ok) throw new Error(`${where}: bad value for property "${k}"`);
+  }
+}
+
+/** Labels dump() writes: Meta, Way, or Item with one kind label. @param {unknown} labels */
+function labelKind(labels) {
+  if (!Array.isArray(labels) || !labels.length || !labels.every((l) => typeof l === "string")) return null;
+  if (labels.length === 1 && (labels[0] === META || labels[0] === WAY)) return labels[0];
+  if (labels.length === 2 && labels.includes(ITEM) && labels.some((l) => KIND_LABELS.includes(l))) return ITEM;
+  return null;
+}
+
+/**
+ * Check a dump read from outside before restore() writes it. Throws an Error that says where it is wrong.
+ * @param {unknown} data
+ * @returns {Dump}
+ */
+export function checkDump(data) {
+  if (!isPlain(data)) throw new Error("Dump must be an object");
+  const { nodes, rels } = /** @type {any} */ (data);
+  if (!Array.isArray(nodes) || !Array.isArray(rels)) throw new Error("Dump must have 'nodes' and 'rels' arrays");
+  if (nodes.length > MAX_NODES) throw new Error(`Dump has ${nodes.length} nodes (at most ${MAX_NODES})`);
+  if (rels.length > MAX_RELS) throw new Error(`Dump has ${rels.length} rels (at most ${MAX_RELS})`);
+
+  /** @type {Map<string, string>} eid -> ITEM | WAY | META */
+  const kinds = new Map();
+  /** @type {Record<string, Set<string>>} */
+  const ids = { [ITEM]: new Set(), [WAY]: new Set() };
+  const metas = [];
+  nodes.forEach((n, k) => {
+    const where = `Dump node ${k}`;
+    if (!isPlain(n)) throw new Error(`${where}: must be an object`);
+    if (typeof n.eid !== "string" || !n.eid || n.eid.length > MAX_EID) throw new Error(`${where}: eid must be a string of 1 to ${MAX_EID} characters`);
+    if (kinds.has(n.eid)) throw new Error(`${where}: duplicate eid ${JSON.stringify(n.eid)}`);
+    const kind = labelKind(n.labels);
+    if (!kind) throw new Error(`${where}: unknown labels ${JSON.stringify(n.labels)}`);
+    checkProps(n.props, where);
+    if (kind === META) metas.push(n);
+    else {
+      // The id constraints would reject these halfway through the restore.
+      const id = n.props.id;
+      if (typeof id !== "string" || !id) throw new Error(`${where}: ${kind} needs a string id`);
+      if (ids[kind].has(id)) throw new Error(`${where}: duplicate ${kind} id ${JSON.stringify(id)}`);
+      ids[kind].add(id);
+    }
+    kinds.set(n.eid, kind);
+  });
+
+  rels.forEach((r, k) => {
+    const where = `Dump rel ${k}`;
+    if (!isPlain(r)) throw new Error(`${where}: must be an object`);
+    const ends = Object.hasOwn(REL_ENDS, r.type) ? REL_ENDS[/** @type {keyof typeof REL_ENDS} */ (r.type)] : null;
+    if (!ends) throw new Error(`${where}: unknown type ${JSON.stringify(r.type)}`);
+    for (const [end, want] of [[r.s, ends[0]], [r.t, ends[1]]]) {
+      if (typeof end !== "string" || !kinds.has(end)) throw new Error(`${where}: no node with eid ${JSON.stringify(end)}`);
+      if (kinds.get(end) !== want) throw new Error(`${where}: ${r.type} must go from ${ends[0]} to ${ends[1]}`);
+    }
+    checkProps(r.props, where);
+  });
+
+  if (metas.length !== 1) throw new Error(`Dump needs exactly one Meta node (found ${metas.length})`);
+  const { app, schema } = metas[0].props;
+  if (app !== APP || schema !== SCHEMA_VERSION) {
+    throw new Error(`Dump was made by another version (app ${JSON.stringify(app)}, schema ${JSON.stringify(schema)}; this is ${APP} schema ${SCHEMA_VERSION})`);
+  }
+  return /** @type {Dump} */ (data);
+}
+
 const ITEM_OPTIONAL = Object.freeze([
   "service", "checked", "last_resort", "last_resort_ja", "last_resort_wait", "last_resort_source", "last_resort_heading",
 ]);

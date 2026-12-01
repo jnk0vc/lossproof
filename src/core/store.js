@@ -1,7 +1,7 @@
 // Reading and writing facts. Scene state (held / open / wave) is never stored.
 import { Q } from "./queries.js";
 import {
-  APP, SCHEMA_VERSION, CONSTRAINTS, ITEM, labelFor, checkItem, checkWay, itemProps, wayProps,
+  APP, SCHEMA_VERSION, CONSTRAINTS, ITEM, labelFor, checkItem, checkWay, checkDump, itemProps, wayProps,
 } from "./schema.js";
 
 /** @typedef {import('./schema.js').Run} Run */
@@ -95,9 +95,7 @@ export function dump(run) {
 
 /** Load a dump into an empty database. @param {Run} run @param {Dump} data */
 export function restore(run, data) {
-  if (!data || !Array.isArray(data.nodes) || !Array.isArray(data.rels)) {
-    throw new Error("Dump must have 'nodes' and 'rels' arrays");
-  }
+  checkDump(data);
   const before = counts(run);
   if (before.nodes) throw new Error(`restore needs an empty database (found ${before.nodes} nodes)`);
   constraints(run);
