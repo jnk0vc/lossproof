@@ -81,6 +81,7 @@ export default {
     text: "If the security check fails after a number of attempts, PayPal says to wait 24 hours before trying again or to call PayPal. The pages read mention no backup codes.",
     text_ja: "セキュリティチェックに何度か失敗したら、24時間待ってやり直すか、PayPalに電話するよう書かれている。読んだページにバックアップコードの記述はなかった。",
     wait: "24 hours",
+    wait_ja: "24時間後",
     source: CHECK,
     heading: CHECK_HEADING,
   },

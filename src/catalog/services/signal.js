@@ -60,6 +60,7 @@ export default {
     text: "Signal does not know your PIN and cannot reset it; with registration lock on and the PIN forgotten you may be locked out for up to 7 days. Signal cannot change or delete the account for you without the phone it was set up on.",
     text_ja: "SignalはPINを知らず、再設定もできない。登録ロックありでPINを忘れると最長7日入れないことがある。設定したスマホがなければ、Signal側でアカウントを変えたり消したりすることもできない、と書かれている。",
     wait: "up to 7 days",
+    wait_ja: "最大7日後",
     source: PIN,
     heading: "Signal PIN (Important)",
   },

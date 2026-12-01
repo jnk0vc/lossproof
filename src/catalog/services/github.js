@@ -96,6 +96,7 @@ export default {
     text: "Account recovery request: verify your email, then a device you signed in with before, an SSH key or a personal access token; GitHub Support reviews it and replies by email within three business days. The page also mentions a 3-5 day waiting period for the request, during which your 2FA credentials or recovery codes still work.",
     text_ja: "アカウントの復旧を申し込む。メールを確かめたあと、前にログインした端末・SSHキー・個人用アクセストークンのどれかで確かめる。GitHubサポートが審査して3営業日以内にメールで返事をする。",
     wait: "up to three business days",
+    wait_ja: "最大3営業日後",
     source: LOST,
     heading: "Authenticating with a verified device, SSH token, or personal access token",
   },

@@ -42,6 +42,7 @@ export const CONSTRAINTS = Object.freeze([
  * @property {string} [last_resort]       what else can be tried (not counted as a way in)
  * @property {string} [last_resort_ja]
  * @property {string} [last_resort_wait]
+ * @property {string} [last_resort_wait_ja]
  * @property {string} [last_resort_source]
  * @property {string} [last_resort_heading]
  *
@@ -59,6 +60,7 @@ export const CONSTRAINTS = Object.freeze([
  * @property {string} [source_heading]
  * @property {string} [evidence]  what the source page says, in one English sentence
  * @property {string} [wait]      how long, as a short phrase that reads after "after" (absent when none)
+ * @property {string} [wait_ja]   the same wait in Japanese
  * @property {boolean} [catalog]
  * @property {boolean} [addable]  can be added later without changing how other ways work
  *
@@ -189,9 +191,9 @@ export function checkDump(data) {
 }
 
 const ITEM_OPTIONAL = Object.freeze([
-  "service", "checked", "last_resort", "last_resort_ja", "last_resort_wait", "last_resort_source", "last_resort_heading",
+  "service", "checked", "last_resort", "last_resort_ja", "last_resort_wait", "last_resort_wait_ja", "last_resort_source", "last_resort_heading",
 ]);
-const WAY_OPTIONAL = Object.freeze(["basis", "source_heading", "evidence", "wait"]);
+const WAY_OPTIONAL = Object.freeze(["basis", "source_heading", "evidence", "wait", "wait_ja"]);
 
 /** Copy the string fields that are set. @param {Record<string, any>} from @param {readonly string[]} keys */
 const present = (from, keys) =>

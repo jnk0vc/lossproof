@@ -65,6 +65,7 @@ export default {
       source: LOST, source_heading: "Trusted emergency contact",
       evidence: "A trusted emergency contact with takeover access can request access; after the wait time all two-step login methods are turned off and the contact can change the master password. The wait time is chosen for each contact, and the shortest is one day.",
       wait: "at least one day",
+      wait_ja: "1日以上あと",
       claims: ["bitwarden#19", "bitwarden#20", "bitwarden#21"],
     },
     {

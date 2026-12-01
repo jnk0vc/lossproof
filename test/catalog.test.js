@@ -85,6 +85,20 @@ test("every wait is a short phrase that reads after \"after\"", () => {
   }
 });
 
+test("every wait has a short Japanese wait_ja with no half-width space", () => {
+  const waits = [
+    ...allWays.filter((w) => w.wait).map((w) => [w.id, w.wait_ja]),
+    ...SERVICES.filter((s) => s.lastResort?.wait).map((s) => [`${s.id} lastResort`, s.lastResort.wait_ja]),
+  ];
+  assert.equal(waits.length, 10);
+  for (const [id, ja] of waits) {
+    assert.ok(typeof ja === "string" && ja.length > 0, `${id}: wait_ja`);
+    assert.ok(ja.length <= 20, `${id}: ${ja}`);
+    assert.ok(!ja.includes(" "), `${id}: ${ja}`);
+  }
+  for (const w of allWays) if (!w.wait) assert.equal(w.wait_ja, undefined, w.id);
+});
+
 test("every item and way has Japanese text without spaces next to ASCII", () => {
   const texts = [
     ...BASE.items.map((i) => [i.id, i.name_ja]),

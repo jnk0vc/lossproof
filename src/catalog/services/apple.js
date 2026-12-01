@@ -73,6 +73,7 @@ export default {
     text: "Account recovery from iforgot.apple.com or the Apple Support app on a borrowed device: a confirmation with the expected date arrives within 72 hours and the wait may be several days or longer. A recovery contact's code or other recovery factors may be asked for.",
     text_ja: "借りた端末のiforgot.apple.comかAppleサポートアプリでアカウントの復旧を始める。72時間以内に予定日の知らせが来て、数日以上待つことがある。復旧連絡先のコードなどを求められることがある。",
     wait: "several days or longer",
+    wait_ja: "数日以上あと",
     source: "https://support.apple.com/en-us/118574",
     heading: "What to expect",
   },

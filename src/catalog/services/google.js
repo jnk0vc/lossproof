@@ -96,6 +96,7 @@ export default {
     text: "Account recovery page: answer questions about the account; Google says confirming it is you can take 3-5 business days, and it may not succeed.",
     text_ja: "アカウント復元のページで質問に答える。確認に3〜5営業日かかることがあり、通るとは限らない。",
     wait: "3 to 5 business days",
+    wait_ja: "3〜5営業日後",
     source: HELP_LOST,
     heading: "If you don't have another second step or forgot your password",
   },

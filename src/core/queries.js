@@ -66,13 +66,13 @@ RETURN count(*) AS n`,
 RETURN i.id AS id, i.kind AS kind, i.name AS name, i.name_ja AS name_ja,
   i.service AS service, i.checked AS checked, i.catalog AS catalog, i.have AS have,
   i.last_resort AS last_resort, i.last_resort_ja AS last_resort_ja, i.last_resort_wait AS last_resort_wait,
-  i.last_resort_source AS last_resort_source, i.last_resort_heading AS last_resort_heading
+  i.last_resort_wait_ja AS last_resort_wait_ja, i.last_resort_source AS last_resort_source, i.last_resort_heading AS last_resort_heading
 ORDER BY i.id`,
   services: `MATCH (i:Item) WHERE i.service IS NOT NULL RETURN i.service AS id ORDER BY id`,
   ways: `MATCH (i:Item)-[:ENTER_BY]->(w:Way)
 RETURN w.id AS id, i.id AS of, w.label AS label, w.label_ja AS label_ja, w.on AS on, w.slow AS slow,
   w.rank AS rank, w.source AS source, w.basis AS basis, w.source_heading AS source_heading,
-  w.evidence AS evidence, w.wait AS wait, w.catalog AS catalog, w.addable AS addable, [(w)-[:NEEDS]->(n:Item) | n.id] AS needs
+  w.evidence AS evidence, w.wait AS wait, w.wait_ja AS wait_ja, w.catalog AS catalog, w.addable AS addable, [(w)-[:NEEDS]->(n:Item) | n.id] AS needs
 ORDER BY of, rank, id`,
   // Roots the person has (have is absent or true).
   roots: `MATCH (i:Item) WHERE NOT (i)-[:ENTER_BY]->() AND coalesce(i.have, true) = true RETURN i.id AS id ORDER BY id`,

@@ -71,6 +71,7 @@ export default {
     text: "Account recovery form: describe how you used the account; Microsoft answers by email within 24 hours and you may retry up to two times a day. With two-step verification on and no other method left, Microsoft says it cannot help.",
     text_ja: "アカウントの回復フォームに使い方の情報を書いて出す。24時間以内にメールで返事が来て、1日2回まで出し直せる。2段階認証がオンでほかの方法が何もないと、Microsoftは助けられないとしている。",
     wait: "up to 24 hours",
+    wait_ja: "最大24時間後",
     source: "https://support.microsoft.com/en-us/accounts-billing/manage/help-with-the-microsoft-account-recovery-form",
     heading: "Step 4: What happens after you submit the Microsoft account recovery form",
   },

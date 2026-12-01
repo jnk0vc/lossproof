@@ -22,6 +22,7 @@ const DOCOMO_LOST = "https://www.docomo.ne.jp/support/discontinuance/";
  * @property {string} [source_heading]
  * @property {string} [evidence]
  * @property {string} [wait]    how long, as a short phrase that reads after "after"; details go in evidence
+ * @property {string} [wait_ja] the same wait in Japanese (「〜のあと」「〜後」)
  * @property {string[]} [claims]  research claim refs ("<file>#<index>"), not stored in the graph
  */
 
@@ -51,6 +52,7 @@ export const ways = [
     label: "Carrier reissues your SIM at a shop, with photo ID (read for NTT Docomo, au and SoftBank; differs by carrier)",
     label_ja: "携帯会社の店で、本人確認書類を見せてSIMを再発行する(ドコモ・au・ソフトバンクで確認。会社ごとに違う)",
     wait: "a visit to a carrier shop",
+    wait_ja: "携帯会社の店に行ったあと",
     source: DOCOMO_LOST, source_heading: "電話機の紛失・盗難などによるサービスの一時利用中断・再開",
     evidence: "NTT Docomo says that reissuing the UIM card when you resume service after a loss needs a visit to a docomo Shop with the contract holder's identity documents. au and SoftBank each say a lost SIM card is reissued at a shop with identity documents. All three charge 4,950 yen.",
     claims: ["carriers#0", "carriers#1", "carriers#3", "carriers#4", "carriers#10", "carriers#11"],

@@ -24,6 +24,7 @@ function accountItem(s) {
           last_resort: lr.text,
           last_resort_ja: lr.text_ja,
           ...(lr.wait ? { last_resort_wait: lr.wait } : {}),
+          ...(lr.wait_ja ? { last_resort_wait_ja: lr.wait_ja } : {}),
           last_resort_source: lr.source,
           last_resort_heading: lr.heading,
         }
