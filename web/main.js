@@ -1,13 +1,11 @@
 import * as THREE from 'three';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { GLASS, GlassScene, hasWebGL2 } from './glass.js';
-import { openMemory } from '../src/engine/wasm-browser.js';
 import {
-  createModel, PICKABLE, DEFAULT_SERVICES, LOSABLE, LOOK, MAX_PANES, PANE_SHOWS,
+  PICKABLE, DEFAULT_SERVICES, LOSABLE, LOOK, MAX_PANES, PANE_SHOWS,
   cleanServices, cleanAnswers, cleanSkipped
 } from './model.js';
 
-const WASM_URL = '/node_modules/@relate/relate-wasm/relate_bg.wasm';
 const STORE_KEY = 'lossproof.web.v1';
 
 // ---------------------------------------------------------------------------
@@ -55,12 +53,13 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const state = {
   view: 'pick',
   services: new Set(DEFAULT_SERVICES),
-  lost: new Set(),          // not saved
+  lost: new Set(),          // not saved; without lost= in the URL the phone starts out lost
   answers: {},
   skipped: [],
   trying: null,             // the "one thing to add" being tried; not saved
   picked: null,             // no reason line until an account is pressed
-  expanded: new Set()       // panes showing every name
+  expanded: new Set(),      // panes showing every name
+  removedFor: null          // the keystone is shown taken away in this scene (sceneKey); not saved
 };
 
 function loadSaved() {
@@ -93,6 +92,8 @@ if (params.get('view') === 'result') state.view = 'result';
 for (const thing of (params.get('lost') || '').split(',')) {
   if (LOSABLE.includes(thing)) state.lost.add(thing);
 }
+// nothing lost is asked for with an empty lost=; ?closeup=1 keeps its own rule below
+if (!params.has('lost') && !closeup) state.lost.add('phone');
 if (params.has('answers')) {
   const raw = {};
   for (const pair of params.get('answers').split(',')) {
@@ -146,23 +147,73 @@ const ui = {
 };
 
 // ---------------------------------------------------------------------------
-// The database: loaded in the background; the pick screen does not need it
+// The database: in a worker (web/worker.js), loaded in the background; the pick screen does not need it
 // ---------------------------------------------------------------------------
-let model = null;
+function startRemote() {
+  const pending = new Map();
+  let nextId = 0;
+  let broken = null;
+  const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  const breakAll = (err) => {
+    broken ??= err;
+    for (const { reject } of pending.values()) reject(broken);
+    pending.clear();
+    worker.terminate();
+  };
+  worker.addEventListener('message', (event) => {
+    const { id, ok, value, error } = event.data || {};
+    const p = pending.get(id);
+    if (!p) return;
+    pending.delete(id);
+    if (ok) p.resolve(value);
+    else p.reject(new Error(error));
+  });
+  worker.addEventListener('error', (event) => {
+    event.preventDefault();
+    breakAll(new Error('The worker did not start: ' + (event.message || 'script error')));
+  });
+  worker.addEventListener('messageerror', () => breakAll(new Error('A reply from the worker could not be read')));
+  const call = (type, args) => new Promise((resolve, reject) => {
+    if (broken) {
+      reject(broken);
+      return;
+    }
+    const id = ++nextId;
+    pending.set(id, { resolve, reject });
+    worker.postMessage({ id, type, ...args });
+  });
+  return {
+    open: () => call('open'),
+    sync: (services) => call('sync', { services }),
+    result: (input) => call('result', { input })
+  };
+}
+
+let remote = null;
 let dbFailed = false;
+let dbStarted = false;
 let waitingForDb = false;
+
+// The worker failed to start or to work something out: back to the pick screen with the message.
+function failDb(err) {
+  console.error('[lossproof] the database did not work', err);
+  if (dbFailed) return;
+  dbFailed = true;
+  ui.said.classList.remove('busy');
+  if (state.view === 'result') state.view = 'pick';
+  update();
+}
+
 const dbReady = (async () => {
-  const { run } = await openMemory(new URL(WASM_URL, location.href));
-  model = createModel(run);
+  remote = startRemote();
+  await remote.open();
 })();
 dbReady.then(
-  () => update(),
-  (err) => {
-    console.error('[lossproof] the database did not start', err);
-    dbFailed = true;
-    if (state.view === 'result') state.view = 'pick';
+  () => {
+    dbStarted = true;
     update();
-  }
+  },
+  failDb
 );
 
 // ---------------------------------------------------------------------------
@@ -202,6 +253,16 @@ function accountButton(id) {
   accountButtons.set(id, a);
   return a;
 }
+
+// The keystone: one name, large. Pressing it shows the scene with it taken away (the result is not worked out again).
+const keystoneBtn = document.createElement('button');
+keystoneBtn.type = 'button';
+keystoneBtn.className = 'keystone';
+keystoneBtn.setAttribute('aria-pressed', 'false');
+keystoneBtn.addEventListener('click', () => {
+  state.removedFor = state.removedFor === sceneKey() ? null : sceneKey();
+  applyResult();
+});
 
 function buildResultPane(k) {
   const { el, inner } = paneShell(k === 0 ? 'pane-near' : '');
@@ -305,6 +366,11 @@ function showQuestion(q) {
   if (hadFocus) ui.qOptions.firstChild.focus();
 }
 
+// What the keystone toggle belongs to: the scene, not the account that is pressed.
+function sceneKey() {
+  return JSON.stringify([[...state.services], [...state.lost], state.answers, state.skipped, state.trying && state.trying.id]);
+}
+
 // The last result from the model, and the one being worked out.
 let current = null;
 let computeToken = 0;
@@ -320,35 +386,27 @@ function inputOf() {
   };
 }
 
-// Let the buttons repaint first; the model takes about half a second.
-function afterPaint(f) {
-  if (document.hidden) setTimeout(f, 0);
-  else requestAnimationFrame(() => setTimeout(f, 0));
-}
-
-function compute() {
+// The worker works it out; the last result stays on screen until the new one arrives.
+async function compute() {
   const token = ++computeToken;
   ui.said.classList.add('busy');
-  afterPaint(async () => {
-    try {
-      await dbReady;
-    } catch {
-      return;
-    }
-    if (token !== computeToken || state.view !== 'result') return;
-    let r;
-    try {
-      r = model.result(inputOf());
-    } catch (err) {
-      console.error('[lossproof] could not work out the result', err);
-      ui.said.classList.remove('busy');
-      return;
-    }
-    if (token !== computeToken) return;
-    current = r;
-    ui.said.classList.remove('busy');
-    applyResult();
-  });
+  try {
+    await dbReady;
+  } catch {
+    return; // the failure handler shows the message
+  }
+  if (token !== computeToken || state.view !== 'result') return;
+  let r;
+  try {
+    r = await remote.result(inputOf());
+  } catch (err) {
+    if (token === computeToken) failDb(err);
+    return;
+  }
+  if (token !== computeToken) return;
+  current = r;
+  ui.said.classList.remove('busy');
+  applyResult();
 }
 
 // Result to DOM: words, next step and panes.
@@ -373,17 +431,33 @@ function applyResult() {
     }
   }
 
+  const removed = !!(r && r.keystone) && state.removedFor === sceneKey();
   panes.forEach((p, k) => {
     const pv = r && onResult ? r.panes[k] : null;
     p.present = !!pv;
     if (!pv) return;
+    if (pv.kind === 'keystone') {
+      const hadFocus = document.activeElement === keystoneBtn;
+      keystoneBtn.textContent = pv.names[0].name;
+      keystoneBtn.setAttribute('aria-pressed', String(removed));
+      if (keystoneBtn.parentNode !== p.names || p.names.childNodes.length !== 1) p.names.replaceChildren(keystoneBtn);
+      if (hadFocus && document.activeElement !== keystoneBtn) keystoneBtn.focus();
+      p.reason.hidden = true;
+      p.gonePush = false;
+      p.fadeTarget = 0;
+      p.el.classList.remove('gone');
+      return;
+    }
+    // with the keystone taken away, the accounts that hang on it have no way in
+    const away = removed && pv.kind === 'hang';
+    const fade = away ? 1 : pv.fade;
     const open = state.expanded.has(k);
     const cut = pv.names.length > PANE_SHOWS && !open;
     const list = cut ? pv.names.slice(0, PANE_SHOWS) : pv.names;
     const focused = document.activeElement;
     const buttons = list.map((n) => {
       const a = accountButton(n.id);
-      const look = LOOK[n.status];
+      const look = LOOK[away ? 'gone' : n.status];
       a.name.textContent = n.name;
       a.name.style.color = look.fg;
       a.name.style.textDecoration = look.td;
@@ -395,7 +469,7 @@ function applyResult() {
       return a.btn;
     });
     if (pv.names.length > PANE_SHOWS) {
-      p.more.textContent = 'and ' + (pv.names.length - PANE_SHOWS) + ' more';
+      p.more.textContent = open ? 'Show fewer' : 'and ' + (pv.names.length - PANE_SHOWS) + ' more';
       p.more.setAttribute('aria-expanded', String(open));
       buttons.push(p.more);
     }
@@ -409,9 +483,9 @@ function applyResult() {
       p.source.hidden = !r.reason.source;
       if (r.reason.source) p.source.href = r.reason.source;
     }
-    p.gonePush = pv.fade === 1;
-    p.fadeTarget = pv.fade;
-    p.el.classList.toggle('gone', pv.fade === 1);
+    p.gonePush = fade === 1;
+    p.fadeTarget = fade;
+    p.el.classList.toggle('gone', fade === 1);
   });
 
   if (mode === 'gl') {
@@ -438,6 +512,7 @@ function update() {
   pick.present = onPick;
 
   // screen 2: what does not need the model
+  if (state.removedFor && state.removedFor !== sceneKey()) state.removedFor = null;
   ui.changeAnswers.hidden = Object.keys(state.answers).length === 0;
   setThing(ui.phone, !state.lost.has('phone'));
   setThing(ui.computer, !state.lost.has('computer'));
@@ -465,7 +540,7 @@ ui.key.addEventListener('click', () => {
 });
 ui.go.addEventListener('click', async () => {
   if (!state.services.size || dbFailed) return;
-  if (!model) {
+  if (!dbStarted) {
     waitingForDb = true;
     update();
     try {
@@ -476,7 +551,8 @@ ui.go.addEventListener('click', async () => {
       waitingForDb = false;
     }
   }
-  model.sync(cleanServices([...state.services]));
+  // the result request that follows syncs too; starting now overlaps it with the screen change
+  remote.sync(cleanServices([...state.services])).catch(failDb);
   state.view = 'result';
   state.skipped = [];
   state.trying = null;
@@ -965,6 +1041,7 @@ function layoutFlat() {
     p.el.classList.toggle('away', !p.present);
     const z = -(p.k * 170) - (p.gonePush ? 110 : 0);
     p.el.style.top = TOP[p.k] + 'px';
+    p.el.style.zIndex = String(MAX_PANES - p.k); // the front pane on top; the DOM keeps front-to-back order
     p.el.style.transform = `translateZ(${z}px) rotateY(-14deg)`;
   });
 }
@@ -976,7 +1053,7 @@ function enterFlat() {
   ui.stage.classList.add('flat');
   ui.canvas.style.display = 'none';
   if (css) css.domElement.style.display = 'none';
-  for (const p of panes.slice().reverse().concat([pick])) {
+  for (const p of panes.concat([pick])) {
     p.el.removeAttribute('style');
     p.inner.removeAttribute('style');
     ui.flat.append(p.el);

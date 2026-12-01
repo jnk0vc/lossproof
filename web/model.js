@@ -1,10 +1,10 @@
 // What the screens show, built from the Lossproof core (no DOM here).
-// Give it a `run` from src/engine/wasm-browser.js (page) or src/engine/wasm-node.js (checks under Node).
+// Give it a `run` from src/engine/wasm-memory.js (web/worker.js) or src/engine/wasm-node.js (checks under Node).
 import { SERVICES, getService } from '../src/catalog/index.js';
 import { init, defaultHeld, listItems, listWays } from '../src/core/store.js';
 import { syncCatalog } from '../src/core/setup.js';
-import { questionsFor, scenario, explore, depths, waysOf } from '../src/core/whatif.js';
-import { suggest } from '../src/core/cascade.js';
+import { questionsFor, scenario, explore, waysOf, keystone } from '../src/core/whatif.js';
+import { suggest, cascade } from '../src/core/cascade.js';
 
 export const DEFAULT_SERVICES = ['google', 'apple', 'microsoft', 'github', '1password', 'slack', 'bank'];
 export const LOSABLE = ['phone', 'computer'];
@@ -61,6 +61,31 @@ export function cleanSkipped(services, skipped) {
   return [...new Set(skipped || [])].filter((id) => ids.has(id));
 }
 
+const ITEM_NAMES = {
+  phone: 'phone', computer: 'laptop at home', number: 'phone number', inbox: 'email inbox',
+  passwords: 'saved passwords', authapp: 'authenticator app', seckey: 'security key',
+  notebook: 'password notebook', idcard: 'photo ID', '1password.kit': '1Password Emergency Kit'
+};
+
+/**
+ * How an item is called in a sentence ("your …"). Brand names keep their capitals.
+ * @param {{ id: string, kind?: string, name?: string }} item
+ */
+export function itemName(item) {
+  const { id } = item;
+  if (ITEM_NAMES[id]) return ITEM_NAMES[id];
+  if (item.kind === 'account') return shortName(id) + ' account';
+  const m = /^([^.]+)\.(password|codes|code)$/.exec(id);
+  if (m) return shortName(m[1]) + (m[2] === 'password' ? ' password' : ' backup codes');
+  return (item.name ?? id).replace(/\s*\([^)]*\)/g, '').replace(/^Your /, '').trim();
+}
+
+/** The same name as it stands on its own (first letter capital). */
+export function itemLabel(item) {
+  const n = itemName(item);
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
+
 /** Button text for a "one thing to add" candidate. */
 export function candidateLabel(c) {
   if (c.type === 'way') {
@@ -83,7 +108,7 @@ export function createModel(run) {
   init(run);
   let synced = '';
   const cache = new Map();
-  let wayInfo = null; // id -> { basis, source }, refreshed after each sync
+  let wayLabels = new Map(); // way id -> label, refreshed after each sync
 
   function sync(services) {
     const key = services.join(',');
@@ -91,7 +116,7 @@ export function createModel(run) {
     syncCatalog(run, { services });
     synced = key;
     cache.clear();
-    wayInfo = new Map(listWays(run).map((w) => [w.id, { basis: w.basis ?? null, source: w.source ?? null, label: w.label }]));
+    wayLabels = new Map(listWays(run).map((w) => [w.id, w.label]));
   }
 
   /**
@@ -139,23 +164,14 @@ export function createModel(run) {
   function coreResult({ services, lost, answers, skipped, trying }) {
     const scene = sceneOf({ services, lost, answers, trying });
 
-    // explore takes no extra/off of its own, so ways being tried are slipped into every query that has them
-    const runTry = scene.tryWays.length
-      ? (q, p) => (p && Array.isArray(p.extra) && Array.isArray(p.off)
-        ? run(q, { ...p, extra: [...new Set([...p.extra, ...scene.tryWays])], off: p.off.filter((w) => !scene.tryWays.includes(w)) })
-        : run(q, p))
-      : run;
     const t0 = Date.now();
-    const ex = explore(runTry, { services, held: scene.base, answers, skipped });
+    // ways being tried win over the answers that turn them off
+    const ex = explore(run, { services, held: scene.base, answers, skipped, extra: scene.tryWays });
     const exploreMs = Date.now() - t0;
 
     const STATUS = { now: 'now', later: 'later', never: 'gone', depends: 'depends' };
     const status = {};
-    const statuses = {};
-    for (const a of ex.accounts) {
-      status[a.id] = STATUS[a.status];
-      statuses[a.id] = a.statuses;
-    }
+    for (const a of ex.accounts) status[a.id] = STATUS[a.status];
     const ids = ex.accounts.map((a) => a.id);
     const count = (st) => ids.filter((id) => status[id] === st).length;
     const now = count('now');
@@ -165,8 +181,30 @@ export function createModel(run) {
     const lo = ex.never.min;
     const hi = ex.never.max;
 
+    // the one thing most accounts hang on in this scene (unanswered questions at their defaults)
+    const kitems = new Map(listItems(run).map((i) => [i.id, i]));
+    const first = keystone(run, { held: scene.held, extra: scene.extra, off: scene.off })[0] ?? null;
+    let ks = null;
+    if (first) {
+      const it = kitems.get(first.id) ?? { id: first.id, kind: first.kind };
+      const held = scene.held.includes(first.id);
+      const fast = held ? null : cascade(run, { held: scene.held, extra: scene.extra, off: scene.off, allowSlow: false }).open;
+      ks = {
+        id: first.id,
+        name: itemName(it),
+        label: itemLabel(it),
+        status: held ? 'held' : fast.has(first.id) ? 'now' : 'later',
+        accounts: first.accounts
+      };
+    }
+
     let headline;
-    if (lo !== hi) {
+    if (ks) {
+      const n = ks.accounts.length;
+      headline = n === ids.length && n >= 2
+        ? 'All ' + word(n) + ' accounts hang on your ' + ks.name + '.'
+        : Word(n) + (n === 1 ? ' account hangs' : ' accounts hang') + ' on your ' + ks.name + '.';
+    } else if (lo !== hi) {
       headline = lo === 0
         ? 'Up to ' + word(hi) + (hi === 1 ? ' account drifts' : ' accounts drift') + ' out of reach.'
         : Word(lo) + ' to ' + word(hi) + ' accounts drift out of reach.';
@@ -175,32 +213,37 @@ export function createModel(run) {
         : later ? Word(later) + (later === 1 ? ' account has' : ' accounts have') + ' to wait.'
         : 'Everything is within reach.';
     }
-    const counts = depends
+    // With a keystone the headline is worked out for the default answers, so the line under it says so.
+    const counts = depends && ks
+      ? 'This assumes the most common setup.' + (ex.next && !trying ? ' Answer below to check yours.' : '')
+      : depends
       ? now + ' open now. The rest depends on how you sign in.'
       : now + ' open now, ' + later + ' after a wait, ' + gone + ' with no way in.';
 
-    // panes by steps from what you hold: smallest first, at most 4 (deeper ones share the last pane)
-    // Depth is structural: steps from what you hold when everything is with you, not in the current scene.
-    const d = depths(run, { extra: scene.extra, off: scene.off });
-    const steps = [...new Set(ids.map((id) => d[id]))].sort((a, b) => a - b);
-    const groups = [];
-    for (const s of steps) {
-      if (groups.length < MAX_PANES) groups.push([s]);
-      else groups[MAX_PANES - 1].push(s);
-    }
-    const panes = groups.map((g) => {
-      const members = ids
-        .filter((id) => g.includes(d[id]))
-        .sort((a, b) => d[a] - d[b] || shortName(a).localeCompare(shortName(b)));
-      // whole pane closed: in every assessed answer combination / in some (per account; see the report)
-      const always = members.every((id) => statuses[id].length === 1 && statuses[id][0] === 'never');
-      const sometimes = members.every((id) => statuses[id].includes('never'));
+    // panes, front to back: the keystone, the accounts that hang on it, the rest, and those with no way in at all
+    const byName = (a, b) => shortName(a).localeCompare(shortName(b));
+    const hang = ks ? ids.filter((id) => ks.accounts.includes(id)) : [];
+    const rest = ids.filter((id) => !hang.includes(id));
+    const accountPane = (kind, members, always) => {
+      const sorted = [...members].sort(byName);
+      // whole pane closed: in every assessed answer combination / in at least one
+      const closed = ex.outcomes.map((o) => sorted.every((id) => o[id] === 'never'));
       return {
-        ids: members,
-        names: members.map((id) => ({ id, name: shortName(id), status: status[id] })),
-        fade: always ? 1 : sometimes ? 0.5 : 0
+        kind,
+        ids: sorted,
+        names: sorted.map((id) => ({ id, name: shortName(id), status: status[id] })),
+        fade: always || closed.every(Boolean) ? 1 : closed.some(Boolean) ? 0.5 : 0
       };
-    });
+    };
+    const panes = [];
+    if (ks) {
+      panes.push({ kind: 'keystone', ids: [ks.id], names: [{ id: ks.id, name: ks.label, status: ks.status }], fade: 0 });
+      if (hang.length) panes.push(accountPane('hang', hang, false));
+    }
+    const reachable = rest.filter((id) => status[id] !== 'gone');
+    const unreachable = rest.filter((id) => status[id] === 'gone');
+    if (reachable.length) panes.push(accountPane('rest', reachable, false));
+    if (unreachable.length) panes.push(accountPane('never', unreachable, true));
 
     // the next step: a question, or one thing to add
     let question = null;
@@ -218,15 +261,15 @@ export function createModel(run) {
     if (!question || trying) {
       if (trying) {
         add = { candidate: trying, label: 'Take it away', note: 'You are trying it.', trying: true };
-      } else {
+      }
+      // first choice: a way in that does not go through the keystone
+      if (!add && ks) add = bypass(scene, ks);
+      if (!add) {
         const plain = sceneOf({ services, lost, answers, trying: null });
         const list = suggest(run, { held: plain.held, extra: plain.extra, off: plain.off });
         const top = list[0];
         if (top) {
-          const c = {
-            type: top.type, id: top.id, add: top.add, ways: top.ways, text: top.text,
-            wayLabel: top.type === 'way' ? wayInfo.get(top.id)?.label : undefined
-          };
+          const c = candidateOf(top);
           const moreNow = top.now.after - top.now.before;
           const moreLater = top.later.after - top.later.before;
           const note = moreNow > 0
@@ -242,24 +285,68 @@ export function createModel(run) {
 
     return {
       services, answers, skipped, scene,
-      status, headline, counts, panes, question, add,
+      status, headline, counts, keystone: ks, panes, question, add,
       timing: { exploreMs, combinations: ex.combinations, queries: ex.queries },
       leftOut: ex.leftOut
     };
   }
 
+  /** A candidate as the add button keeps it. */
+  function candidateOf(c) {
+    return {
+      type: c.type, id: c.id, add: c.add, ways: c.ways, text: c.text,
+      wayLabel: c.type === 'way' ? wayLabels.get(c.id) : undefined
+    };
+  }
+
+  /**
+   * The one thing to add that lets most of the keystone's accounts open without it, or null.
+   * Suggestions come from the scene with the keystone blocked; those that are the keystone or a way into it are left out.
+   */
+  function bypass(scene, ks) {
+    const into = listWays(run).filter((w) => w.of === ks.id).map((w) => w.id);
+    const blocked = {
+      held: scene.held.filter((id) => id !== ks.id),
+      extra: scene.extra,
+      off: [...new Set([...scene.off, ...into])]
+    };
+    const list = suggest(run, blocked).filter((c) => c.id !== ks.id && !c.ways.some((w) => into.includes(w)));
+    let best = null;
+    let most = 0;
+    for (const c of list) {
+      const open = cascade(run, {
+        held: [...new Set([...blocked.held, ...c.add])],
+        extra: [...new Set([...blocked.extra, ...c.ways])],
+        off: blocked.off.filter((w) => !c.ways.includes(w)),
+        allowSlow: true
+      }).open;
+      const m = ks.accounts.filter((a) => open.has(a)).length;
+      if (m > most) {
+        best = c;
+        most = m;
+      }
+    }
+    if (!best) return null;
+    const n = ks.accounts.length;
+    const note = most === n
+      ? (n === 1 ? 'Opens it without your ' + ks.name + '.' : 'Opens all ' + word(n) + ' without your ' + ks.name + '.')
+      : 'Opens ' + word(most) + ' of the ' + word(n) + ' without your ' + ks.name + '.';
+    const c = candidateOf(best);
+    return { candidate: c, label: candidateLabel(c), note, trying: false };
+  }
+
   function reasonFor(id, scene, st) {
     const ways = waysOf(run, id, { held: scene.held, extra: scene.extra, off: scene.off });
-    const way = ways.find((w) => w.basis !== 'session') ?? ways[0];
+    const way = ways.find((w) => w.state === 'now')
+      ?? ways.find((w) => w.state === 'later')
+      ?? ways.find((w) => w.basis !== 'session')
+      ?? ways[0];
     if (!way) return { text: st === 'depends' ? 'It depends on how you sign in.' : '', source: null };
     let text = way.label;
-    if (way.basis !== 'session' && way.missing.length) text += '. Missing: ' + way.missing.map((m) => m.name).join(', ') + '.';
+    if (way.state === 'blocked' && way.missing.length) text += '. Missing: ' + way.missing.map((m) => m.name).join(', ') + '.';
     else if (!/[.?!]$/.test(text)) text += '.';
     if (st === 'depends') text = 'It depends on how you sign in. ' + text;
-    // waysOf does not return the source yet: taken from listWays (see the report)
-    const info = wayInfo.get(way.id);
-    const source = way.source ?? (way.basis === 'official' ? info?.source ?? null : null);
-    return { text, source: way.basis === 'official' ? source : null };
+    return { text, source: way.basis === 'official' ? way.source : null };
   }
 
   return { sync, result, questionsFor };
