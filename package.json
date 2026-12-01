@@ -11,7 +11,9 @@
     "demo:build": "node scripts/build-rl.js --demo demo/demo.rl",
     "demo:verify": "node scripts/verify-rl.js demo/demo.rl",
     "rl": "node scripts/build-rl.js",
-    "mcp:check": "node scripts/mcp-check.js"
+    "mcp:check": "node scripts/mcp-check.js",
+    "site": "node scripts/site.js",
+    "postinstall": "node scripts/site.js"
   },
   "dependencies": {
     "@relate/relate": "^1.1.0",

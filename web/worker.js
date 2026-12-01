@@ -1,11 +1,11 @@
 // Works out results off the main thread, so the glass keeps moving.
-// Import maps do not apply in workers: relate-wasm is loaded by URL (the same files web/index.html maps).
+// Import maps do not apply in workers: relate-wasm is loaded by URL from vendor/ (the same files web/index.html maps).
 // Requests: { id, type: 'open' | 'sync' | 'result' | 'export', services?, input? }
 // 'export' replies with the dump for AI agents (src/core/portable.js).  Replies: { id, ok, value | error }
 import { openMemoryWith } from '../src/engine/wasm-memory.js';
 import { createModel } from './model.js';
 
-const PACKAGE = new URL('../node_modules/@relate/relate-wasm/', import.meta.url);
+const PACKAGE = new URL('../vendor/relate-wasm/', import.meta.url);
 
 /** @type {Promise<ReturnType<typeof createModel>> | null} */
 let modelReady = null;
