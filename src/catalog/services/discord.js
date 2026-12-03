@@ -84,9 +84,18 @@ export default {
       text: "Is multi-factor authentication on for Discord?",
       text_ja: "Discordの多要素認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["discord/password", "discord/reset-email"] },
-        { id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["discord/password-authapp", "discord/reset-authapp"] },
-        { id: "appsms", label: "Yes, an authenticator app and text messages", label_ja: "はい、認証アプリとSMS", on: ["discord/password-authapp", "discord/password-sms", "discord/reset-authapp"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["discord/password", "discord/reset-email"],
+          if: "Discord's multi-factor authentication is off", if_ja: "Discordの多要素認証がオフ",
+        },
+        {
+          id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["discord/password-authapp", "discord/reset-authapp"],
+          if: "Discord's multi-factor authentication uses an authenticator app", if_ja: "Discordの多要素認証が認証アプリ",
+        },
+        {
+          id: "appsms", label: "Yes, an authenticator app and text messages", label_ja: "はい、認証アプリとSMS", on: ["discord/password-authapp", "discord/password-sms", "discord/reset-authapp"],
+          if: "Discord's multi-factor authentication uses an authenticator app or SMS", if_ja: "Discordの多要素認証が認証アプリとSMS",
+        },
       ],
     },
   ],

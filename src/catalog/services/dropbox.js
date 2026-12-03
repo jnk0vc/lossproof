@@ -83,9 +83,18 @@ export default {
       text: "Is two-step verification on for Dropbox?",
       text_ja: "Dropboxの2段階認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["dropbox/password-email", "dropbox/reset-email"] },
-        { id: "sms", label: "Yes, a code by text", label_ja: "はい、SMSのコード", on: ["dropbox/password-sms"] },
-        { id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["dropbox/password-authapp"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["dropbox/password-email", "dropbox/reset-email"],
+          if: "Dropbox's two-step verification is off", if_ja: "Dropboxの2段階認証がオフ",
+        },
+        {
+          id: "sms", label: "Yes, a code by text", label_ja: "はい、SMSのコード", on: ["dropbox/password-sms"],
+          if: "Dropbox's two-step verification uses a code by text", if_ja: "Dropboxの2段階認証がSMSのコード",
+        },
+        {
+          id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["dropbox/password-authapp"],
+          if: "Dropbox's two-step verification uses an authenticator app", if_ja: "Dropboxの2段階認証が認証アプリ",
+        },
       ],
     },
   ],

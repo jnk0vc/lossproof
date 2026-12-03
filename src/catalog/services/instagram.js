@@ -90,10 +90,22 @@ export default {
       text: "Is two-factor authentication on for Instagram?",
       text_ja: "Instagramの2要素認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["instagram/password", "instagram/link-email"] },
-        { id: "app", label: "Yes, an authentication app", label_ja: "はい、認証アプリ", on: ["instagram/password-authapp"] },
-        { id: "sms", label: "Yes, a code by text", label_ja: "はい、SMSのコード", on: ["instagram/password-sms"] },
-        { id: "whatsapp", label: "Yes, a code on WhatsApp", label_ja: "はい、WhatsAppのコード", on: ["instagram/password-whatsapp"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["instagram/password", "instagram/link-email"],
+          if: "Instagram's two-factor authentication is off", if_ja: "Instagramの2要素認証がオフ",
+        },
+        {
+          id: "app", label: "Yes, an authentication app", label_ja: "はい、認証アプリ", on: ["instagram/password-authapp"],
+          if: "Instagram's two-factor authentication uses an authentication app", if_ja: "Instagramの2要素認証が認証アプリ",
+        },
+        {
+          id: "sms", label: "Yes, a code by text", label_ja: "はい、SMSのコード", on: ["instagram/password-sms"],
+          if: "Instagram's two-factor authentication uses a code by text", if_ja: "Instagramの2要素認証がSMSのコード",
+        },
+        {
+          id: "whatsapp", label: "Yes, a code on WhatsApp", label_ja: "はい、WhatsAppのコード", on: ["instagram/password-whatsapp"],
+          if: "Instagram's two-factor authentication uses a code on WhatsApp", if_ja: "Instagramの2要素認証がWhatsAppのコード",
+        },
       ],
     },
   ],

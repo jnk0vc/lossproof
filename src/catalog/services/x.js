@@ -91,10 +91,22 @@ export default {
       text: "Is two-factor authentication on for X?",
       text_ja: "Xの2要素認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["x/password", "x/reset-email"] },
-        { id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["x/password-authapp"] },
-        { id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["x/password-seckey"] },
-        { id: "sms", label: "Yes, a code by text (X Premium)", label_ja: "はい、SMSのコード(X Premium)", on: ["x/password-sms"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["x/password", "x/reset-email"],
+          if: "X's two-factor authentication is off", if_ja: "Xの2要素認証がオフ",
+        },
+        {
+          id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["x/password-authapp"],
+          if: "X's two-factor authentication uses an authenticator app", if_ja: "Xの2要素認証が認証アプリ",
+        },
+        {
+          id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["x/password-seckey"], have: ["seckey"],
+          if: "X's two-factor authentication uses a security key", if_ja: "Xの2要素認証がセキュリティキー",
+        },
+        {
+          id: "sms", label: "Yes, a code by text (X Premium)", label_ja: "はい、SMSのコード(X Premium)", on: ["x/password-sms"],
+          if: "X's two-factor authentication uses a code by text (X Premium)", if_ja: "Xの2要素認証がSMSのコード(X Premium)",
+        },
       ],
     },
   ],

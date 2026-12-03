@@ -81,11 +81,26 @@ export default {
       text: "How do you sign in to Slack?",
       text_ja: "Slackにはどうやってログインしますか?",
       options: [
-        { id: "email", label: "A code by email", label_ja: "メールのコード", on: ["slack/email-code"] },
-        { id: "google", label: "With Google", label_ja: "Googleでログイン", on: ["slack/google"] },
-        { id: "apple", label: "With Apple", label_ja: "Appleでログイン", on: ["slack/apple"] },
-        { id: "app", label: "Password, then an authenticator app", label_ja: "パスワードと認証アプリ", on: ["slack/password-authapp"] },
-        { id: "sms", label: "Password, then a code by text", label_ja: "パスワードとSMSのコード", on: ["slack/password-sms"] },
+        {
+          id: "email", label: "A code by email", label_ja: "メールのコード", on: ["slack/email-code"],
+          if: "you sign in to Slack with a code by email", if_ja: "Slackにメールのコードでログインしている",
+        },
+        {
+          id: "google", label: "With Google", label_ja: "Googleでログイン", on: ["slack/google"],
+          if: "you sign in to Slack with Google", if_ja: "SlackにGoogleでログインしている",
+        },
+        {
+          id: "apple", label: "With Apple", label_ja: "Appleでログイン", on: ["slack/apple"],
+          if: "you sign in to Slack with Apple", if_ja: "SlackにAppleでログインしている",
+        },
+        {
+          id: "app", label: "Password, then an authenticator app", label_ja: "パスワードと認証アプリ", on: ["slack/password-authapp"],
+          if: "you sign in to Slack with a password, then an authenticator app", if_ja: "Slackにパスワードと認証アプリでログインしている",
+        },
+        {
+          id: "sms", label: "Password, then a code by text", label_ja: "パスワードとSMSのコード", on: ["slack/password-sms"],
+          if: "you sign in to Slack with a password, then a code by text", if_ja: "SlackにパスワードとSMSのコードでログインしている",
+        },
       ],
     },
   ],

@@ -80,9 +80,18 @@ export default {
       text: "Is two-step login on for Bitwarden?",
       text_ja: "Bitwardenの2段階ログインはオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["bitwarden/password-email"] },
-        { id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["bitwarden/password-authapp"] },
-        { id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["bitwarden/password-seckey"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["bitwarden/password-email"],
+          if: "Bitwarden's two-step login is off", if_ja: "Bitwardenの2段階ログインがオフ",
+        },
+        {
+          id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["bitwarden/password-authapp"],
+          if: "Bitwarden's two-step login uses an authenticator app", if_ja: "Bitwardenの2段階ログインが認証アプリ",
+        },
+        {
+          id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["bitwarden/password-seckey"], have: ["seckey"],
+          if: "Bitwarden's two-step login uses a security key", if_ja: "Bitwardenの2段階ログインがセキュリティキー",
+        },
       ],
     },
   ],

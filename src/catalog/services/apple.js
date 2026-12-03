@@ -64,8 +64,14 @@ export default {
       text: "After your password, what does Apple ask for?",
       text_ja: "パスワードのあと、Appleは何を求めますか?",
       options: [
-        { id: "sms", label: "A code to your phone number", label_ja: "電話番号に届くコード", on: ["apple/password-sms"] },
-        { id: "key", label: "A security key", label_ja: "セキュリティキー", on: ["apple/password-seckey"] },
+        {
+          id: "sms", label: "A code to your phone number", label_ja: "電話番号に届くコード", on: ["apple/password-sms"],
+          if: "Apple checks you with a code sent to your phone number", if_ja: "Appleの確認が電話番号に届くコード",
+        },
+        {
+          id: "key", label: "A security key", label_ja: "セキュリティキー", on: ["apple/password-seckey"], have: ["seckey"],
+          if: "Apple checks you with a security key", if_ja: "Appleの確認がセキュリティキー",
+        },
       ],
     },
   ],

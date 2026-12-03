@@ -72,8 +72,14 @@ export default {
       text: "Is 2-step verification with an authenticator app on for PayPal?",
       text_ja: "PayPalで認証アプリを使う2段階認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["paypal/password-email", "paypal/password-sms", "paypal/reset-email", "paypal/reset-sms"] },
-        { id: "app", label: "Yes", label_ja: "はい", on: ["paypal/password-authapp"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["paypal/password-email", "paypal/password-sms", "paypal/reset-email", "paypal/reset-sms"],
+          if: "PayPal's 2-step verification with an authenticator app is off", if_ja: "PayPalで認証アプリを使う2段階認証がオフ",
+        },
+        {
+          id: "app", label: "Yes", label_ja: "はい", on: ["paypal/password-authapp"],
+          if: "PayPal's 2-step verification with an authenticator app is on", if_ja: "PayPalで認証アプリを使う2段階認証がオン",
+        },
       ],
     },
   ],

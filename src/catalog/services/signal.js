@@ -51,8 +51,14 @@ export default {
       text: "Is registration lock on for Signal?",
       text_ja: "Signalの登録ロックはオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["signal/sms"] },
-        { id: "yes", label: "Yes", label_ja: "はい", on: ["signal/sms-pin"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["signal/sms"],
+          if: "Signal's registration lock is off", if_ja: "Signalの登録ロックがオフ",
+        },
+        {
+          id: "yes", label: "Yes", label_ja: "はい", on: ["signal/sms-pin"],
+          if: "Signal's registration lock is on", if_ja: "Signalの登録ロックがオン",
+        },
       ],
     },
   ],

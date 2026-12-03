@@ -7,6 +7,8 @@ const allWays = new Map([...BASE.ways, ...SERVICES.flatMap((s) => s.ways)].map((
 const serviceQuestions = SERVICES.flatMap((s) => (s.questions ?? []).map((q) => ({ service: s.id, q })));
 const allQuestions = [...serviceQuestions.map((x) => x.q), ...globalQuestions(SERVICES)];
 const range = (/** @type {import('../src/catalog/index.js').Question} */ q) => new Set(q.options.flatMap((o) => o.on));
+// The first word of each service's name ("Google" of "Google Account").
+const NAMES = new Set(SERVICES.map((s) => s.name.split(" ")[0]));
 // Japanese next to ASCII letters or digits with a half-width space in between.
 const SPACED = /[぀-ヿ一-鿿] [A-Za-z0-9]|[A-Za-z0-9] [぀-ヿ一-鿿]/;
 
@@ -19,6 +21,21 @@ test("every answer turns on ways that exist; ids and defaults are well formed", 
   for (const { service, q } of serviceQuestions) assert.ok(q.id.startsWith(`${service}.`), q.id);
   assert.equal(new Set(allQuestions.map((q) => q.id)).size, allQuestions.length);
   assert.deepEqual(SERVICES.filter((s) => !s.questions?.length).map((s) => s.id).sort(), ["bank", "line"]);
+});
+
+test("an answer whose ways need a thing you do not hold by default says you have it (a security key, a notebook)", () => {
+  const into = new Set([...allWays.values()].map((w) => w.of));
+  const lacking = new Set(BASE.items.filter((i) => i.have === false && !into.has(i.id)).map((i) => i.id));
+  assert.deepEqual([...lacking].sort(), ["notebook", "seckey"]);
+  let checked = 0;
+  for (const q of allQuestions) {
+    for (const o of q.options) {
+      const needed = new Set(o.on.flatMap((w) => allWays.get(w).needs).filter((n) => lacking.has(n)));
+      assert.deepEqual([...needed].sort(), [...(o.have ?? [])].sort(), `${q.id}.${o.id}`);
+      checked += needed.size;
+    }
+  }
+  assert.equal(checked, 10); // nine security keys and the notebook
 });
 
 test("no way is in the range of two questions", () => {
@@ -49,6 +66,36 @@ test("question and answer Japanese has no half-width space next to ASCII", () =>
   }
 });
 
+test("every answer reads as a condition after If / もし…なら, short and plain", () => {
+  let answers = 0;
+  // words that judge rather than say what is set up
+  const JUDGING = /\b(safe|secure|risky|better|best|weak|strong|good|bad)\b|安全|危険|おすすめ|良い|悪い|弱い|強い/;
+  for (const q of allQuestions) {
+    const seen = { en: new Set(), ja: new Set() };
+    for (const o of q.options) {
+      const id = `${q.id}.${o.id}`;
+      answers += 1;
+      assert.ok(typeof o.if === "string" && o.if.length > 0, `${id}: if`);
+      assert.ok(typeof o.if_ja === "string" && o.if_ja.length > 0, `${id}: if_ja`);
+      assert.ok(o.if.length <= 70, `${id}: ${o.if.length} characters: ${o.if}`);
+      assert.ok(o.if_ja.length <= 30, `${id}: ${o.if_ja.length} characters: ${o.if_ja}`);
+      // lower case first, unless it starts with the name of a service
+      const first = o.if.split(" ")[0].replace(/'s$/, "");
+      assert.ok(/^[a-z]/.test(o.if) || NAMES.has(first), `${id}: ${o.if}`);
+      assert.ok(!/[.!?]$/.test(o.if) && !/[。!?！？]$/.test(o.if_ja), `${id}: no end mark`);
+      assert.ok(!/^(if|もし)/i.test(o.if) && !/^もし|なら$/.test(o.if_ja), `${id}: the page adds If and もし…なら`);
+      assert.ok(!SPACED.test(o.if_ja), `${id}: ${o.if_ja}`);
+      assert.ok(!JUDGING.test(o.if) && !JUDGING.test(o.if_ja), `${id}: facts only`);
+      seen.en.add(o.if);
+      seen.ja.add(o.if_ja);
+    }
+    assert.equal(seen.en.size, q.options.length, `${q.id}: each answer says something else`);
+    assert.equal(seen.ja.size, q.options.length, `${q.id}: each answer says something else (ja)`);
+  }
+  assert.equal(answers, 65);
+  assert.equal(allQuestions.length, 21);
+});
+
 test("answers that need a service you did not choose are not offered", () => {
   const slackOnly = questionsFor(["slack"]);
   const slack = slackOnly.find((q) => q.id === "slack.step");
@@ -76,7 +123,10 @@ test("inbox and passwords answers follow the chosen services", () => {
   assert.equal(pw.default, "bitwarden");
   assert.deepEqual(pw.options.at(-1), {
     id: "notebook", label: "A notebook", label_ja: "ノート", on: ["passwords/on-paper"], have: ["notebook"],
+    if: "your passwords are written in a notebook", if_ja: "パスワードをノートに控えている",
   });
+  assert.deepEqual([inbox.options[0].if, inbox.options[0].if_ja], ["your password reset emails arrive at Outlook", "再設定のメールがOutlookに届く"]);
+  assert.deepEqual([pw.options[1].if, pw.options[1].if_ja], ["your passwords are saved in iCloud Keychain", "パスワードをiCloudキーチェーンに保存している"]);
   const g = globalQuestions([]);
   assert.equal(g.find((q) => q.id === "inbox").default, "other");
   assert.equal(g.find((q) => q.id === "passwords").default, "notebook");

@@ -70,8 +70,14 @@ export default {
       text: "What is the MFA device on your AWS root user?",
       text_ja: "AWSのルートユーザーのMFAデバイスは何ですか?",
       options: [
-        { id: "app", label: "An authenticator app", label_ja: "認証アプリ", on: ["aws/password-authapp", "aws/reset-authapp"] },
-        { id: "key", label: "A security key", label_ja: "セキュリティキー", on: ["aws/password-seckey", "aws/reset-seckey"] },
+        {
+          id: "app", label: "An authenticator app", label_ja: "認証アプリ", on: ["aws/password-authapp", "aws/reset-authapp"],
+          if: "the MFA device on your AWS root user is an authenticator app", if_ja: "AWSのルートユーザーのMFAが認証アプリ",
+        },
+        {
+          id: "key", label: "A security key", label_ja: "セキュリティキー", on: ["aws/password-seckey", "aws/reset-seckey"], have: ["seckey"],
+          if: "the MFA device on your AWS root user is a security key", if_ja: "AWSのルートユーザーのMFAがセキュリティキー",
+        },
       ],
     },
   ],

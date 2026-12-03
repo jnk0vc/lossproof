@@ -86,9 +86,18 @@ export default {
       text: "After your password, what does GitHub ask for?",
       text_ja: "パスワードのあと、GitHubは何を求めますか?",
       options: [
-        { id: "app", label: "A code from an authenticator app", label_ja: "認証アプリのコード", on: ["github/password-authapp", "github/reset-authapp"] },
-        { id: "sms", label: "A code by text", label_ja: "SMSのコード", on: ["github/password-sms", "github/reset-sms"] },
-        { id: "key", label: "A security key", label_ja: "セキュリティキー", on: ["github/password-seckey", "github/reset-seckey"] },
+        {
+          id: "app", label: "A code from an authenticator app", label_ja: "認証アプリのコード", on: ["github/password-authapp", "github/reset-authapp"],
+          if: "GitHub checks you with a code from an authenticator app", if_ja: "GitHubの確認が認証アプリのコード",
+        },
+        {
+          id: "sms", label: "A code by text", label_ja: "SMSのコード", on: ["github/password-sms", "github/reset-sms"],
+          if: "GitHub checks you with a code by text", if_ja: "GitHubの確認がSMSのコード",
+        },
+        {
+          id: "key", label: "A security key", label_ja: "セキュリティキー", on: ["github/password-seckey", "github/reset-seckey"], have: ["seckey"],
+          if: "GitHub checks you with a security key", if_ja: "GitHubの確認がセキュリティキー",
+        },
       ],
     },
   ],

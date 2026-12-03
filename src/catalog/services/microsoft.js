@@ -61,9 +61,18 @@ export default {
       text: "After your password, how does Microsoft check it's you?",
       text_ja: "パスワードのあと、Microsoftはどうやって本人か確かめますか?",
       options: [
-        { id: "email", label: "A code by email", label_ja: "メールのコード", on: ["microsoft/password-email"] },
-        { id: "sms", label: "A code by text", label_ja: "SMSのコード", on: ["microsoft/password-sms"] },
-        { id: "app", label: "An authenticator app", label_ja: "認証アプリ", on: ["microsoft/password-authapp"] },
+        {
+          id: "email", label: "A code by email", label_ja: "メールのコード", on: ["microsoft/password-email"],
+          if: "Microsoft checks you with a code by email", if_ja: "Microsoftの確認がメールのコード",
+        },
+        {
+          id: "sms", label: "A code by text", label_ja: "SMSのコード", on: ["microsoft/password-sms"],
+          if: "Microsoft checks you with a code by text", if_ja: "Microsoftの確認がSMSのコード",
+        },
+        {
+          id: "app", label: "An authenticator app", label_ja: "認証アプリ", on: ["microsoft/password-authapp"],
+          if: "Microsoft checks you with an authenticator app", if_ja: "Microsoftの確認が認証アプリ",
+        },
       ],
     },
   ],

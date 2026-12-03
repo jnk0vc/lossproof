@@ -55,6 +55,8 @@ import { globalQuestions } from "./questions.js";
  * @property {string} label_ja
  * @property {string[]} on      way ids usable with this answer
  * @property {string[]} [have]  root item ids this answer means you have
+ * @property {string} if        the answer as a fact that reads after "If " ("Google checks you with a code by text")
+ * @property {string} if_ja     the same, read between 「もし」 and 「なら」 (「Googleの確認がSMSのコード」)
  *
  * @typedef {object} Question
  * @property {string} id

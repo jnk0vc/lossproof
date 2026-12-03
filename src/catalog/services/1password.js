@@ -81,9 +81,18 @@ export default {
       text: "Is two-factor authentication on for 1Password?",
       text_ja: "1Passwordの2要素認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["1password/kit"] },
-        { id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["1password/kit-authapp"] },
-        { id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["1password/kit-seckey"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["1password/kit"],
+          if: "1Password's two-factor authentication is off", if_ja: "1Passwordの2要素認証がオフ",
+        },
+        {
+          id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["1password/kit-authapp"],
+          if: "1Password's two-factor authentication uses an authenticator app", if_ja: "1Passwordの2要素認証が認証アプリ",
+        },
+        {
+          id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["1password/kit-seckey"], have: ["seckey"],
+          if: "1Password's two-factor authentication uses a security key", if_ja: "1Passwordの2要素認証がセキュリティキー",
+        },
       ],
     },
   ],

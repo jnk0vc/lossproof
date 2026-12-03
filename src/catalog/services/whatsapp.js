@@ -52,8 +52,14 @@ export default {
       text: "Is two-step verification on for WhatsApp?",
       text_ja: "WhatsAppの2段階認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["whatsapp/sms"] },
-        { id: "yes", label: "Yes", label_ja: "はい", on: ["whatsapp/sms-password"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["whatsapp/sms"],
+          if: "WhatsApp's two-step verification is off", if_ja: "WhatsAppの2段階認証がオフ",
+        },
+        {
+          id: "yes", label: "Yes", label_ja: "はい", on: ["whatsapp/sms-password"],
+          if: "WhatsApp's two-step verification is on", if_ja: "WhatsAppの2段階認証がオン",
+        },
       ],
     },
   ],

@@ -74,10 +74,22 @@ export default {
       text: "Is two-factor authentication on for Facebook?",
       text_ja: "Facebookの2要素認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["facebook/password", "facebook/reset-email"] },
-        { id: "app", label: "Yes, an authentication app", label_ja: "はい、認証アプリ", on: ["facebook/password-authapp"] },
-        { id: "sms", label: "Yes, a code by text", label_ja: "はい、SMSのコード", on: ["facebook/password-sms"] },
-        { id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["facebook/password-seckey"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["facebook/password", "facebook/reset-email"],
+          if: "Facebook's two-factor authentication is off", if_ja: "Facebookの2要素認証がオフ",
+        },
+        {
+          id: "app", label: "Yes, an authentication app", label_ja: "はい、認証アプリ", on: ["facebook/password-authapp"],
+          if: "Facebook's two-factor authentication uses an authentication app", if_ja: "Facebookの2要素認証が認証アプリ",
+        },
+        {
+          id: "sms", label: "Yes, a code by text", label_ja: "はい、SMSのコード", on: ["facebook/password-sms"],
+          if: "Facebook's two-factor authentication uses a code by text", if_ja: "Facebookの2要素認証がSMSのコード",
+        },
+        {
+          id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["facebook/password-seckey"], have: ["seckey"],
+          if: "Facebook's two-factor authentication uses a security key", if_ja: "Facebookの2要素認証がセキュリティキー",
+        },
       ],
     },
   ],

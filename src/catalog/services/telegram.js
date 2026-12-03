@@ -48,8 +48,14 @@ export default {
       text: "Is Two-Step Verification on for Telegram?",
       text_ja: "Telegramの2段階認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["telegram/sms"] },
-        { id: "yes", label: "Yes", label_ja: "はい", on: ["telegram/sms-password"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["telegram/sms"],
+          if: "Telegram's Two-Step Verification is off", if_ja: "Telegramの2段階認証がオフ",
+        },
+        {
+          id: "yes", label: "Yes", label_ja: "はい", on: ["telegram/sms-password"],
+          if: "Telegram's Two-Step Verification is on", if_ja: "Telegramの2段階認証がオン",
+        },
       ],
     },
   ],

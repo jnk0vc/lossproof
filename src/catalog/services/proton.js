@@ -64,9 +64,18 @@ export default {
       text: "Is two-factor authentication on for Proton?",
       text_ja: "Protonの2要素認証はオンですか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: ["proton/password"] },
-        { id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["proton/password-authapp"] },
-        { id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["proton/password-seckey"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: ["proton/password"],
+          if: "Proton's two-factor authentication is off", if_ja: "Protonの2要素認証がオフ",
+        },
+        {
+          id: "app", label: "Yes, an authenticator app", label_ja: "はい、認証アプリ", on: ["proton/password-authapp"],
+          if: "Proton's two-factor authentication uses an authenticator app", if_ja: "Protonの2要素認証が認証アプリ",
+        },
+        {
+          id: "key", label: "Yes, a security key", label_ja: "はい、セキュリティキー", on: ["proton/password-seckey"], have: ["seckey"],
+          if: "Proton's two-factor authentication uses a security key", if_ja: "Protonの2要素認証がセキュリティキー",
+        },
       ],
     },
   ],

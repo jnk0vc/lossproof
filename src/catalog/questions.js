@@ -21,9 +21,16 @@ const MANAGERS = [
 ];
 const MANAGER_DEFAULT = ["onepassword", "bitwarden", "google", "apple"];
 
-/** @param {readonly string[][]} table @param {Set<string>} ways */
-const optionsFrom = (table, ways) =>
-  table.filter(([way]) => ways.has(way)).map(([way, id, label, label_ja]) => ({ id, label, label_ja, on: [way] }));
+/**
+ * @param {readonly string[][]} table
+ * @param {Set<string>} ways
+ * @param {(name: string) => string} cond    the answer as a condition after "If ", from its label
+ * @param {(name: string) => string} condJa  the same after 「もし」 and before 「なら」, from its Japanese label
+ */
+const optionsFrom = (table, ways, cond, condJa) =>
+  table
+    .filter(([way]) => ways.has(way))
+    .map(([way, id, label, label_ja]) => ({ id, label, label_ja, on: [way], if: cond(label), if_ja: condJa(label_ja) }));
 
 /** @param {{ id: string }[]} options @param {string[]} order @param {string} fallback */
 const firstOf = (options, order, fallback) => order.find((id) => options.some((o) => o.id === id)) ?? fallback;
@@ -38,13 +45,19 @@ export function globalQuestions(services) {
   const ways = new Set(services.flatMap((s) => s.ways.map((w) => w.id)));
 
   const inbox = [
-    ...optionsFrom(INBOXES, ways),
+    ...optionsFrom(INBOXES, ways, (name) => `your password reset emails arrive at ${name}`, (name) => `再設定のメールが${name}に届く`),
     // Lossproof does not know how you get into another inbox, so this answer uses no way.
-    { id: "other", label: "Somewhere else", label_ja: "ほかの所", on: [] },
+    {
+      id: "other", label: "Somewhere else", label_ja: "ほかの所", on: [],
+      if: "your password reset emails arrive at a service not listed here", if_ja: "再設定のメールがここにないサービスに届く",
+    },
   ];
   const passwords = [
-    ...optionsFrom(MANAGERS, ways),
-    { id: "notebook", label: "A notebook", label_ja: "ノート", on: ["passwords/on-paper"], have: ["notebook"] },
+    ...optionsFrom(MANAGERS, ways, (name) => `your passwords are saved in ${name}`, (name) => `パスワードを${name}に保存している`),
+    {
+      id: "notebook", label: "A notebook", label_ja: "ノート", on: ["passwords/on-paper"], have: ["notebook"],
+      if: "your passwords are written in a notebook", if_ja: "パスワードをノートに控えている",
+    },
   ];
   return [
     {

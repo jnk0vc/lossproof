@@ -77,9 +77,18 @@ export default {
       text: "After your password, what does Google ask for?",
       text_ja: "パスワードのあと、Googleは何を求めますか?",
       options: [
-        { id: "sms", label: "A code by text", label_ja: "SMSのコード", on: ["google/password-sms"] },
-        { id: "app", label: "A code from an authenticator app", label_ja: "認証アプリのコード", on: ["google/password-authapp"] },
-        { id: "key", label: "A security key", label_ja: "セキュリティキー", on: ["google/password-seckey"] },
+        {
+          id: "sms", label: "A code by text", label_ja: "SMSのコード", on: ["google/password-sms"],
+          if: "Google checks you with a code by text", if_ja: "Googleの確認がSMSのコード",
+        },
+        {
+          id: "app", label: "A code from an authenticator app", label_ja: "認証アプリのコード", on: ["google/password-authapp"],
+          if: "Google checks you with a code from an authenticator app", if_ja: "Googleの確認が認証アプリのコード",
+        },
+        {
+          id: "key", label: "A security key", label_ja: "セキュリティキー", on: ["google/password-seckey"], have: ["seckey"],
+          if: "Google checks you with a security key", if_ja: "Googleの確認がセキュリティキー",
+        },
       ],
     },
     {
@@ -87,8 +96,14 @@ export default {
       text: "Do your authenticator codes sync to your Google Account?",
       text_ja: "認証アプリのコードをGoogleアカウントに同期していますか?",
       options: [
-        { id: "no", label: "No", label_ja: "いいえ", on: [] },
-        { id: "yes", label: "Yes", label_ja: "はい", on: ["authapp/google-sync"] },
+        {
+          id: "no", label: "No", label_ja: "いいえ", on: [],
+          if: "your authenticator codes do not sync to your Google Account", if_ja: "認証アプリのコードを同期していない",
+        },
+        {
+          id: "yes", label: "Yes", label_ja: "はい", on: ["authapp/google-sync"],
+          if: "your authenticator codes sync to your Google Account", if_ja: "認証アプリのコードをGoogleアカウントに同期している",
+        },
       ],
     },
   ],
