@@ -51,6 +51,70 @@ export function cascadeOneShot(run, { held, extra = [], off = [], fresh = false,
   return run(statement, parameters).rows[0]?.open ?? [];
 }
 
+/** @param {Run} run */
+const itemCount = (run) => Math.max(run(Q.itemIds).rows[0]?.ids.length ?? 0, 1);
+
+/** The one-statement why and its parameters, ready for read_cypher. */
+export function whyStatement({ id, held, extra = [], off = [], fresh = false, allowSlow = false, steps, limit = 5 }) {
+  return { statement: Q.whyOneShot, parameters: { id, held, extra, off, fresh, allowSlow, steps, limit } };
+}
+
+/**
+ * Why an item is closed, in one statement from what is held. Same rows as why() with the cascade's open set.
+ * @param {Run} run
+ * @param {{ id: string, held: string[], extra?: string[], off?: string[], fresh?: boolean, allowSlow?: boolean, steps?: number, limit?: number }} args
+ * @returns {Step[][]}
+ */
+export function whyOneShot(run, { steps, held, ...rest }) {
+  const { statement, parameters } = whyStatement({ ...rest, held: [...new Set(held)], steps: steps ?? itemCount(run) });
+  return run(statement, parameters).rows.map((r) => r.chain);
+}
+
+/** The one-statement recovery order and its parameters, ready for read_cypher. */
+export function recoveryStatement({ held, extra = [], off = [], fresh = false, steps }) {
+  return { statement: Q.recovery, parameters: { held, extra, off, fresh, steps } };
+}
+
+/**
+ * What opens only with waits, in order: the step it opens at (1 = through a slow way from what opens
+ * right away), the first way at that step by rank and id, and its wait.
+ * @param {Run} run
+ * @param {{ held: string[], extra?: string[], off?: string[], fresh?: boolean, steps?: number }} scene
+ * @returns {{ id: string, name: string | null, step: number, way: string, label: string | null, wait: string | null }[]}
+ */
+export function recovery(run, { steps, held, ...rest }) {
+  const { statement, parameters } = recoveryStatement({ ...rest, held: [...new Set(held)], steps: steps ?? itemCount(run) });
+  return run(statement, parameters).rows.map((r) => ({
+    id: r.id, name: r.name ?? null, step: r.step, way: r.way, label: r.label ?? null, wait: r.wait ?? null,
+  }));
+}
+
+/** The one-statement "add one thing" and its parameters, ready for read_cypher. */
+export function suggestStatement({ held, extra = [], off = [], fresh = false, steps }) {
+  return { statement: Q.suggestOneShot, parameters: { held, extra, off, fresh, steps } };
+}
+
+/**
+ * suggest() in one statement. Same candidates, counts and order; `opens` lists are sorted by id,
+ * and `text` is in English only.
+ * @param {Run} run
+ * @param {{ held?: string[], extra?: string[], off?: string[], fresh?: boolean, steps?: number }} scene
+ */
+export function suggestOneShot(run, { held, steps, ...rest } = {}) {
+  const h = [...new Set(held ?? defaultHeld(run))];
+  const { statement, parameters } = suggestStatement({ ...rest, held: h, steps: steps ?? itemCount(run) });
+  return run(statement, parameters).rows.map((r) => ({
+    type: r.type,
+    id: r.id,
+    add: r.add,
+    ways: r.ways,
+    text: r.text,
+    now: { before: r.now_before, after: r.now_after },
+    later: { before: r.later_before, after: r.later_after },
+    opens: { now: r.opens_now, later: r.opens_later },
+  }));
+}
+
 /**
  * Status per item: now (no counter), later (with counter), never.
  * @param {Run} run

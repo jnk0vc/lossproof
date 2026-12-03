@@ -1,7 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cascade, cascadeOneShot, assess, why, rings, suggest, falls } from "../src/core/cascade.js";
-import { counts, dump, defaultHeld, listRoots } from "../src/core/store.js";
+import {
+  cascade, cascadeOneShot, assess, why, rings, suggest, falls,
+  whyOneShot, recovery, suggestOneShot, whyStatement, recoveryStatement, suggestStatement,
+} from "../src/core/cascade.js";
+import { counts, dump, defaultHeld, listRoots, listWays, listItems } from "../src/core/store.js";
+import { Q } from "../src/core/queries.js";
+import { buildDemo } from "../src/core/portable.js";
+import { openMemory } from "../src/engine/wasm-node.js";
+import { demo } from "../src/data/demo.js";
 import { persona } from "./fixtures/persona.js";
 import { freshPersona, reference, scenes, haveScenes, codesWays, countAccounts } from "./helpers.js";
 
@@ -144,6 +151,97 @@ test("suggest ranks recovery codes first when phone and laptop are lost", () => 
 test("suggest drops candidates that change nothing", () => {
   const list = suggest(run, { held: haveScenes(run).all });
   assert.deepEqual(list, []);
+});
+
+// --- the one-statement questions for agents ----------------------------------------------------------------
+
+// The persona and the demo person, each with scenes over what the person has.
+const demoRun = openMemory().run;
+buildDemo(demoRun, { now: new Date("2026-12-01T00:00:00Z") });
+// Each person with ways tried on (one way the person turned off), ways tried off, and no sessions.
+const people = [
+  ["persona", run, haveScenes(run), [["plain", {}], ["extra", { extra: codesWays }], ["off", { off: ["mail/phone-app"] }], ["fresh", { fresh: true }]]],
+  ["demo", demoRun, demo.scenes, [["plain", {}], ["extra", { extra: ["google/password-sms"] }], ["off", { off: ["google/password-authapp"] }], ["fresh", { fresh: true }]]],
+];
+
+for (const [who, r, scenesOf, variants] of people) {
+  const accountIds = listItems(r).filter((i) => i.kind === "account").map((i) => i.id);
+  for (const [name, held] of Object.entries(scenesOf)) {
+    for (const [vn, v] of variants) {
+      test(`one-statement why equals why for every closed account: ${who}, ${name}, ${vn}`, () => {
+        for (const allowSlow of [false, true]) {
+          const { open } = cascade(r, { held, allowSlow, ...v });
+          for (const id of accountIds.filter((a) => !open.has(a))) {
+            const want = why(r, { id, open, allowSlow, ...v });
+            assert.deepEqual(whyOneShot(r, { id, held, allowSlow, ...v }), want, `${id}, slow=${allowSlow}`);
+          }
+        }
+        // an open account has no reason
+        const open = [...cascade(r, { held, ...v }).open.keys()].filter((a) => accountIds.includes(a));
+        if (open.length) assert.deepEqual(whyOneShot(r, { id: open[0], held, ...v }), []);
+      });
+
+      test(`recovery order agrees with assess and the slow waves: ${who}, ${name}, ${vn}`, () => {
+        const got = recovery(r, { held, ...v });
+        const a = assess(r, { held, ...v });
+        const later = a.items.filter((i) => i.status === "later").map((i) => i.id);
+        assert.deepEqual(got.map((x) => x.id).sort(), later.sort());
+        const slow = cascade(r, { ...v, held: [...a.fast.open.keys()], allowSlow: true });
+        const want = slow.waves.slice(1).flatMap((wave, k) => wave.map((o) => ({ id: o.id, step: k + 1, way: o.ways[0] })));
+        assert.deepEqual(got.map(({ id, step, way }) => ({ id, step, way })), want);
+        const ways = new Map(listWays(r).map((w) => [w.id, w]));
+        for (const x of got) {
+          assert.equal(x.wait, ways.get(x.way).wait ?? null, x.id);
+          // step 1 opens through a slow way from what is open right away
+          if (x.step === 1) assert.equal(ways.get(x.way).slow, true, x.id);
+        }
+      });
+
+      test(`one-statement suggest equals suggest: ${who}, ${name}, ${vn}`, () => {
+        const sorted = (/** @type {string[]} */ l) => [...l].sort();
+        const norm = (/** @type {any[]} */ list) =>
+          list.map((c) => ({
+            type: c.type, id: c.id, add: c.add, ways: sorted(c.ways), text: c.text, now: c.now, later: c.later,
+            opens: { now: sorted(c.opens.now), later: sorted(c.opens.later) },
+          }));
+        assert.deepEqual(norm(suggestOneShot(r, { held, ...v })), norm(suggest(r, { held, ...v })));
+      });
+    }
+  }
+}
+
+test("the persona's one-statement answers have something to compare", () => {
+  const held = haveScenes(run).noPhoneNoLaptop;
+  assert.ok(whyOneShot(run, { id: "bank", held }).length > 0);
+  assert.equal(recovery(run, { held }).length, 11);
+  assert.equal(suggestOneShot(run, { held })[0].id, "codes");
+  assert.ok(suggestOneShot(demoRun, { held: demo.scenes.travelNoDevices }).length > 0);
+  assert.ok(recovery(demoRun, { held: demo.scenes.noPhone }).length > 0);
+});
+
+test("the one-statement helpers give the statement and its parameters", () => {
+  const held = ["phone"];
+  assert.deepEqual(whyStatement({ id: "bank", held, steps: 3 }), {
+    statement: Q.whyOneShot,
+    parameters: { id: "bank", held, extra: [], off: [], fresh: false, allowSlow: false, steps: 3, limit: 5 },
+  });
+  assert.deepEqual(recoveryStatement({ held, steps: 3 }), {
+    statement: Q.recovery,
+    parameters: { held, extra: [], off: [], fresh: false, steps: 3 },
+  });
+  assert.deepEqual(suggestStatement({ held, steps: 3 }), {
+    statement: Q.suggestOneShot,
+    parameters: { held, extra: [], off: [], fresh: false, steps: 3 },
+  });
+});
+
+test("the one-statement questions do not write", () => {
+  const before = JSON.stringify(dump(run));
+  const held = haveScenes(run).noPhoneNoLaptop;
+  whyOneShot(run, { id: "bank", held });
+  recovery(run, { held });
+  suggestOneShot(run, { held });
+  assert.equal(JSON.stringify(dump(run)), before);
 });
 
 // --- falls: the order things close in ----------------------------------------------------------------------

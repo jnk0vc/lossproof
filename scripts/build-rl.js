@@ -6,8 +6,7 @@ import { dirname, basename, resolve } from "node:path";
 import { openFile } from "../src/engine/native.js";
 import { restore, counts } from "../src/core/store.js";
 import { checkDump } from "../src/core/schema.js";
-import { syncCatalog, applyChoices } from "../src/core/setup.js";
-import { demo } from "../src/data/demo.js";
+import { buildDemo } from "../src/core/portable.js";
 
 const args = process.argv.slice(2);
 const useDemo = args[0] === "--demo";
@@ -46,8 +45,8 @@ const { run, checkpoint } = openFile(out);
 if (data) {
   restore(run, data);
 } else {
-  syncCatalog(run, { services: demo.services });
-  applyChoices(run, { on: demo.on });
+  // With the agent guide on Meta, as an export would have.
+  buildDemo(run);
 }
 checkpoint();
 

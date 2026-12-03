@@ -102,7 +102,7 @@ export const BASES = Object.freeze(["official", "session", "typical"]);
 const MAX_NODES = 5000;
 const MAX_RELS = 20000;
 const MAX_EID = 200;
-const MAX_STRING = 8000;
+const MAX_STRING = 16000; // room for the agent guide on Meta (about 11000)
 const MAX_LIST = 200;
 const PROP_KEY = /^[A-Za-z_][A-Za-z0-9_]*$/;
 /** Relationship type -> [start label, end label], as dump() writes them. */

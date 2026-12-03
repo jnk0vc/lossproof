@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { openFile } from "../src/engine/native.js";
 import { counts, defaultHeld } from "../src/core/store.js";
 import { assess, cascadeOneShot } from "../src/core/cascade.js";
+import { AGENT_GUIDE } from "../src/core/portable.js";
 import { demo } from "../src/data/demo.js";
 
 const path = process.argv[2];
@@ -14,12 +15,16 @@ if (!path || !existsSync(path)) {
 const { run } = openFile(path, { readOnly: true });
 
 const c = counts(run);
-const meta = run("MATCH (m:Meta) RETURN m.app AS app, m.schema AS schema").rows[0] ?? null;
+const meta = run("MATCH (m:Meta) RETURN m.app AS app, m.schema AS schema, m.exported AS exported").rows[0] ?? null;
+const guide = run("MATCH (m:Meta) RETURN m.guide AS guide").rows[0]?.guide ?? null;
 const roots = defaultHeld(run);
 const leftover = run("MATCH (n) WHERE n._eid IS NOT NULL RETURN count(n) AS n").rows[0].n;
-console.log(JSON.stringify({ file: path, ...c, meta, roots, leftoverEids: leftover }));
+console.log(JSON.stringify({ file: path, ...c, meta, guideChars: guide?.length ?? 0, roots, leftoverEids: leftover }));
 
-let ok = leftover === 0;
+// An agent gets no other instruction than the guide on Meta.
+const guideOk = guide === AGENT_GUIDE;
+console.log(`  guide on Meta: ${guide === null ? "missing" : guideOk ? "same as AGENT_GUIDE" : "differs from AGENT_GUIDE"}`);
+let ok = leftover === 0 && guideOk;
 for (const [name, held] of Object.entries(demo.scenes)) {
   const unknown = held.filter((id) => !roots.includes(id));
   const a = assess(run, { held });

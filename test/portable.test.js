@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { openMemory } from "../src/engine/wasm-node.js";
 import { init, dump, restore, counts, defaultHeld } from "../src/core/store.js";
 import { syncCatalog } from "../src/core/setup.js";
-import { assess } from "../src/core/cascade.js";
+import { assess, oneShotStatement, whyStatement, recoveryStatement, suggestStatement } from "../src/core/cascade.js";
 import { questionsFor, scenario } from "../src/core/whatif.js";
 import { checkDump } from "../src/core/schema.js";
 import { Q } from "../src/core/queries.js";
-import { exportDump, assumedLine, AGENT_GUIDE } from "../src/core/portable.js";
+import { exportDump, assumedLine, AGENT_GUIDE, buildDemo, writeGuide } from "../src/core/portable.js";
 import { demo } from "../src/data/demo.js";
 
 const services = demo.services;
@@ -75,7 +75,7 @@ test("Meta carries the export time, the unanswered questions and the guide", () 
   assert.equal(meta.props.guide, AGENT_GUIDE);
   assert.ok(AGENT_GUIDE.includes(Q.cascadeOneShot));
   assert.ok(AGENT_GUIDE.includes(Q.roots));
-  assert.ok(AGENT_GUIDE.length <= 7000, `guide is ${AGENT_GUIDE.length} characters`);
+  assert.ok(AGENT_GUIDE.length <= 12000, `guide is ${AGENT_GUIDE.length} characters`);
   // Every question answered: an empty list survives the restore.
   const all = Object.fromEntries(questions.map((q) => [q.id, q.default]));
   const other = openMemory().run;
@@ -116,6 +116,40 @@ test("what the person said they have is held and turned on in the export, and li
   // nothing said: an empty list
   const none = exportDump(run, { services, answers });
   assert.deepEqual(none.nodes.find((n) => n.labels.includes("Meta")).props.said, []);
+});
+
+test("the guide asks four questions, each with the statement its helper gives", () => {
+  const held = ["phone"];
+  const statements = [
+    oneShotStatement({ held, steps: 1 }).statement,
+    whyStatement({ id: "bank", held, steps: 1 }).statement,
+    recoveryStatement({ held, steps: 1 }).statement,
+    suggestStatement({ held, steps: 1 }).statement,
+  ];
+  const questions = ["1. What do I lose?", "2. Why", "3. What comes back if I wait, and in what order?", "4. What one thing should I set up today?"];
+  let at = 0;
+  questions.forEach((q, k) => {
+    const found = AGENT_GUIDE.indexOf(`${q}`, at);
+    assert.ok(found >= at, q);
+    // the statement follows its question, verbatim
+    assert.equal(AGENT_GUIDE.indexOf(statements[k], found), AGENT_GUIDE.indexOf("\n", found) + 1, q);
+    at = found + statements[k].length;
+  });
+  assert.ok(AGENT_GUIDE.includes("say so instead of guessing"));
+  for (const p of ["$held", "$steps", "$extra", "$off", "$fresh", "$allowSlow", "$id", "$limit"]) assert.ok(AGENT_GUIDE.includes(p), p);
+  // every parameter a statement uses is named in the guide
+  for (const s of statements) for (const p of s.match(/\$\w+/g)) assert.ok(AGENT_GUIDE.includes(`${p} =`) || AGENT_GUIDE.includes(`${p},`), p);
+});
+
+test("the demo build writes the guide and the time on Meta", () => {
+  const demoRun = openMemory().run;
+  const now = new Date("2026-12-01T00:00:00Z");
+  buildDemo(demoRun, { now });
+  assert.deepEqual(demoRun("MATCH (m:Meta) RETURN m.guide AS guide, m.exported AS exported").rows, [
+    { guide: AGENT_GUIDE, exported: now.toISOString() },
+  ]);
+  assert.deepEqual([...demo.scenes.all].sort(), defaultHeld(demoRun));
+  assert.throws(() => writeGuide(openMemory().run), /init/);
 });
 
 test("exportDump needs an initialized database", () => {

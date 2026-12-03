@@ -6,7 +6,10 @@ import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { Q } from "../src/core/queries.js";
-import { oneShotStatement, cascade, why } from "../src/core/cascade.js";
+import {
+  oneShotStatement, cascade, why, whyStatement, recoveryStatement, suggestStatement,
+} from "../src/core/cascade.js";
+import { AGENT_GUIDE } from "../src/core/portable.js";
 import { counts, listItems, listWays, listRoots } from "../src/core/store.js";
 import { syncCatalog, applyChoices } from "../src/core/setup.js";
 import { demo } from "../src/data/demo.js";
@@ -103,6 +106,14 @@ const call = async (name, args) => {
 };
 const read = (statement, parameters) => call("read_cypher", parameters ? { statement, parameters } : { statement });
 const sameSet = (a, b) => a.length === b.length && new Set(a).size === new Set([...a, ...b]).size;
+// JSON with object keys sorted, so two engines' rows compare by value.
+/** @param {unknown} v @returns {string} */
+const canon = (v) =>
+  Array.isArray(v)
+    ? `[${v.map(canon).join(",")}]`
+    : v && typeof v === "object"
+      ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(",")}}`
+      : JSON.stringify(v ?? null);
 
 try {
   const info = await send("initialize", {
@@ -124,6 +135,9 @@ try {
     ["Item", "Way", "ENTER_BY", "NEEDS"].every((w) => schemaText.includes(w)),
     schemaText.slice(0, 160),
   );
+
+  const guide = (await read("MATCH (m:Meta) RETURN m.guide AS guide")).rows[0]?.guide;
+  report("Meta.guide over MCP is AGENT_GUIDE", guide === AGENT_GUIDE, guide ? `${guide.length} characters` : "missing");
 
   const c = (await read(Q.counts)).rows[0];
   report("read_cypher counts", c.nodes > 0 && c.rels > 0, JSON.stringify(c));
@@ -176,6 +190,40 @@ try {
     "why(bank) over MCP",
     remoteWhy.length > 0 && JSON.stringify(remoteWhy) === JSON.stringify(localWhy),
     remoteWhy[0]?.map((s) => (s.way ? `(${s.text})` : s.text)).join(" -> "),
+  );
+
+  // The statements in the guide, taken from the helpers, against the local engine.
+  const same = async (label, { statement, parameters }, note) => {
+    const remote = (await read(statement, parameters)).rows;
+    const mine = local(statement, parameters).rows;
+    report(label, canon(remote) === canon(mine), note(remote));
+  };
+  const slowFast = cascade(local, { held, allowSlow: true });
+  const closed = items.filter((i) => i.kind === "account" && !fast.open.has(i.id)).map((i) => i.id);
+  const neverOpen = closed.filter((id) => !slowFast.open.has(id));
+  let paths = 0;
+  let whyOk = closed.length > 0;
+  for (const [ids, allowSlow] of [[closed, false], [neverOpen, true]]) {
+    for (const id of ids) {
+      const { statement, parameters } = whyStatement({ id, held, allowSlow, steps });
+      const remote = (await read(statement, parameters)).rows;
+      paths += remote.length;
+      if (canon(remote) !== canon(local(statement, parameters).rows)) whyOk = false;
+    }
+  }
+  report("one-statement why over MCP", whyOk, `${closed.length} closed accounts, ${neverOpen.length} closed with waits, ${paths} paths`);
+  for (const [name, scene] of [["travelNoDevices", held], ["noPhone", demo.scenes.noPhone]]) {
+    await same(`recovery order over MCP (${name})`, recoveryStatement({ held: scene, steps }), (rows) =>
+      rows.map((r) => `${r.step}:${r.id}`).join(" "),
+    );
+  }
+  await same("add one thing over MCP (travelNoDevices)", suggestStatement({ held, steps }), (rows) =>
+    rows.map((r) => `${r.id} ${r.now_before}->${r.now_after}`).join(", "),
+  );
+  await same(
+    "add one thing over MCP (travelNoDevices, Google authenticator off)",
+    suggestStatement({ held, off: ["google/password-authapp"], steps }),
+    (rows) => `${rows.length} candidates`,
   );
 } catch (e) {
   report("MCP check", false, String(/** @type {Error} */ (e).message).slice(0, 600));

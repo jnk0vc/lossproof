@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "lossproof": {
+      "command": "relate",
+      "args": ["serve", "--database", "demo/demo.rl", "--mcp", "stdio", "--read-only"]
+    }
+  }
+}
