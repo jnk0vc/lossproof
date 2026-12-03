@@ -77,6 +77,61 @@ export function assess(run, { held, extra = [], off = [], fresh = false }) {
 }
 
 /**
+ * The order things close in once `lost` is gone, read from the ways alone (no query).
+ * An item closes when the last of its usable fast ways stops working, one step after the item that stopped
+ * that way; a way stops with the first of its needs to close. The lost things close at step 0, and so does
+ * anything closed that has no usable way (never there: `rooted` false, as is all that closes because of it).
+ * Closed items that only need each other get no entry.
+ * @param {import('./schema.js').Way[]} ways
+ * @param {{ open: Iterable<string> | Map<string, unknown>, lost: string[], extra?: string[], off?: string[] }} scene
+ *   `open`: what opens right away in this scene (cascade with allowSlow false)
+ * @returns {Map<string, { step: number, by: string | null, rooted: boolean }>}
+ */
+export function falls(ways, { open, lost, extra = [], off = [] }) {
+  const isOpen = new Set(idsOf(open));
+  /** @type {Map<string, import('./schema.js').Way[]>} */
+  const into = new Map();
+  const ids = new Set(lost);
+  for (const w of ways) {
+    ids.add(w.of);
+    for (const n of w.needs) ids.add(n);
+    if ((w.on || extra.includes(w.id)) && !off.includes(w.id) && !w.slow) into.set(w.of, [...(into.get(w.of) ?? []), w]);
+  }
+  /** @type {Map<string, { step: number, by: string | null, rooted: boolean }>} */
+  const at = new Map();
+  for (const id of ids) {
+    if (isOpen.has(id)) continue;
+    if (lost.includes(id)) at.set(id, { step: 0, by: null, rooted: true });
+    else if (!into.has(id)) at.set(id, { step: 0, by: null, rooted: false });
+  }
+  const waiting = [...ids].filter((id) => !isOpen.has(id) && !at.has(id)).sort();
+  // of two needs or two ways at the same step, the one that leads back to something lost is named
+  const sooner = (a, b) => a.step - b.step || Number(b.rooted) - Number(a.rooted) || a.id.localeCompare(b.id);
+  for (let k = 0, last = 0; k <= last; k += 1) {
+    const closing = [];
+    for (const id of waiting) {
+      if (at.has(id)) continue;
+      let latest = null; // what stopped the way that worked longest
+      for (const w of into.get(id) ?? []) {
+        const stopped = w.needs
+          .filter((n) => at.has(n) && /** @type {{ step: number }} */ (at.get(n)).step <= k)
+          .map((n) => ({ id: n, .../** @type {{ step: number, rooted: boolean }} */ (at.get(n)) }))
+          .sort(sooner)[0];
+        if (!stopped) {
+          latest = null;
+          break;
+        }
+        if (!latest || stopped.step > latest.step || (stopped.step === latest.step && sooner(stopped, latest) < 0)) latest = stopped;
+      }
+      if (latest) closing.push({ id, by: latest.id, rooted: latest.rooted });
+    }
+    for (const c of closing) at.set(c.id, { step: k + 1, by: c.by, rooted: c.rooted });
+    if (closing.length) last = k + 1;
+  }
+  return at;
+}
+
+/**
  * Why an item is closed: shortest paths through closed items and usable ways,
  * ending at a closed item with no usable way.
  * @param {Run} run
@@ -115,6 +170,7 @@ export function rings(run, { open, extra = [], off = [], fresh = false, allowSlo
  * (way)  set up one off, addable way whose needs include no missing root.
  * Candidates that raise neither count are dropped.
  * With a scenario, "set up" means on or in extra and not in off; a candidate's ways are taken out of off.
+ * Each candidate also lists the accounts open with it (`opens`).
  * @param {Run} run
  * @param {{ held?: string[], extra?: string[], off?: string[], fresh?: boolean }} scene
  */
@@ -173,6 +229,11 @@ export function suggest(run, { held, extra = [], off = [], fresh = false } = {})
         ...c,
         now: { before: now0, after: countAccounts(got.fast) },
         later: { before: later0, after: countAccounts(got.slow) },
+        // the accounts open with it: right away, and only after a wait
+        opens: {
+          now: [...got.fast.keys()].filter((id) => accounts.has(id)),
+          later: [...got.slow.keys()].filter((id) => accounts.has(id) && !got.fast.has(id)),
+        },
       };
     })
     .filter((c) => c.now.after > c.now.before || c.later.after > c.later.before)

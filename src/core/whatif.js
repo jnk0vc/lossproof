@@ -61,6 +61,142 @@ export function scenario({ questions, answers = {} }) {
 }
 
 /**
+ * @typedef {object} Assessed one answer combination and what it gives
+ * @property {Record<string, string>} choice  an answer for every question
+ * @property {Status[]} status                 per account, in the order of `accounts`
+ * @property {number} never
+ * @property {number} later
+ * @property {number} spare  ways in use that work (counted with and without waits): fewer means more fragile
+ * @property {number} dist   unanswered questions not at their default answer
+ * @property {Map<string, unknown>} open  every item that opens, waits included
+ */
+
+/**
+ * The part explore, worstQuick and worst share: the questions left open, and every answer combination
+ * assessed so far, so that one search reuses what another worked out.
+ * `extra` and `off` are added to every combination: the caller's extra wins over the answers' off,
+ * and the caller's off wins over everything (as $off wins over $extra in the queries).
+ * `questions` replaces the questions of the services (for a graph that is not the catalog's).
+ * @param {Run} run
+ * @param {{ services: string[], held: string[], answers?: Record<string, string>, skipped?: string[], extra?: string[], off?: string[], questions?: Question[] }} args
+ */
+function assessor(run, { services, held, answers = {}, skipped = [], extra = [], off = [], questions = questionsFor(services) }) {
+  let queries = 0;
+  /** @type {Run} */
+  const counted = (q, p) => {
+    queries += 1;
+    return run(q, p);
+  };
+  const skip = new Set(skipped);
+  /** @type {Record<string, string>} */
+  const fixed = {};
+  for (const q of questions) if (answers[q.id] !== undefined && !skip.has(q.id)) fixed[q.id] = answers[q.id];
+  const open = questions.filter((q) => fixed[q.id] === undefined);
+
+  const accounts = listItems(counted).filter((i) => i.kind === "account").map((i) => i.id);
+  const ways = listWays(counted);
+  const isOn = new Map(ways.map((w) => [w.id, w.on]));
+  const callerExtra = new Set(extra);
+  const callerOff = new Set(off);
+
+  /** @type {Map<string, Assessed>} */
+  const seen = new Map();
+  /**
+   * @param {Record<string, string>} choice answers that differ from the start: the given answers, then the defaults
+   *   (a given answer can be replaced too, to see what it changes)
+   * @returns {Assessed}
+   */
+  const assess = (choice) => {
+    const full = Object.fromEntries(questions.map((q) => [q.id, choice[q.id] ?? fixed[q.id] ?? q.default]));
+    const key = questions.map((q) => full[q.id]).join("|");
+    const hit = seen.get(key);
+    if (hit) return hit;
+    const sc = scenario({ questions, answers: full });
+    const sceneExtra = new Set([...sc.extra, ...extra]);
+    const sceneOff = new Set([...sc.off.filter((w) => !callerExtra.has(w)), ...callerOff]);
+    // Only what turns a way from its own `on`: the same ways count, and the queries get shorter lists.
+    const scene = {
+      extra: [...sceneExtra].filter((id) => isOn.get(id) === false && !sceneOff.has(id)),
+      off: [...sceneOff].filter((id) => isOn.get(id) === true),
+    };
+    // Wave by wave: on the WASM engine this is about ten times faster than the one-statement cascade.
+    // The cascade only ever adds, so the slow one starts from what the fast one opened.
+    const fast = cascade(counted, { ...scene, held: [...held, ...sc.have], allowSlow: false }).open;
+    const slow = cascade(counted, { ...scene, held: [...fast.keys()], allowSlow: true }).open;
+    /** @type {Status[]} */
+    const status = accounts.map((a) => (fast.has(a) ? "now" : slow.has(a) ? "later" : "never"));
+    let spare = 0;
+    for (const w of ways) {
+      if (!(w.on || sceneExtra.has(w.id)) || sceneOff.has(w.id)) continue;
+      if (w.needs.every((n) => slow.has(n))) spare += 1;
+      if (!w.slow && w.needs.every((n) => fast.has(n))) spare += 1;
+    }
+    const entry = {
+      choice: full,
+      status,
+      never: status.filter((s) => s === "never").length,
+      later: status.filter((s) => s === "later").length,
+      spare,
+      dist: open.filter((q) => full[q.id] !== q.default).length,
+      open: slow,
+    };
+    seen.set(key, entry);
+    return entry;
+  };
+  /** Whether an assessed combination keeps the given answers (one assessed to see what an answer changes does not). */
+  const keeps = (/** @type {Assessed} */ e) => Object.entries(fixed).every(([id, a]) => e.choice[id] === a);
+
+  const wayById = new Map(ways.map((w) => [w.id, w]));
+  /**
+   * False when answering `q` with `answer` instead of its answer in `e` only takes away ways that do not work in `e`
+   * (and no item held): the cascade only adds, so the result opens at least as much, through at least as many ways.
+   * @param {Assessed} e @param {Question} q @param {string} answer
+   */
+  const canWorsen = (e, q, answer) => {
+    const from = q.options.find((o) => o.id === e.choice[q.id]);
+    const to = q.options.find((o) => o.id === answer);
+    if (!from || !to) return true;
+    if ((from.have ?? []).some((i) => !(to.have ?? []).includes(i))) return true;
+    return from.on.some((id) => {
+      const w = wayById.get(id);
+      return !to.on.includes(id) && !callerExtra.has(id) && !callerOff.has(id) && !!w && w.needs.every((n) => e.open.has(n));
+    });
+  };
+  /**
+   * False when answering `q` with `answer` instead of its answer in `e` adds no item and turns on no way that can
+   * work from what opens in `e` (or from what other ways it turns on open): nothing more can open.
+   * @param {Assessed} e @param {Question} q @param {string} answer
+   */
+  const canImprove = (e, q, answer) => {
+    const from = q.options.find((o) => o.id === e.choice[q.id]);
+    const to = q.options.find((o) => o.id === answer);
+    if (!from || !to) return true;
+    if ((to.have ?? []).some((i) => !(from.have ?? []).includes(i))) return true;
+    const added = to.on
+      .filter((id) => !from.on.includes(id) && !callerExtra.has(id) && !callerOff.has(id))
+      .map((id) => wayById.get(id))
+      .filter((w) => w !== undefined);
+    const reach = new Set(e.open.keys());
+    for (let more = true; more;) {
+      more = false;
+      for (const w of added) {
+        if (!reach.has(w.of) && w.needs.every((n) => reach.has(n))) {
+          reach.add(w.of);
+          more = true;
+        }
+      }
+    }
+    return added.some((w) => w.needs.every((n) => reach.has(n)));
+  };
+  return { questions, open, skip, accounts, seen, assess, keeps, canWorsen, canImprove, queries: () => queries };
+}
+
+/** @typedef {ReturnType<typeof assessor>} Assessor */
+
+/** Positive when `a` is worse than `b`: more accounts never open, then more that wait. */
+const worse = (/** @type {Assessed} */ a, /** @type {Assessed} */ b) => a.never - b.never || a.later - b.later;
+
+/**
  * Which accounts the unanswered questions can still change.
  * 1. Screen: with the other questions at their defaults, try each other answer of one question at a time,
  *    and keep the questions that change the status of at least one account.
@@ -72,48 +208,14 @@ export function scenario({ questions, answers = {} }) {
  * @param {Run} run
  * @param {{ services: string[], held: string[], answers?: Record<string, string>, skipped?: string[], cap?: number, extra?: string[], off?: string[] }} args
  */
-export function explore(run, { services, held, answers = {}, skipped = [], cap = 200, extra = [], off = [] }) {
-  let queries = 0;
-  /** @type {Run} */
-  const counted = (q, p) => {
-    queries += 1;
-    return run(q, p);
-  };
-  const questions = questionsFor(services);
-  const skip = new Set(skipped);
-  /** @type {Record<string, string>} */
-  const fixed = {};
-  for (const q of questions) if (answers[q.id] !== undefined && !skip.has(q.id)) fixed[q.id] = answers[q.id];
-  const open = questions.filter((q) => fixed[q.id] === undefined);
+export function explore(run, { cap = 200, ...args }) {
+  return exploreWith(assessor(run, args), cap);
+}
 
-  const items = listItems(counted);
-  const accounts = items.filter((i) => i.kind === "account").map((i) => i.id);
-  const callerExtra = new Set(extra);
-  const callerOff = new Set(off);
-
-  /** @type {Map<string, { choice: Record<string, string>, status: Status[] }>} */
-  const seen = new Map();
-  const keyOf = (/** @type {Record<string, string>} */ choice) => open.map((q) => choice[q.id] ?? q.default).join("|");
-  /** @param {Record<string, string>} choice answers for open questions; the rest use defaults */
-  const assessChoice = (choice) => {
-    const key = keyOf(choice);
-    const hit = seen.get(key);
-    if (hit) return hit.status;
-    const full = Object.fromEntries(open.map((q) => [q.id, choice[q.id] ?? q.default]));
-    const sc = scenario({ questions, answers: { ...fixed, ...full } });
-    const scene = {
-      extra: [...new Set([...sc.extra, ...extra])],
-      off: [...new Set([...sc.off.filter((w) => !callerExtra.has(w)), ...callerOff])],
-    };
-    // Wave by wave: on the WASM engine this is about ten times faster than the one-statement cascade.
-    // The cascade only ever adds, so the slow one starts from what the fast one opened.
-    const fast = cascade(counted, { ...scene, held: [...held, ...sc.have], allowSlow: false }).open;
-    const slow = cascade(counted, { ...scene, held: [...fast.keys()], allowSlow: true }).open;
-    /** @type {Status[]} */
-    const status = accounts.map((a) => (fast.has(a) ? "now" : slow.has(a) ? "later" : "never"));
-    seen.set(key, { choice: full, status });
-    return status;
-  };
+/** explore over an assessor that has assessed nothing yet. @param {Assessor} A @param {number} cap */
+function exploreWith(A, cap) {
+  const { open, skip, accounts, seen } = A;
+  const assessChoice = (/** @type {Record<string, string>} */ choice) => A.assess(choice).status;
   const diff = (/** @type {Status[]} */ a, /** @type {Status[]} */ b) => accounts.filter((_, k) => a[k] !== b[k]);
 
   // 1. Screen one question at a time.
@@ -146,7 +248,7 @@ export function explore(run, { services, held, answers = {}, skipped = [], cap =
   for (const c of combos) assessChoice(c);
 
   // Results over every assessed combination.
-  const results = [...seen.values()];
+  const results = [...seen.values()].filter(A.keeps);
   // `base`: the status with every unanswered question at its default answer.
   const perAccount = accounts.map((id, k) => {
     const set = new Set(results.map((r) => r.status[k]));
@@ -202,8 +304,106 @@ export function explore(run, { services, held, answers = {}, skipped = [], cap =
     leftOut: effective.filter((q) => !inEnum.has(q.id)).map((q) => q.id),
     combinations: results.length,
     outcomes: [...outcomes.values()],
-    queries,
+    queries: A.queries(),
   };
+}
+
+/**
+ * From `start`, look at each unanswered question in turn and switch it to the answer that makes things worst
+ * when only that question changes; a tie on the accounts goes to the answer that leaves fewer ways working,
+ * so two questions that only matter together are still found. One round, and a second when something got worse.
+ * @param {Assessor} A @param {Record<string, string>} start @returns {Assessed}
+ */
+function climb(A, start, only = null) {
+  let cur = A.assess(start);
+  for (let round = 0; round < 2; round += 1) {
+    let moved = false;
+    for (const q of A.open) {
+      if (only && !only.has(q.id)) continue;
+      let best = cur;
+      for (const o of q.options) {
+        if (o.id === cur.choice[q.id] || !A.canWorsen(cur, q, o.id)) continue;
+        const e = A.assess({ ...cur.choice, [q.id]: o.id });
+        if ((worse(e, best) || best.spare - e.spare) > 0) best = e;
+      }
+      if (best !== cur) {
+        // only a worse status calls for another round: fewer ways working is a step toward one
+        if (worse(best, cur) > 0) moved = true;
+        cur = best;
+      }
+    }
+    if (!moved) break;
+  }
+  return cur;
+}
+
+/**
+ * The worst combination assessed so far (that keeps the given answers), the one with fewest answers off their
+ * default among equals; then each answer off its default goes back to it when that is no better.
+ * @param {Assessor} A @returns {Assessed}
+ */
+function settle(A, only = null) {
+  let cur = /** @type {Assessed | null} */ (null);
+  for (const e of A.seen.values()) {
+    if (A.keeps(e) && (!cur || (worse(e, cur) || cur.dist - e.dist) > 0)) cur = e;
+  }
+  for (const q of A.open) {
+    if (!cur || cur.choice[q.id] === q.default || (only && !only.has(q.id))) continue;
+    const back = A.assess({ ...cur.choice, [q.id]: q.default });
+    if (worse(back, cur) >= 0) cur = back;
+  }
+  return /** @type {Assessed} */ (cur);
+}
+
+/** What worstQuick and worst return. @param {Assessor} A @param {Assessed} e */
+function worstOf(A, e) {
+  return {
+    answers: e.choice,
+    accounts: A.accounts.map((id, k) => ({ id, status: e.status[k] })),
+    /** Each account's status with other answers (missing ones: the given answer, else the default). */
+    assess: (/** @type {Record<string, string>} */ answers) => {
+      const got = A.assess(answers);
+      return A.accounts.map((id, k) => ({ id, status: got.status[k] }));
+    },
+    /** False when answering question `qid` with `answer` instead can open nothing more than these answers do. */
+    mayHelp: (/** @type {string} */ qid, /** @type {string} */ answer) => {
+      const q = A.questions.find((x) => x.id === qid);
+      return !q || A.canImprove(e, q, answer);
+    },
+  };
+}
+
+/**
+ * The worst way the unanswered questions could be answered, found quickly: start from the default answers
+ * (or from `from`) and switch one question at a time to its worst answer (see climb). The given answers stay as they are.
+ * "Worst": the most accounts that never open, then the most that wait, then the fewest answers off their default.
+ * `only`: the questions the search may move, for a caller that knows the others cannot matter; the rest stay as in `from`.
+ * @param {Run} run
+ * @param {{ services: string[], held: string[], answers?: Record<string, string>, skipped?: string[], extra?: string[], off?: string[], questions?: Question[], from?: Record<string, string> }} args
+ * @returns {{ answers: Record<string, string>, accounts: { id: string, status: Status }[], assess: (answers: Record<string, string>) => { id: string, status: Status }[], mayHelp: (qid: string, answer: string) => boolean }}
+ *   `answers` has an answer for every question
+ */
+export function worstQuick(run, { from = {}, only = null, ...args }) {
+  const A = assessor(run, args);
+  const start = Object.fromEntries(A.open.filter((q) => q.options.some((o) => o.id === from[q.id])).map((q) => [q.id, from[q.id]]));
+  climb(A, start, only);
+  return worstOf(A, settle(A, only));
+}
+
+/**
+ * The worst of every combination explore assesses and of what worstQuick finds (climbing again from explore's
+ * worst when that is worse). With more combinations than `cap`, it is the worst of those assessed: `capped: true`.
+ * @param {Run} run
+ * @param {Parameters<typeof explore>[1] & { questions?: Question[] }} args
+ * @returns {ReturnType<typeof worstQuick> & { capped: boolean }}
+ */
+export function worst(run, { cap = 200, ...args }) {
+  const A = assessor(run, args);
+  const ex = exploreWith(A, cap);
+  const climbed = climb(A, {});
+  const found = settle(A);
+  if (worse(found, climbed) > 0) climb(A, found.choice);
+  return { ...worstOf(A, settle(A)), capped: ex.leftOut.length > 0 };
 }
 
 /**

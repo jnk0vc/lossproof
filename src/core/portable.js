@@ -28,6 +28,7 @@ $fresh = false when something is lost: a session on a lost device already stops,
 An account that is not in the result is one the person cannot get into.
 
 (:Meta).assumed lists the questions the person left unanswered, each with the answer that was assumed. The ways behind those are the most common setup, not something this person said.
+(:Meta).said lists what the person said they have set up or kept.
 `;
 
 /**
@@ -42,21 +43,24 @@ export function assumedLine(q) {
 /**
  * The graph as a dump, with the answers written in: ways turned on or off and items the person has.
  * Unanswered or skipped questions use their default answer and are listed in Meta.assumed.
+ * `have` is what the person said they have: its items are held and its ways on (over what the answers say),
+ * and each one's `said` (in English) is listed in Meta.said.
  * The database is not changed.
  * @param {Run} run
- * @param {{ services: string[], answers?: Record<string, string>, skipped?: string[], now?: Date }} args
+ * @param {{ services: string[], answers?: Record<string, string>, skipped?: string[], have?: { add: string[], ways: string[], said: string }[], now?: Date }} args
  * @returns {Dump}
  */
-export function exportDump(run, { services, answers = {}, skipped = [], now = new Date() }) {
+export function exportDump(run, { services, answers = {}, skipped = [], have: said = [], now = new Date() }) {
   const questions = questionsFor(services);
   const skip = new Set(skipped);
   /** @type {Record<string, string>} */
   const given = {};
   for (const q of questions) if (answers[q.id] !== undefined && !skip.has(q.id)) given[q.id] = answers[q.id];
   const sc = scenario({ questions, answers: given });
-  const off = new Set(sc.off);
-  const extra = new Set(sc.extra);
-  const have = new Set(sc.have);
+  const turnedOn = new Set(said.flatMap((h) => h.ways));
+  const off = new Set(sc.off.filter((w) => !turnedOn.has(w)));
+  const extra = new Set([...sc.extra, ...turnedOn]);
+  const have = new Set([...sc.have, ...said.flatMap((h) => h.add)]);
 
   const d = structuredClone(dump(run));
   const meta = d.nodes.find((n) => n.labels.includes(META));
@@ -73,6 +77,7 @@ export function exportDump(run, { services, answers = {}, skipped = [], now = ne
   }
   meta.props.exported = now.toISOString();
   meta.props.assumed = questions.filter((q) => given[q.id] === undefined).map(assumedLine).sort();
+  meta.props.said = said.map((h) => h.said);
   meta.props.guide = AGENT_GUIDE;
   return d;
 }

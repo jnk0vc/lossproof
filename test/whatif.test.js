@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openMemory } from "../src/engine/wasm-node.js";
-import { listWays, dump } from "../src/core/store.js";
+import { init, loadPersona, listWays, dump, defaultHeld } from "../src/core/store.js";
 import { syncCatalog, applyChoices, catalogData } from "../src/core/setup.js";
 import { cascade, cascadeOneShot, assess, why, rings, suggest } from "../src/core/cascade.js";
 import * as whatif from "../src/core/whatif.js";
-import { questionsFor, scenario, explore, depths, waysOf } from "../src/core/whatif.js";
+import { questionsFor, scenario, explore, depths, waysOf, worstQuick, worst } from "../src/core/whatif.js";
 import { demo } from "../src/data/demo.js";
+import { DEFAULT_SERVICES } from "../web/model.js";
 
 // The demo person's services at catalog defaults (answers decide the rest).
 const plain = openMemory().run;
@@ -416,4 +417,103 @@ test("keystone: the one thing most accounts hang on, matching the query-free ref
     for (let k = 1; k < got.length; k += 1) assert.ok(got[k - 1].accounts.length >= got[k].accounts.length);
   }
   assert.equal(JSON.stringify(dump(plain)), before);
+});
+
+// --- the worst way the unanswered questions could be answered --------------------------------------------
+
+const rankOf = { now: 2, later: 1, never: 0 };
+const badness = (/** @type {{ status: string }[]} */ list) =>
+  [list.filter((a) => a.status === "never").length, list.filter((a) => a.status === "later").length];
+
+test("worstQuick and worst agree on the seven default accounts, for each thing lost; worst is no better than any combination explore tries", () => {
+  const run = openMemory().run;
+  syncCatalog(run, { services: DEFAULT_SERVICES });
+  const questions = questionsFor(DEFAULT_SERVICES);
+  for (const lost of [["phone"], ["computer"], ["phone", "computer"]]) {
+    const held = defaultHeld(run).filter((id) => !lost.includes(id));
+    const quick = worstQuick(run, { services: DEFAULT_SERVICES, held });
+    const full = worst(run, { services: DEFAULT_SERVICES, held });
+    assert.deepEqual(byId(quick.accounts), byId(full.accounts), lost.join("+"));
+    assert.deepEqual(Object.keys(full.answers).sort(), questions.map((q) => q.id).sort());
+    // what the answers give is what the statuses say
+    assert.deepEqual(byId(explore(run, { services: DEFAULT_SERVICES, held, answers: full.answers }).accounts), byId(full.accounts));
+    const ex = explore(run, { services: DEFAULT_SERVICES, held });
+    assert.equal(badness(full.accounts)[0], ex.never.max, lost.join("+"));
+    assert.equal(full.capped, ex.leftOut.length > 0);
+  }
+  // with both lost, five are gone at worst: Google asks for the authenticator app, which was on the phone
+  const both = worst(run, { services: DEFAULT_SERVICES, held: defaultHeld(run).filter((id) => id !== "phone" && id !== "computer") });
+  assert.deepEqual(badness(both.accounts), [5, 2]);
+  assert.equal(both.answers["google.step"], "app");
+  // the other answers stay at their defaults: no answer is moved that does not make it worse
+  for (const q of questions.filter((x) => x.id !== "google.step")) assert.equal(both.answers[q.id], q.default, q.id);
+});
+
+test("worst keeps the given answers, and assess gives the statuses of other answers", () => {
+  const run = openMemory().run;
+  syncCatalog(run, { services: DEFAULT_SERVICES });
+  const held = defaultHeld(run).filter((id) => id !== "phone" && id !== "computer");
+  const w = worst(run, { services: DEFAULT_SERVICES, held, answers: { "google.step": "sms" } });
+  assert.equal(w.answers["google.step"], "sms");
+  assert.equal(byId(w.accounts).google, "later");
+  const changed = w.assess({ ...w.answers, "google.step": "app" });
+  assert.equal(byId(changed).google, "never");
+  // an answer that turns on only ways that cannot work here can help nothing; one that can work may
+  assert.equal(w.mayHelp("github.step", "app"), false); // the authenticator app was on the phone
+  assert.equal(w.mayHelp("microsoft.step", "sms"), true);
+  assert.equal(w.mayHelp("google.step", "key"), true); // the answer says you have a security key
+  // the other accounts are no better for the worse answer
+  for (const a of changed) assert.ok(rankOf[a.status] <= rankOf[byId(w.accounts)[a.id]], a.id);
+});
+
+test("worst finds two questions that only matter together, which screening one at a time does not", () => {
+  const run = openMemory().run;
+  init(run);
+  loadPersona(run, {
+    items: [
+      { id: "key1", kind: "object", name: "Key 1", name_ja: "鍵1" },
+      { id: "key2", kind: "object", name: "Key 2", name_ja: "鍵2" },
+      { id: "acct", kind: "account", name: "Account", name_ja: "アカウント" },
+      { id: "other", kind: "account", name: "Other", name_ja: "ほか" },
+    ],
+    ways: [
+      { id: "acct/one", of: "acct", needs: ["key1"], on: true, slow: false, label: "One", label_ja: "1" },
+      { id: "acct/two", of: "acct", needs: ["key2"], on: true, slow: false, label: "Two", label_ja: "2" },
+      { id: "other/one", of: "other", needs: ["key1"], on: true, slow: false, label: "One", label_ja: "1" },
+    ],
+  });
+  /** A yes/no question over one way (an answer of "no" turns it off). */
+  const question = (/** @type {string} */ id, /** @type {string} */ way) => ({
+    id, text: id, text_ja: id, default: "yes",
+    options: [
+      { id: "yes", label: "Yes", label_ja: "はい", on: [way], if: `${id} is on`, if_ja: `${id}がオン` },
+      { id: "no", label: "No", label_ja: "いいえ", on: [], if: `${id} is off`, if_ja: `${id}がオフ` },
+    ],
+  });
+  const args = { services: [], held: ["key1", "key2"], questions: [question("q1", "acct/one"), question("q2", "acct/two")] };
+  // either way alone is enough, so turning off one at a time changes nothing
+  const ex = explore(run, args);
+  assert.deepEqual(ex.enumerated, []);
+  assert.deepEqual(ex.never, { min: 0, max: 0 });
+  const w = worst(run, args);
+  assert.deepEqual(w.answers, { q1: "no", q2: "no" });
+  assert.deepEqual(byId(w.accounts), { acct: "never", other: "now" });
+  assert.equal(w.capped, false);
+  // with one answered "yes", nothing is worse than the defaults, and the other stays at its default
+  const given = worst(run, { ...args, answers: { q1: "yes" } });
+  assert.deepEqual(given.answers, { q1: "yes", q2: "yes" });
+  assert.deepEqual(byId(given.accounts), { acct: "now", other: "now" });
+  // worstQuick climbs there too: a tie on the accounts goes to the answer that leaves fewer ways working
+  assert.deepEqual(worstQuick(run, args).answers, { q1: "no", q2: "no" });
+});
+
+test("worst with a small cap is capped and still no better than worstQuick", () => {
+  const run = openMemory().run;
+  syncCatalog(run, { services: demo.services });
+  const held = S.travelNoDevices;
+  const small = worst(run, { services: demo.services, held, cap: 6 });
+  assert.equal(small.capped, true);
+  const quick = worstQuick(run, { services: demo.services, held });
+  const [a, b] = [badness(small.accounts), badness(quick.accounts)];
+  assert.ok(a[0] > b[0] || (a[0] === b[0] && a[1] >= b[1]), JSON.stringify({ small: a, quick: b }));
 });

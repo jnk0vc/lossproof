@@ -83,6 +83,41 @@ test("Meta carries the export time, the unanswered questions and the guide", () 
   assert.deepEqual(other("MATCH (m:Meta) RETURN m.assumed AS a, m.guide AS g").rows[0], { a: [], g: AGENT_GUIDE });
 });
 
+test("what the person said they have is held and turned on in the export, and listed in Meta.said", () => {
+  const answers = { "google.step": "sms", "github.step": "app" };
+  const have = [
+    { add: ["seckey"], ways: ["google/password-seckey", "github/password-seckey", "github/reset-seckey"], said: "you have added a security key" },
+    { add: ["1password.kit"], ways: [], said: "you have kept your 1Password Emergency Kit" },
+  ];
+  const d = exportDump(run, { services, answers, have });
+  const node = (/** @type {string} */ id) => d.nodes.find((n) => n.props.id === id);
+  const meta = d.nodes.find((n) => n.labels.includes("Meta"));
+  assert.deepEqual(meta.props.said, ["you have added a security key", "you have kept your 1Password Emergency Kit"]);
+  assert.ok(AGENT_GUIDE.includes("(:Meta).said lists what the person said they have set up or kept."));
+  assert.equal(node("seckey").props.have, true);
+  assert.equal(node("1password.kit").props.have, true);
+  // turned on over the answers, which turn these off
+  for (const id of have[0].ways) assert.equal(node(id).props.on, true, id);
+  assert.equal(node("google/password-authapp").props.on, false);
+  // the same accounts as the scene with them, with no parameters
+  const sc = scenario({ questions, answers });
+  const ways = have.flatMap((h) => h.ways);
+  const other = openMemory().run;
+  restore(other, d);
+  for (const lost of losses) {
+    const want = assess(run, {
+      held: [...new Set([...defaultHeld(run), ...sc.have, ...have.flatMap((h) => h.add)])].filter((id) => !lost.includes(id)),
+      extra: [...sc.extra, ...ways],
+      off: sc.off.filter((w) => !ways.includes(w)),
+    });
+    const got = assess(other, { held: defaultHeld(other).filter((id) => !lost.includes(id)) });
+    assert.deepEqual(statusOf(got), statusOf(want), lost.join("+") || "nothing");
+  }
+  // nothing said: an empty list
+  const none = exportDump(run, { services, answers });
+  assert.deepEqual(none.nodes.find((n) => n.labels.includes("Meta")).props.said, []);
+});
+
 test("exportDump needs an initialized database", () => {
   assert.throws(() => exportDump(openMemory().run, { services }), /init/);
 });
