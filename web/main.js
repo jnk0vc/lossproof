@@ -1,22 +1,22 @@
 // The page: the things you might lose, your accounts as logo tiles, and the red pen over the ones you cannot get into.
 // It works nothing out itself: web/worker.js runs web/model.js, and the page draws what comes back.
-import { PICKABLE, DEFAULT_SERVICES, LOSABLE, cleanServices, cleanAnswers, cleanSkipped, shortName } from './model.js';
-import { ART, logoMarkup, crossMarkup, clockMarkup } from './art.js';
+import { PICKABLE, DEFAULT_SERVICES, LOSABLE, cleanServices, cleanAnswers, cleanHave, shortName } from './model.js';
+import { ART, logoMarkup, crossMarkup, clockMarkup, jitter } from './art.js';
 import { WORDS, LANGS } from './words.js';
 
 const STORE_KEY = 'lossproof.web.v1';
 
 // ---------------------------------------------------------------------------
 // State: saved choices (localStorage), then what the URL asks for
-//   ?lost=phone,computer, &answers=google.step:app,inbox:gmail, &services=google,apple,..., &lang=ja
+//   ?lost=phone,computer, &answers=google.step:app,inbox:gmail, &have=seckey,google.codes, &services=google,apple,...,
+//   &lang=ja
 // The language is decided by the script at the top of web/index.html (?lang=, saved, browser) and read from <html lang>.
 // ---------------------------------------------------------------------------
 const state = {
   services: [...DEFAULT_SERVICES],
   lost: new Set(),          // not saved
-  answers: {},
-  skipped: [],
-  trying: null,             // the "one thing to add" being tried; not saved
+  answers: {},              // the "if" rows pressed for a question: question id -> answer id
+  have: [],                 // the "if" rows pressed for something set up or kept: its id
   picked: null,             // the tile whose reason is showing
   lang: LANGS.includes(document.documentElement.lang) ? document.documentElement.lang : 'en'
 };
@@ -33,14 +33,15 @@ function loadSaved() {
       if (services.length) state.services = services;
     }
     if (saved.answers && typeof saved.answers === 'object') state.answers = cleanAnswers(state.services, saved.answers);
-    if (Array.isArray(saved.skipped)) state.skipped = cleanSkipped(state.services, saved.skipped);
+    if (Array.isArray(saved.have)) state.have = cleanHave(state.services, saved.have);
+    // an older save may also carry `skipped`: it is not read any more
   } catch {
     // unreadable or broken: keep the defaults
   }
 }
 
 const params = new URLSearchParams(location.search);
-const fromUrl = ['lost', 'answers', 'services'].some((k) => params.has(k));
+const fromUrl = ['lost', 'answers', 'have', 'services'].some((k) => params.has(k));
 loadSaved();
 if (params.has('services')) {
   const services = cleanServices(params.get('services').split(','));
@@ -56,14 +57,15 @@ if (params.has('answers')) {
     if (id && value) raw[id] = value;
   }
   state.answers = cleanAnswers(state.services, raw);
-  state.skipped = [];
+  state.have = []; // the link says how things are set up: nothing saved is added to it
 }
+if (params.has('have')) state.have = cleanHave(state.services, params.get('have').split(','));
 
 function save() {
   if (fromUrl) return; // a link for checking: do not overwrite what the person chose
   try {
     window.localStorage.setItem(STORE_KEY, JSON.stringify({
-      services: state.services, answers: state.answers, skipped: state.skipped, lang: state.lang
+      services: state.services, answers: state.answers, have: state.have, lang: state.lang
     }));
   } catch {
     // storage blocked: nothing to do
@@ -88,6 +90,7 @@ const ui = {
   head: $('head'),
   headline: $('headline'),
   sub: $('sub'),
+  board: $('board'),
   things: $('things'),
   grid: $('grid'),
   reason: $('reason'),
@@ -120,8 +123,8 @@ function loadPhrases() {
 /** Text as it goes into the page: Japanese with its phrase breaks marked. */
 const fit = (text) => (state.lang === 'ja' && phrases && text ? phrases.parse(text).join('\u200b') : text);
 /**
- * Put a sentence into an element, always as text. In the Japanese hand the digits are drawn in the English hand
- * (Yusei Magic's are hard to read), so they go into <span class="num">.
+ * Put a sentence into an element, always as text. In the Japanese hand the digits are set in the text face
+ * (a hand-drawn 1 reads as a stroke), so they go into <span class="num">.
  */
 const put = (el, text) => {
   const s = fit(text);
@@ -210,6 +213,7 @@ function failDb(err) {
   if (dbFailed) return;
   dbFailed = true;
   ui.head.classList.remove('busy');
+  stopCount();
   put(ui.headline, words().dbFailed);
   ui.sub.textContent = '';
   ui.next.textContent = '';
@@ -227,14 +231,28 @@ let current = null;
 let currentScene = null; // sceneKey of what is on screen
 let shownLang = null; // the language of current
 let computeToken = 0;
+// What each row really saves is costly to work out, so a few are asked for until "Show more" is pressed;
+// from then on every row is, scene after scene.
+const FIRST_ROWS = 3;
+let allRows = false;
 const seen = new Map(); // full results by scene and picked tile
 const SEEN_MOST = 60;
 
 /** What changes the result, other than the picked tile (the same fields as the cache key in web/model.js). */
-const sceneKey = (input) => JSON.stringify([input.services, input.lost, input.answers, input.skipped, input.trying && input.trying.id, input.lang]);
+const sceneKey = (input) => JSON.stringify([input.services, input.lost, input.answers, input.have, input.lang, input.rows]);
+/** What the workers are asked, from the state as it is now. */
+const inputNow = () => ({
+  services: state.services,
+  lost: [...state.lost],
+  answers: state.answers,
+  have: state.have,
+  picked: state.picked,
+  lang: state.lang,
+  rows: allRows ? null : FIRST_ROWS
+});
 
-// A new scene is drawn first from the default answers alone ('quick'), then again from the full result,
-// which adds the next question and what is assumed. A reply for an older request is dropped.
+// A new scene is drawn first from a quick search for the worst answers ('quick'), then again from the full result,
+// which searches further and adds the "if" rows. A reply for an older request is dropped.
 async function compute({ busy = true } = {}) {
   const token = ++computeToken;
   if (busy) ui.head.classList.add('busy');
@@ -243,15 +261,7 @@ async function compute({ busy = true } = {}) {
   } catch {
     return; // failDb shows the message
   }
-  const input = {
-    services: state.services,
-    lost: [...state.lost],
-    answers: state.answers,
-    skipped: state.skipped,
-    trying: state.trying,
-    picked: state.picked,
-    lang: state.lang
-  };
+  const input = inputNow();
   const scene = sceneKey(input);
   // a full result seen before is drawn at once, with no quick one in between
   const key = scene + '|' + (input.picked ?? '');
@@ -289,15 +299,17 @@ function show(r, scene, token) {
 // ---------------------------------------------------------------------------
 function render() {
   const r = current;
-  put(ui.headline, r.headline);
-  put(ui.sub, r.sub);
-  ui.changeAnswers.hidden = Object.keys(state.answers).length === 0;
+  ui.changeAnswers.hidden = Object.keys(state.answers).length === 0 && state.have.length === 0;
   renderThings(r.things);
-  renderTiles(r.accounts);
+  const plan = renderTiles(r.accounts);
+  writeHead(r, plan);
+  if (framing && plan.size) frame();
+  framing = false;
   renderReason(r);
-  // the next step comes with the full result; until then the last one stays, so nothing jumps
+  // the rows come with the full result; until then the last ones stay, so nothing jumps (with nothing lost, none)
   ui.next.setAttribute('aria-busy', String(!!r.partial));
-  if (!r.partial) renderNext(r);
+  if (!state.lost.size) renderIfs([], false);
+  else if (!r.partial) renderIfs(r.ifs, r.more);
 }
 
 /** Move children into this order, touching only what is out of place. */
@@ -376,13 +388,199 @@ function renderTiles(list) {
     el.setAttribute('aria-label', [a.name, a.status && w.said[a.status], a.note, a.keystone].filter(Boolean).join(w.list));
     return el;
   }));
-  // the pen draws the new marks one tile after another
-  let k = 0;
-  for (const a of list) {
-    const el = tiles.get(a.id);
-    const draws = (a.status === 'gone' || a.status === 'later') && el.dataset.st !== a.status;
-    setStatus(el, a.status, draws ? 70 * k++ : 0);
+  // the pen draws the new marks along the chain: each tile after what took it down
+  const fresh = list.filter((a) => (a.status === 'gone' || a.status === 'later') && tiles.get(a.id).dataset.st !== a.status);
+  const plan = pullPlan(fresh);
+  for (const a of list) setStatus(tiles.get(a.id), a.status, plan.get(a.id)?.hit ?? 0);
+  drawPull(plan);
+  return plan;
+}
+
+// ---------------------------------------------------------------------------
+// The pull: the pen runs from the lost thing to the accounts it takes down, and from each of those to the next,
+// faster down the chain. The model says what took each account down (by, roots in web/model.js).
+// ---------------------------------------------------------------------------
+const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+const LINE = 320;     // ms the pen takes to the first tiles; each step down the chain takes 0.72 of the one before
+const SHORTEST = 120;
+const GAP = 90;       // ms between two tiles the same thing takes down,
+const SPREAD = 520;   // and the most all of them take to start
+const AFTER_HIT = 200; // ms from a mark starting to the pen leaving that tile: long enough to see what fell first
+let justLost = null;  // the thing pressed last, while it is lost
+
+/**
+ * When the pen reaches each newly marked tile.
+ * @param {{ id: string, by?: string|null, roots?: string[] }[]} fresh
+ * @returns {Map<string, { by: string|null, start: number, run: number, hit: number }>}
+ */
+function pullPlan(fresh) {
+  const plan = new Map();
+  if (still.matches) {
+    fresh.forEach((a, k) => plan.set(a.id, { by: null, start: 0, run: 0, hit: 70 * k }));
+    return plan;
   }
+  const ids = new Set(fresh.map((a) => a.id));
+  const kids = new Map(); // what took them down ('' when nothing on the page) -> the tiles, in the order they stand
+  for (const a of fresh) {
+    const by = (justLost && a.roots?.includes(justLost) ? justLost : a.by) ?? '';
+    kids.set(by, [...(kids.get(by) ?? []), a]);
+  }
+  const walk = (by, t0, depth) => {
+    const list = kids.get(by) ?? [];
+    const run = by ? Math.max(SHORTEST, LINE * 0.72 ** depth) : 0;
+    const gap = Math.min(GAP, SPREAD / list.length);
+    list.forEach((a, k) => {
+      const start = t0 + gap * k;
+      plan.set(a.id, { by: by || null, start, run, hit: start + run });
+      walk(a.id, start + run + AFTER_HIT, depth + 1);
+    });
+  };
+  for (const by of kids.keys()) if (!ids.has(by)) walk(by, 0, 0);
+  return plan;
+}
+
+/** The box of an element inside the board. */
+function boxIn(el, base) {
+  const r = el.getBoundingClientRect();
+  return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height, cx: r.left - base.left + r.width / 2, cy: r.top - base.top + r.height / 2 };
+}
+
+/** Where the line from the middle of a box towards a point leaves the box, pulled `inset` px inside. */
+function edgeOf(box, to, inset) {
+  const dx = to.x - box.cx;
+  const dy = to.y - box.cy;
+  const k = Math.min(
+    dx ? Math.max(box.w / 2 - inset, 1) / Math.abs(dx) : Infinity,
+    dy ? Math.max(box.h / 2 - inset, 1) / Math.abs(dy) : Infinity
+  );
+  return Number.isFinite(k) ? { x: box.cx + dx * k, y: box.cy + dy * k } : { x: box.cx, y: box.cy };
+}
+
+/** A pen line from one box to another: a hop over the row for a tile beside it, else nearly straight. */
+function pullPath(from, to, seed) {
+  const j = jitter(seed);
+  const n = (v) => v.toFixed(1);
+  if (Math.abs(to.cy - from.cy) < to.h / 2) {
+    const dir = Math.sign(to.cx - from.cx) || 1;
+    const a = { x: from.cx + dir * from.w * 0.22, y: from.y - 2 };
+    const b = { x: to.cx - dir * to.w * 0.16, y: to.y + 12 };
+    const up = Math.min(58, Math.max(26, Math.abs(b.x - a.x) * 0.2)) + j(5);
+    return {
+      d: `M${n(a.x)} ${n(a.y)} C${n(a.x + (b.x - a.x) * 0.25)} ${n(a.y - up)} ${n(a.x + (b.x - a.x) * 0.78)} ${n(a.y - up * 0.9)} ${n(b.x)} ${n(b.y)}`,
+      jx: dir * 0.5,
+      jy: 0.85
+    };
+  }
+  const a = edgeOf(from, { x: to.cx, y: to.cy }, 6);
+  const b = edgeOf(to, { x: from.cx, y: from.cy }, 14);
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  const ux = (b.x - a.x) / len;
+  const uy = (b.y - a.y) / len;
+  const bend = (t) => {
+    const off = j(len * 0.06);
+    return `${n(a.x + (b.x - a.x) * t - uy * off)} ${n(a.y + (b.y - a.y) * t + ux * off)}`;
+  };
+  return { d: `M${n(a.x)} ${n(a.y)} C${bend(0.3)} ${bend(0.7)} ${n(b.x)} ${n(b.y)}`, jx: ux, jy: uy };
+}
+
+// On a small screen the tiles may be below the edge when a thing is pressed: move the page up, no further than
+// the headline, so the pen is seen running.
+let framing = false; // a thing was just pressed
+function frame() {
+  const need = ui.grid.getBoundingClientRect().bottom + 12 - window.innerHeight;
+  const by = Math.min(need, ui.head.getBoundingClientRect().top);
+  if (by > 4) window.scrollBy({ top: by, behavior: still.matches ? 'auto' : 'smooth' });
+}
+
+let vines = null; // the <svg> over the board
+let vinesTimer = 0;
+
+function drawPull(plan) {
+  const lines = [...plan].filter(([, p]) => p.by);
+  if (!lines.length) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  if (!vines) {
+    vines = document.createElementNS(NS, 'svg');
+    vines.setAttribute('class', 'vines');
+    vines.setAttribute('aria-hidden', 'true');
+    ui.board.append(vines);
+  }
+  const base = ui.board.getBoundingClientRect();
+  const g = document.createElementNS(NS, 'g');
+  let end = 0;
+  for (const [id, p] of lines) {
+    const fromEl = thingEls.get(p.by)?.querySelector('.art') ?? tiles.get(p.by)?.querySelector('.sq');
+    const tile = tiles.get(id);
+    if (!fromEl || !fromEl.isConnected) continue;
+    const { d, jx, jy } = pullPath(boxIn(fromEl, base), boxIn(tile.querySelector('.sq'), base), p.by + '>' + id);
+    tile.style.setProperty('--jx', jx.toFixed(2));
+    tile.style.setProperty('--jy', jy.toFixed(2));
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('pathLength', '1');
+    path.style.setProperty('--start', p.start + 'ms');
+    path.style.setProperty('--run', p.run + 'ms');
+    g.append(path);
+    end = Math.max(end, p.hit);
+  }
+  vines.append(g);
+  // the lines stay while the marks are drawn, then fade: the crosses are what is left
+  clearTimeout(vinesTimer);
+  for (const old of vines.querySelectorAll('g.done')) old.remove();
+  vinesTimer = setTimeout(() => {
+    for (const each of vines.querySelectorAll('g')) each.classList.add('done');
+    vinesTimer = setTimeout(() => vines.replaceChildren(), 700);
+  }, end + 900);
+}
+
+// The headline counts up as the crosses land ("locked out of one account", "two", ...), then says the rest.
+let count = null; // { r, shown, timers } while it counts
+
+function stopCount() {
+  if (!count) return;
+  count.timers.forEach(clearTimeout);
+  count = null;
+  ui.head.removeAttribute('aria-busy');
+  ui.headline.style.minHeight = '';
+}
+
+/** @param {Map<string, { hit: number }>} plan the marks being drawn now */
+function writeHead(r, plan) {
+  const hits = r.accounts.filter((a) => a.status === 'gone' && plan.has(a.id)).map((a) => plan.get(a.id).hit).sort((x, y) => x - y);
+  if (hits.length && r.counting.length && !still.matches) {
+    stopCount();
+    const before = Math.max(r.counting.length - hits.length, 0); // crossed out already
+    count = { r, shown: before, timers: [] };
+    ui.head.setAttribute('aria-busy', 'true'); // read aloud once, when the counting is over
+    put(ui.sub, '');
+    // as tall as it will be at the end, from the start, so nothing under it moves while the pen runs
+    const shown = [...ui.headline.childNodes];
+    put(ui.headline, r.headline);
+    ui.headline.style.minHeight = ui.headline.offsetHeight + 'px';
+    ui.headline.replaceChildren(...shown);
+    if (before) put(ui.headline, r.counting[before - 1]);
+    for (const t of hits) {
+      count.timers.push(setTimeout(() => {
+        count.shown += 1;
+        put(ui.headline, count.r.counting[Math.min(count.shown, count.r.counting.length) - 1] ?? count.r.headline);
+      }, t + 90));
+    }
+    count.timers.push(setTimeout(() => {
+      const last = count.r;
+      stopCount();
+      put(ui.headline, last.headline);
+      put(ui.sub, last.sub);
+    }, hits.at(-1) + 520));
+    return;
+  }
+  // a newer result for the scene being counted (the full one, or one in the other language): its words from the next number on
+  if (count && r.counting.length) {
+    count.r = r;
+    return;
+  }
+  stopCount();
+  put(ui.headline, r.headline);
+  put(ui.sub, r.sub);
 }
 
 const timers = new WeakMap();
@@ -394,8 +592,8 @@ function setStatus(el, st, delay) {
   el.classList.remove('gone', 'later', 'settled', 'erasing-gone', 'erasing-later');
   if (prev === 'gone' || prev === 'later') el.classList.add('erasing-' + prev);
   const marked = st === 'gone' || st === 'later';
+  el.style.setProperty('--d', (marked ? delay : 0) + 'ms');
   if (marked) {
-    el.style.setProperty('--d', delay + 'ms');
     void el.offsetWidth; // start the strokes again
     el.classList.add(st);
   }
@@ -422,54 +620,96 @@ function renderReason(r) {
   }
 }
 
-function button(className, text, onClick) {
+// ---------------------------------------------------------------------------
+// The "if" rows: what, if it is true, gets accounts back. Pressing one says it is true (again: takes it back).
+// ---------------------------------------------------------------------------
+const MOST_LOGOS = 6; // more than this: the first five and "+N"
+
+/**
+ * Whether the row with this id ('answer:<question>:<answer>' or 'have:<id>') is pressed, from the state
+ * (rows drawn before the last press may be out of date).
+ */
+function isPressed(id) {
+  const [kind, q, a] = id.split(':');
+  return kind === 'answer' ? state.answers[q] === a : state.have.includes(id.slice('have:'.length));
+}
+
+function pressRow(row) {
+  const pressed = !isPressed(row.id);
+  if (row.kind === 'answer') {
+    const [, q, a] = row.id.split(':');
+    const answers = { ...state.answers };
+    if (pressed) answers[q] = a;
+    else delete answers[q];
+    state.answers = cleanAnswers(state.services, answers);
+  } else {
+    const id = row.id.slice('have:'.length);
+    state.have = cleanHave(state.services, pressed ? [...state.have, id] : state.have.filter((x) => x !== id));
+  }
+  // the rows on screen show it at once (another answer to the same question lets go); new rows come with the full result
+  for (const b of ui.next.querySelectorAll('button.if')) b.setAttribute('aria-pressed', String(isPressed(b.dataset.id)));
+  save();
+  compute();
+}
+
+function rowEl(row) {
+  const w = words();
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = className;
-  put(b, text);
-  b.addEventListener('click', onClick);
+  b.className = 'if';
+  b.dataset.id = row.id;
+  b.setAttribute('aria-pressed', String(row.pressed));
+  const sentence = (row.kind === 'answer' ? w.ifAnswer : w.ifHave)(row.text);
+  const text = document.createElement('span');
+  text.className = 'cond';
+  put(text, sentence);
+  const saves = document.createElement('span');
+  saves.className = 'saves';
+  const list = row.rescues.length > MOST_LOGOS ? row.rescues.slice(0, MOST_LOGOS - 1) : row.rescues;
+  for (const a of list) {
+    const tile = document.createElement('span');
+    tile.className = a.status === 'closer' ? 'mini closer' : 'mini';
+    tile.innerHTML = logoMarkup(a.id) + (a.status === 'later' ? clockMarkup(a.id) : '');
+    saves.append(tile);
+  }
+  if (list.length < row.rescues.length) {
+    const more = document.createElement('span');
+    more.className = 'mini count';
+    more.textContent = '+' + (row.rescues.length - list.length);
+    saves.append(more);
+  }
+  // read aloud: the sentence, then each account it gets back and how
+  b.setAttribute('aria-label', [sentence, ...row.rescues.map((a) => a.name + ': ' + w.said[a.status])].join(w.list));
+  b.append(text, saves);
+  b.addEventListener('click', () => pressRow(row));
   return b;
 }
 
-function renderNext(r) {
-  const hadFocus = ui.next.contains(document.activeElement);
+function renderIfs(rows, more) {
+  const focused = ui.next.contains(document.activeElement) ? document.activeElement.dataset.id ?? 'more' : null;
   ui.next.textContent = '';
-  const q = r.question;
-  if (q) {
-    const text = document.createElement('p');
-    text.className = 'q';
-    put(text, q.text);
-    const opts = document.createElement('div');
-    opts.className = 'opts';
-    for (const [value, label] of q.options) {
-      opts.append(button('opt', label, () => {
-        state.answers = { ...state.answers, [q.id]: value };
-        save();
-        compute();
-      }));
-    }
-    opts.append(button('opt skip', words().dontKnow, () => {
-      if (!state.skipped.includes(q.id)) state.skipped = [...state.skipped, q.id];
-      save();
-      compute();
-    }));
-    ui.next.append(text, opts);
-  } else if (r.add) {
-    const a = r.add;
-    if (a.candidate) {
-      ui.next.append(button('add' + (a.trying ? ' taken' : ''), a.label, () => {
-        state.trying = a.trying ? null : a.candidate;
-        compute();
-      }));
-    }
-    if (a.note) {
-      const note = document.createElement('span');
-      note.className = 'hint';
-      put(note, a.note);
-      ui.next.append(note);
-    }
+  if (!rows.length) return;
+  const title = document.createElement('p');
+  title.className = 'ifs-title';
+  put(title, words().ifsTitle);
+  ui.next.append(title);
+  for (const row of rows) ui.next.append(rowEl(row));
+  if (more) {
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.className = 'link more';
+    put(link, words().showMore);
+    link.addEventListener('click', () => {
+      allRows = true;
+      link.disabled = true; // the rest are being worked out; the new rows replace this list
+      compute({ busy: false });
+    });
+    ui.next.append(link);
   }
-  if (hadFocus) ui.next.querySelector('button')?.focus();
+  if (focused) {
+    const again = [...ui.next.querySelectorAll('button')].find((b) => (b.dataset.id ?? 'more') === focused);
+    (again ?? ui.next.querySelector('button'))?.focus();
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -478,6 +718,8 @@ function renderNext(r) {
 function toggleLost(id) {
   if (state.lost.has(id)) state.lost.delete(id);
   else state.lost.add(id);
+  justLost = state.lost.has(id) ? id : null;
+  framing = state.lost.has(id);
   const el = thingEls.get(id);
   paintLost(el, el.dataset.name, state.lost.has(id), '');
   compute();
@@ -492,6 +734,8 @@ ui.lang.addEventListener('click', () => {
   }
   if (state.lang === 'ja') loadPhrases();
   paintWords();
+  // the rows come with the full result: until it is here, none are better than rows in the other language
+  if (!seen.has(sceneKey(inputNow()) + '|' + (state.picked ?? ''))) ui.next.textContent = '';
   compute();
 });
 
@@ -504,8 +748,7 @@ function pick(id) {
 
 ui.changeAnswers.addEventListener('click', () => {
   state.answers = {};
-  state.skipped = [];
-  state.trying = null;
+  state.have = [];
   save();
   compute();
 });
@@ -519,7 +762,7 @@ ui.saveAgent.addEventListener('click', async () => {
   let said;
   try {
     await dbReady;
-    const data = await fullRemote().export({ services: state.services, answers: state.answers, skipped: state.skipped });
+    const data = await fullRemote().export({ services: state.services, answers: state.answers, have: state.have });
     const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
@@ -588,8 +831,7 @@ function closePicker() {
   if (next.join() === state.services.join()) return;
   state.services = next;
   state.answers = cleanAnswers(next, state.answers);
-  state.skipped = cleanSkipped(next, state.skipped);
-  state.trying = null;
+  state.have = cleanHave(next, state.have);
   state.picked = null;
   ui.reason.textContent = '';
   save();

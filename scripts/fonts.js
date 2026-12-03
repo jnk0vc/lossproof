@@ -1,7 +1,7 @@
 // Narrow the two Japanese faces in web/index.html to the characters the page can show (Google Fonts text=).
 // - Zen Kaku Gothic New (the text): every non-ASCII character in the files Japanese words come from.
 // - Yusei Magic (the hand): the Japanese notes of web/words.js and each wait of the catalog. Digits are left
-//   out: the page draws them in the English hand (web/main.js).
+//   out: the page sets them in the text face (web/main.js).
 //   node scripts/fonts.js
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";

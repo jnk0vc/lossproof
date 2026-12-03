@@ -1,10 +1,10 @@
 // What the page shows, built from the Lossproof core (no DOM here).
 // Give it a `run` from src/engine/wasm-memory.js (web/worker.js) or src/engine/wasm-node.js (checks under Node).
 import { SERVICES, getService } from '../src/catalog/index.js';
-import { init, defaultHeld, listItems, listWays } from '../src/core/store.js';
-import { syncCatalog } from '../src/core/setup.js';
-import { questionsFor, scenario, explore, baseStatus, waysOf, keystone } from '../src/core/whatif.js';
-import { suggest, cascade } from '../src/core/cascade.js';
+import { init, defaultHeld, listItems, listWays, listRoots } from '../src/core/store.js';
+import { syncCatalog, catalogData } from '../src/core/setup.js';
+import { questionsFor, scenario, worstQuick, worst, waysOf, keystone } from '../src/core/whatif.js';
+import { suggest, cascade, falls } from '../src/core/cascade.js';
 import { exportDump } from '../src/core/portable.js';
 import { WORDS } from './words.js';
 
@@ -37,21 +37,31 @@ export function cleanServices(ids) {
   return SERVICES.map((s) => s.id).filter((id) => want.has(id));
 }
 
-/** Keep only answers that the questions for these services offer. */
+/** Keep only answers that the questions for these services offer, in question order. */
 export function cleanAnswers(services, answers) {
-  const qs = questionsFor(services);
+  const given = answers && typeof answers === 'object' ? answers : {};
   const out = {};
-  for (const [id, value] of Object.entries(answers || {})) {
-    const q = qs.find((x) => x.id === id);
-    if (q && q.options.some((o) => o.id === value)) out[id] = value;
+  for (const q of questionsFor(services)) {
+    const value = Object.hasOwn(given, q.id) ? given[q.id] : undefined;
+    if (q.options.some((o) => o.id === value)) out[q.id] = value;
   }
   return out;
 }
 
-/** Keep only skipped question ids that exist for these services. */
-export function cleanSkipped(services, skipped) {
-  const ids = new Set(questionsFor(services).map((q) => q.id));
-  return [...new Set(skipped || [])].filter((id) => ids.has(id));
+/**
+ * Keep only ids of things a person can say they have for these services, in catalog order:
+ * an item they do not hold by default (a security key, backup codes), or a way that can be turned on
+ * and that no question decides (the questions have their own "if" rows).
+ */
+export function cleanHave(services, have) {
+  const want = new Set(Array.isArray(have) ? have : []);
+  const { items, ways } = catalogData(services);
+  const into = new Set(ways.map((w) => w.of));
+  const decided = new Set(questionsFor(services).flatMap((q) => q.options.flatMap((o) => o.on)));
+  return [
+    ...items.filter((i) => i.have === false && i.kind !== 'factor' && !into.has(i.id)).map((i) => i.id),
+    ...ways.filter((w) => w.addable === true && !decided.has(w.id)).map((w) => w.id)
+  ].filter((id) => want.has(id));
 }
 
 /**
@@ -75,26 +85,31 @@ export function itemLabel(item, lang = 'en') {
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 
-/** Button text for a "one thing to add" candidate. */
-export function candidateLabel(c, lang = 'en') {
-  const W = WORDS[langOf(lang)];
-  if (c.type === 'way') {
-    const way = c.wayLabel ?? pick(lang, c.text, c.text_ja);
-    return W.turnOn(way);
-  }
-  if (c.id === 'seckey') return W.addSeckey;
-  if (c.id === 'notebook') return W.keepNotebook;
-  if (c.id === '1password.kit') return W.keepKit;
-  const m = /^([^.]+)\.(codes|code)$/.exec(c.id);
-  if (m) return W.keepCodes(shortName(m[1], lang));
-  return W.prepare(pick(lang, c.text, c.text_ja));
-}
-
 // The drawing of each thing on the page; any other thing gets the key.
 const ART = { phone: 'phone', computer: 'laptop', number: 'sim', idcard: 'id', seckey: 'seckey', inbox: 'envelope', passwords: 'key' };
 const STATUS = { now: 'now', later: 'later', never: 'gone' };
+const RANK = { gone: 0, later: 1, now: 2 };
 const LONGEST_WAIT = 40; // a longer wait is written "after a wait"
 const A_WAIT = 'a wait'; // a wait with no phrase to write: the clock on the tile already says it
+
+/** Statuses as the page names them. */
+const shown = (accounts) => accounts.map((a) => ({ id: a.id, status: STATUS[a.status] }));
+
+/** Accounts better off in `after` than in `before`, with their status in `after`. */
+function rescued(before, after) {
+  const was = new Map(before.map((a) => [a.id, a.status]));
+  return after.filter((a) => RANK[a.status] > RANK[was.get(a.id)]);
+}
+
+/** Worse first: more accounts gone, then more that wait. */
+const badness = (accounts) => {
+  const n = (st) => accounts.filter((a) => a.status === st).length;
+  return [n('gone'), n('later')];
+};
+const worseThan = (a, b) => {
+  const [x, y] = [badness(a), badness(b)];
+  return x[0] - y[0] || x[1] - y[1];
+};
 
 /**
  * The model over one database. Results are remembered per input.
@@ -103,9 +118,13 @@ const A_WAIT = 'a wait'; // a wait with no phrase to write: the clock on the til
 export function createModel(run) {
   init(run);
   let synced = '';
-  const cache = new Map(); // full results and reason lines
+  const cache = new Map(); // full results
   const quicks = new Map(); // quick results, until the full one is known
-  let wayLabels = new Map(); // way id -> way (label, label_ja), refreshed after each sync
+  const reasons = new Map(); // reason lines
+  let ways = []; // every way, refreshed after each sync
+  let waysById = new Map();
+  let items = new Map();
+  let missing = new Set(); // roots the person does not hold by default
 
   function sync(services) {
     const key = services.join(',');
@@ -114,26 +133,43 @@ export function createModel(run) {
     synced = key;
     cache.clear();
     quicks.clear();
-    wayLabels = new Map(listWays(run).map((w) => [w.id, w]));
+    reasons.clear();
+    ways = listWays(run);
+    waysById = new Map(ways.map((w) => [w.id, w]));
+    items = new Map(listItems(run).map((i) => [i.id, i]));
+    missing = new Set(listRoots(run).filter((r) => !r.have).map((r) => r.id));
   }
 
   /**
-   * The scene for the current answers (unanswered questions at their defaults) plus what is being tried.
-   * trying: { type: 'item'|'way', id, add: string[], ways: string[] } or null
+   * Something the person says they have, as suggest offers it: hold the item and turn on the ways that need it
+   * (and no other item they lack), or turn on the one way.
    */
-  function sceneOf({ services, lost, answers, trying }) {
-    const questions = questionsFor(services);
-    const sc = scenario({ questions, answers });
-    const tryWays = trying ? trying.ways : [];
-    const tryAdd = trying ? trying.add : [];
-    const base = defaultHeld(run).filter((id) => !lost.includes(id));
+  function candidateFor(id) {
+    if (waysById.has(id)) return { type: 'way', id, add: [], ways: [id] };
     return {
-      questions,
-      base: [...new Set([...base, ...tryAdd])],             // what explore gets (it adds the answers' items itself)
-      held: [...new Set([...base, ...sc.have, ...tryAdd])],
-      extra: [...new Set([...sc.extra, ...tryWays])],
-      off: sc.off.filter((w) => !tryWays.includes(w)),
-      tryWays
+      type: 'item',
+      id,
+      add: [id],
+      ways: ways.filter((w) => w.addable === true && w.needs.includes(id) && !w.needs.some((n) => n !== id && missing.has(n))).map((w) => w.id)
+    };
+  }
+
+  /** What the person holds and has turned on, before any answer. */
+  function startOf({ lost, have }) {
+    const cands = have.map(candidateFor);
+    const add = [...new Set(cands.flatMap((c) => c.add))];
+    const extra = [...new Set(cands.flatMap((c) => c.ways))];
+    const held = [...new Set([...defaultHeld(run).filter((id) => !lost.includes(id)), ...add])];
+    return { held, extra, add };
+  }
+
+  /** The scene for an answer to every question, plus what the person has. */
+  function sceneOf(services, start, answers) {
+    const sc = scenario({ questions: questionsFor(services), answers });
+    return {
+      held: [...new Set([...start.held, ...sc.have])],
+      extra: [...new Set([...sc.extra, ...start.extra])],
+      off: sc.off.filter((w) => !start.extra.includes(w)) // what the person turned on wins over the answers
     };
   }
 
@@ -142,103 +178,100 @@ export function createModel(run) {
     const services = cleanServices(input.services);
     sync(services);
     const answers = cleanAnswers(services, input.answers);
-    const skipped = cleanSkipped(services, input.skipped);
+    const have = cleanHave(services, input.have);
     const lost = LOSABLE.filter((x) => (input.lost || []).includes(x)); // in one order, so pressing in another order hits the cache
-    const trying = input.trying || null;
     const lang = langOf(input.lang);
-    const key = JSON.stringify([services, lost, answers, skipped, trying && trying.id, lang]);
-    return { key, args: { services, lost, answers, skipped, trying, lang } };
+    // how many rows not yet pressed to work out: a number, or every one (the page asks for a few until "Show more")
+    const rows = Number.isInteger(input.rows) && input.rows > 0 ? input.rows : null;
+    const key = JSON.stringify([services, lost, answers, have, lang, rows]);
+    return { key, args: { services, lost, answers, have, lang, rows } };
   }
 
   /**
-   * Everything the page shows, its sentences in `lang` ('en' when not given).
-   * @param {{ services: string[], lost: string[], answers: Record<string,string>, skipped: string[], trying: object|null, picked: string|null, lang?: 'en'|'ja' }} input
+   * Everything the page shows, its sentences in `lang` ('en' when not given). Unanswered questions take their
+   * worst answer; `ifs` are the rows that would make it better.
+   * @param {{ services: string[], lost: string[], answers: Record<string,string>, have: string[], picked: string|null, lang?: 'en'|'ja' }} input
    */
   function result(input) {
     const { key, args } = clean(input);
-    if (!cache.has(key)) cache.set(key, fullResult(key, args));
-    return withReason(key, cache.get(key), input.picked);
+    if (!cache.has(key)) cache.set(key, fullResult(args));
+    quicks.delete(key);
+    return withReason(key, 'full', cache.get(key), input.picked);
   }
 
   /**
-   * What result gives, from the default answers alone, so the page can draw a new scene right away:
-   * `partial: true`, every account taken as sure, and no question or add yet.
-   * Once result has run for this input, its full result is given instead.
+   * What result gives, from a quick search for the worst answers, so the page can draw a new scene right away:
+   * `partial: true` and `ifs: null`. Once result has run for this input, its full result is given instead.
    * @param {Parameters<typeof result>[0]} input
    */
   function quick(input) {
     const { key, args } = clean(input);
-    if (cache.has(key)) return withReason(key, cache.get(key), input.picked);
+    if (cache.has(key)) return withReason(key, 'full', cache.get(key), input.picked);
     if (!quicks.has(key)) quicks.set(key, quickResult(args));
-    return withReason(key, quicks.get(key), input.picked);
+    return withReason(key, 'quick', quicks.get(key), input.picked);
   }
 
   // the reason line is worked out on its own, so pressing a tile does not redo the rest
-  function withReason(key, core, picked) {
+  function withReason(key, kind, core, picked) {
     const id = picked && core.view.accounts.some((a) => a.id === picked) ? picked : null;
     if (!id) return { ...core.view, reason: null };
-    const rkey = key + '|' + id;
-    if (!cache.has(rkey)) cache.set(rkey, reasonFor(id, core.scene, core.lang));
-    return { ...core.view, reason: cache.get(rkey) };
+    const rkey = key + '|' + kind + '|' + id;
+    if (!reasons.has(rkey)) reasons.set(rkey, reasonFor(id, core.scene, core.lang));
+    return { ...core.view, reason: reasons.get(rkey) };
   }
 
-  /** The quick result, plus what trying the other answers tells: how sure each status is, the next question, one thing to add. */
-  function fullResult(key, args) {
-    const { services, lost, answers, skipped, trying, lang } = args;
-    const W = WORDS[lang];
-    const { view, scene, ks, items } = quicks.get(key) ?? quickResult(args);
-    quicks.delete(key);
-    const ex = explore(run, { services, held: scene.base, answers, skipped, extra: scene.tryWays });
-    const unsure = new Set(ex.accounts.filter((a) => a.status === 'depends').map((a) => a.id));
-    const accounts = view.accounts.map((a) => ({ ...a, sure: !unsure.has(a.id) }));
-    const sub = unsure.size ? (view.sub ? view.sub + W.space : '') + W.assumes : view.sub;
+  function quickResult(args) {
+    const start = startOf(args);
+    const w = worstQuick(run, { services: args.services, held: start.held, answers: args.answers, extra: start.extra });
+    // "at worst" when the full result will have a row for a question left open (the first one found is enough)
+    const atWorst = args.lost.length > 0 && !answerRows(args.services, args.answers, w).next().done;
+    return build(args, start, w, { ifs: null, more: false, atWorst });
+  }
 
-    // the next step: a question, or one thing to add
-    let question = null;
-    if (ex.next && !trying) {
-      const q = scene.questions.find((x) => x.id === ex.next);
-      question = { id: q.id, text: pick(lang, q.text, q.text_ja), options: q.options.map((o) => [o.id, pick(lang, o.label, o.label_ja)]) };
-    }
-    let add = null;
-    if (!question) {
-      if (trying) add = { candidate: trying, label: W.takeAway, note: W.trying, trying: true };
-      // first choice: a way in that does not go through the keystone
-      if (!add && ks) add = bypass(scene, ks, items, lang);
-      if (!add) {
-        const plain = sceneOf({ services, lost, answers, trying: null });
-        const top = suggest(run, { held: plain.held, extra: plain.extra, off: plain.off })[0];
-        if (top) {
-          const c = candidateOf(top, lang);
-          const moreNow = top.now.after - top.now.before;
-          const moreLater = top.later.after - top.later.before;
-          const note = moreNow > 0 ? W.moreNow(moreNow) : W.moreLater(moreLater);
-          add = { candidate: c, label: candidateLabel(c, lang), note, trying: false };
-        } else if (accounts.some((a) => a.status !== 'now')) {
-          add = { candidate: null, label: '', note: W.nothingToAdd, trying: false };
-        }
+  /** Each other answer to a question left open that makes some account better than the worst answers `w` do. */
+  function* answerRows(services, answers, w) {
+    const now = shown(w.accounts);
+    if (now.every((a) => a.status === 'now')) return;
+    for (const q of questionsFor(services)) {
+      if (answers[q.id] !== undefined) continue;
+      for (const o of q.options) {
+        if (o.id === w.answers[q.id] || !w.mayHelp(q.id, o.id)) continue;
+        const list = rescued(now, shown(w.assess({ ...w.answers, [q.id]: o.id })));
+        if (list.length) yield { q, o, list };
       }
     }
-
-    return { view: { ...view, sub, accounts, question, add, partial: false }, scene, lang };
   }
 
-  /** Each account at the default answers, the keystone, the notes and the headline: no explore. */
-  function quickResult({ services, lost, answers, skipped, trying, lang }) {
-    const W = WORDS[lang];
-    const scene = sceneOf({ services, lost, answers, trying });
-    // ways being tried win over the answers that turn them off
-    const states = baseStatus(run, { services, held: scene.base, answers, skipped, extra: scene.tryWays });
-    const items = new Map(listItems(run).map((i) => [i.id, i]));
+  function fullResult(args) {
+    const start = startOf(args);
+    const w = worst(run, { services: args.services, held: start.held, answers: args.answers, extra: start.extra });
+    const found = args.lost.length ? ifsFor(args, start, w) : { rows: [], more: false, open: false };
+    return build(args, start, w, { ifs: found.rows, more: found.more, atWorst: found.open });
+  }
 
-    // the one thing most accounts hang on in this scene; shown only once something is lost
-    const ks = keystone(run, { held: scene.held, extra: scene.extra, off: scene.off })[0] ?? null;
-    const others = ks ? ks.accounts.filter((a) => a !== ks.id).length : 0;
+  /** The page for the worst answers `w`. */
+  function build({ services, lost, answers, have, lang }, start, w, { ifs, more, atWorst }) {
+    const W = WORDS[lang];
+    const scene = sceneOf(services, start, w.answers);
+
+    // the one thing most accounts hang on in this scene; shown only once something is lost.
+    // A password kept in the head is passed over: it cannot be lost here, so naming it tells the person nothing.
+    const ks = keystone(run, scene).find((k) => k.kind !== 'secret') ?? null;
+    let others = ks ? ks.accounts.filter((a) => a !== ks.id).length : 0;
     const shown = ks && lost.length && others ? ks.id : null;
-    // a keystone is at hand, so the phone or the laptop as keystone is a thing you could still lose: say what that does
+    // a keystone is at hand, so the phone or the laptop as keystone is a thing you could still lose: say what that does,
+    // at worst, as the page will say once it is pressed
     const warn = LOSABLE.includes(shown);
+    if (warn) {
+      const both = worstQuick(run, { services, held: start.held.filter((id) => id !== shown), answers, extra: start.extra, from: w.answers });
+      const gone = new Set(w.accounts.filter((a) => a.status === 'never').map((a) => a.id));
+      others = Math.max(others, both.accounts.filter((a) => a.status === 'never' && !gone.has(a.id)).length);
+    }
     const keyNote = warn ? W.keyWarn(others) : W.keyNote(others);
 
-    const waitOf = laterWaits(scene, lang);
+    // what opens right away, worked out once something is lost (the waits and the order of closing read it)
+    const openNow = lost.length ? cascade(run, { held: scene.held, extra: scene.extra, off: scene.off, allowSlow: false }).open : null;
+    const waitOf = laterWaits(scene, lang, openNow);
     // The keystone's own wait is written once, next to it. A tile repeats neither that nor the plain "a wait"
     // (the clock already says so).
     const keyWait = shown ? waitOf(shown) : null;
@@ -247,21 +280,26 @@ export function createModel(run) {
       return !wait || wait === A_WAIT || wait === keyWait ? null : W.waitNote(wait);
     };
     const order = new Map(services.map((id, k) => [id, k]));
-    const accounts = states
+    const pulled = openNow ? pulledBy(scene, lost, openNow, w.accounts) : new Map();
+    const accounts = w.accounts
       .map((a) => ({
         id: a.id,
         name: shortName(a.id, lang),
         status: STATUS[a.status],
         note: a.status === 'later' ? noteOf(a.id) : null,
-        sure: true,
-        keystone: a.id === shown ? keyNote : null
+        keystone: a.id === shown ? keyNote : null,
+        // what took it down, and how many steps from a lost thing (accounts that are not open right away);
+        // with two things lost, each one that would by itself bring the account back
+        by: pulled.get(a.id)?.by ?? null,
+        step: pulled.get(a.id)?.step ?? null,
+        roots: pulled.get(a.id)?.roots ?? []
       }))
       .sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
 
-    // the phone and the laptop, then the keystone when it is a thing, then what is being tried
+    // The phone and the laptop, then the keystone when it is a thing. What the person says they have is not
+    // drawn here: the pressed row says it, and a drawing added above would push that row away from the finger.
     const thingIds = [...LOSABLE];
     if (shown && items.get(shown)?.kind !== 'account' && !thingIds.includes(shown)) thingIds.push(shown);
-    for (const id of trying ? trying.add : []) if (!thingIds.includes(id)) thingIds.push(id);
     const things = thingIds.map((id) => ({
       id,
       name: W.things[id] ?? itemLabel(items.get(id) ?? { id }, lang),
@@ -289,22 +327,228 @@ export function createModel(run) {
       headline = W.haveToWait(later);
       sub = count('now') ? W.restNow : '';
     } else {
+      // at worst everything still opens, so no answer can make it better: no "at worst"
       headline = W.everything;
       sub = '';
     }
+    const worded = (h) => (atWorst && lost.length && (gone || later) ? W.atWorst(h) : h);
+    headline = worded(headline);
+    // the headline at one account gone, two, ... up to this one: the page counts up as the crosses land
+    const counting = lost.length && gone ? Array.from({ length: gone }, (_, k) => worded(W.lockedOut(k + 1))) : [];
 
-    const view = { headline, sub, things, accounts, question: null, add: null, partial: true, services, answers, skipped };
-    return { view, scene, ks, items, lang };
+    const view = { headline, sub, counting, things, accounts, ifs, more, partial: ifs === null, services, answers, have };
+    return { view, scene, lang };
+  }
+
+  /**
+   * The "if" rows for the worst answers `w`: each other answer to a question left open, and each thing suggest
+   * offers, with the accounts it makes better; then what the person pressed, which stays so it can be taken back.
+   */
+  function ifsFor({ services, lost, answers, have, lang, rows: most }, start, w) {
+    const now = shown(w.accounts);
+    const rows = [];
+    const row = (kind, id, text, pressed, list) => rows.push({ id, kind, text, pressed, rescues: list });
+
+    for (const q of questionsFor(services)) {
+      const given = answers[q.id];
+      if (given === undefined) continue;
+      // pressed: what it saves against the worst of the other answers
+      let worstOther = null;
+      for (const o of q.options) {
+        if (o.id === given) continue;
+        const st = shown(w.assess({ ...w.answers, [q.id]: o.id }));
+        if (!worstOther || worseThan(st, worstOther) > 0) worstOther = st;
+      }
+      const o = q.options.find((x) => x.id === given);
+      row('answer', `answer:${q.id}:${given}`, pick(lang, o.if, o.if_ja), true, worstOther ? rescued(worstOther, now) : []);
+    }
+    // What a row really saves: the worst case once it is true. With one thing changed and the other answers
+    // left as they are it would promise more, and pressing it would then give less (the other open answers
+    // are looked for again at their worst).
+    // Only the accounts in `could` (saved with the other answers left as they are) can be saved at all, and
+    // an account opens or not by what lies behind it alone: the ways into it, what those need, and so on.
+    // So the search moves only the questions that decide such a way or give such a thing.
+    const questions = questionsFor(services);
+    const decides = new Map(questions.flatMap((q) => q.options.flatMap((o) => o.on.map((id) => [id, q.id]))));
+    const into = new Map();
+    for (const way of ways) into.set(way.of, [...(into.get(way.of) ?? []), way]);
+    const behind = (ids) => {
+      const seen = new Set(ids);
+      const only = new Set();
+      for (const id of seen) {
+        for (const way of into.get(id) ?? []) {
+          if (decides.has(way.id)) only.add(decides.get(way.id));
+          for (const n of way.needs) seen.add(n); // a Set takes what is added while it is walked
+        }
+      }
+      for (const q of questions) if (q.options.some((o) => (o.have ?? []).some((id) => seen.has(id)))) only.add(q.id);
+      return only;
+    };
+    const saves = (answers2, start2, could) => {
+      const ids = new Set(could.map((a) => a.id));
+      const after = worstQuick(run, { services, held: start2.held, answers: answers2, extra: start2.extra, from: w.answers, only: behind(ids) });
+      return rescued(now, shown(after.accounts)).filter((a) => ids.has(a.id));
+    };
+    // The rows not pressed, the ones that could save most first (with the other answers left as they are).
+    // What a row really saves is the costly part, so it is worked out in that order and only for as many
+    // rows as are asked for; `more` says that some were left.
+    const was = new Map(now.map((x) => [x.id, x.status]));
+    const goneToNow = (list) => list.filter((x) => x.status === 'now' && was.get(x.id) === 'gone').length;
+    const cands = [];
+    for (const { q, o, list } of answerRows(services, answers, w)) {
+      if (!list.length) continue;
+      cands.push({ kind: 'answer', id: `answer:${q.id}:${o.id}`, text: pick(lang, o.if, o.if_ja), could: list, real: () => saves({ ...answers, [q.id]: o.id }, start, list) });
+    }
+    const suggested = suggest(run, sceneOf(services, start, w.answers));
+    // a way a question decides has the question's rows instead
+    const offered = new Set(cleanHave(services, suggested.map((c) => c.id)));
+    for (const c of suggested) {
+      if (!offered.has(c.id) || have.includes(c.id)) continue;
+      const after = now.map((x) => ({ id: x.id, status: c.opens.now.includes(x.id) ? 'now' : c.opens.later.includes(x.id) ? 'later' : 'gone' }));
+      const could = rescued(now, after);
+      if (!could.length) continue;
+      cands.push({ kind: 'have', id: 'have:' + c.id, text: haveText(candidateFor(c.id), lang), could, real: () => saves(answers, startOf({ lost, have: [...have, c.id] }), could) });
+    }
+    cands.sort((x, y) =>
+      goneToNow(y.could) - goneToNow(x.could) ||
+      y.could.length - x.could.length ||
+      Number(x.kind !== 'answer') - Number(y.kind !== 'answer') ||
+      (x.id < y.id ? -1 : x.id > y.id ? 1 : 0));
+    // The first rows should speak of different accounts. A row about one service (its own question, its own
+    // codes) is put off, without being worked out, once a row above already saves that account; so is a row
+    // that turns out to save only accounts already saved. They come after the others.
+    const own = (id) => (id.includes('.') && services.includes(id.split('.')[0]) ? id.split('.')[0] : null);
+    const enough = () => most !== null && added >= most;
+    let left = cands.length;
+    let added = 0;
+    const covered = new Set();
+    const again = []; // worked out, and nothing new
+    const later = []; // put off without being worked out
+    const alone = []; // saves nothing by itself
+    const add = (c, list) => {
+      for (const x of list) covered.add(x.id);
+      row(c.kind, c.id, c.text, false, list);
+      added += 1;
+    };
+    for (const c of cands) {
+      if (enough()) break;
+      if (covered.has(own(c.id.split(':')[1]))) {
+        later.push(c);
+        continue;
+      }
+      left -= 1;
+      const list = c.real();
+      if (!list.length) alone.push(c);
+      else if (list.every((x) => covered.has(x.id))) again.push([c, list]);
+      else add(c, list);
+    }
+    for (const [c, list] of again) {
+      if (enough()) left += 1;
+      else add(c, list);
+    }
+    for (const c of later) {
+      if (enough()) break;
+      left -= 1;
+      const list = c.real();
+      if (list.length) add(c, list);
+      else alone.push(c);
+    }
+    // A row that saves nothing by itself is still one of the things some account needs (an Emergency Kit, with
+    // two-factor authentication at its worst): without it that account could never be got back here. It comes
+    // last, with every row asked for, and names those accounts as 'closer', not as saved.
+    for (const c of alone) {
+      if (most !== null) left += 1;
+      else row(c.kind, c.id, c.text, false, c.could.map((x) => ({ id: x.id, status: 'closer' })));
+    }
+    for (const id of have) {
+      // pressed: what it saves, with the same answers and without it
+      const without = startOf({ lost, have: have.filter((x) => x !== id) });
+      const st = statusesIn(sceneOf(services, without, w.answers), now.map((x) => x.id));
+      row('have', 'have:' + id, haveText(candidateFor(id), lang), true, rescued(st, now));
+    }
+
+    const order = new Map(services.map((id, k) => [id, k]));
+    return {
+      // what was pressed first; the rest stay in the order they were worked out
+      rows: rows
+        .map((r) => ({
+          ...r,
+          rescues: r.rescues
+            .sort((x, y) => (order.get(x.id) ?? Infinity) - (order.get(y.id) ?? Infinity))
+            .map((x) => ({ id: x.id, name: shortName(x.id, lang), status: x.status }))
+        }))
+        .sort((x, y) => Number(y.pressed) - Number(x.pressed)),
+      more: left > 0,
+      // an answer not given could still change the result
+      open: cands.some((c) => c.kind === 'answer')
+    };
+  }
+
+  /** Each account's status in a scene (now, later or gone). */
+  function statusesIn(scene, ids) {
+    const fast = cascade(run, { ...scene, allowSlow: false }).open;
+    const slow = cascade(run, { ...scene, held: [...fast.keys()], allowSlow: true }).open;
+    return ids.map((id) => ({ id, status: fast.has(id) ? 'now' : slow.has(id) ? 'later' : 'gone' }));
+  }
+
+  /** The condition of a "have" row, after "If " or 「もし」. */
+  function haveText(c, lang) {
+    const W = WORDS[lang];
+    if (c.type === 'way') {
+      const way = waysById.get(c.id);
+      const label = pick(lang, way.label, way.label_ja);
+      const service = shortName(way.of, lang);
+      return W.haveWay(label, label.includes(service) ? null : service);
+    }
+    if (c.id === 'seckey') return W.haveSeckey;
+    if (c.id === 'notebook') return W.haveNotebook;
+    if (c.id === '1password.kit') return W.haveKit;
+    const m = /^([^.]+)\.(codes|code)$/.exec(c.id);
+    if (m) return W.haveCodes(shortName(m[1], lang));
+    const item = items.get(c.id) ?? { id: c.id };
+    return (item.kind === 'person' ? W.havePerson : W.havePrepared)(itemName(item, lang));
+  }
+
+  /**
+   * For each account not open right away: the thing on the page that took it down (a lost thing or another
+   * account, null when neither) and how many such steps it is from a lost thing (see falls). `roots`: for an
+   * account taken down by a lost thing when two are lost, each one that would by itself bring it back, so the
+   * page can draw from the one just pressed.
+   */
+  function pulledBy(scene, lost, openNow, accounts) {
+    const at = falls(ways, { open: openNow, lost, extra: scene.extra, off: scene.off });
+    // what opens right away with one of the lost things back: asked only when more than one is lost
+    const back = lost.length > 1
+      ? lost.map((id) => [id, cascade(run, { held: [...scene.held, id], extra: scene.extra, off: scene.off, allowSlow: false }).open])
+      : [];
+    const onPage = new Set([...lost, ...accounts.map((a) => a.id)]);
+    const out = new Map();
+    const find = (id) => {
+      if (out.has(id)) return out.get(id);
+      // up through what is not drawn (a phone number, an inbox) to the first thing that is
+      let by = at.get(id)?.by ?? null;
+      for (let n = 0; by && !onPage.has(by) && n < at.size; n += 1) by = at.get(by)?.by ?? null;
+      if (by && !at.get(by)?.rooted) by = null; // closed whatever is lost: nothing to point from
+      const direct = by !== null && lost.includes(by);
+      const got = {
+        by,
+        step: by && !direct ? find(by).step + 1 : 1,
+        roots: direct ? back.filter(([, open]) => open.has(id)).map(([thing]) => thing) : []
+      };
+      out.set(id, got);
+      return got;
+    };
+    for (const a of accounts) if (a.status !== 'now') find(a.id);
+    return out;
   }
 
   /**
    * For an account that opens only after a wait: the wait of the slow way it opens through,
    * its own or that of something it needs ("a visit to a carrier shop"), in `lang`, or A_WAIT.
    */
-  function laterWaits(scene, lang) {
-    let fast = null;
+  function laterWaits(scene, lang, openNow = null) {
+    let fast = openNow;
     let slow = null;
-    let ways = null;
     const inUse = (w) => (w.on || scene.extra.includes(w.id)) && !scene.off.includes(w.id);
     const find = (id, seen) => {
       if (seen.has(id)) return null;
@@ -320,11 +564,8 @@ export function createModel(run) {
       return null;
     };
     return (id) => {
-      if (!ways) {
-        fast = cascade(run, { held: scene.held, extra: scene.extra, off: scene.off, allowSlow: false }).open;
-        slow = cascade(run, { held: [...fast.keys()], extra: scene.extra, off: scene.off, allowSlow: true }).open;
-        ways = listWays(run);
-      }
+      fast ??= cascade(run, { held: scene.held, extra: scene.extra, off: scene.off, allowSlow: false }).open;
+      slow ??= cascade(run, { held: [...fast.keys()], extra: scene.extra, off: scene.off, allowSlow: true }).open;
       if (fast.has(id)) return null; // at hand or open right away: no wait to name
       const way = find(id, new Set());
       // the English length decides in both languages, so both write the same waits
@@ -332,77 +573,30 @@ export function createModel(run) {
     };
   }
 
-  /** A candidate as the add button keeps it. */
-  function candidateOf(c, lang) {
-    const way = c.type === 'way' ? wayLabels.get(c.id) : undefined;
-    return {
-      type: c.type, id: c.id, add: c.add, ways: c.ways, text: c.text, text_ja: c.text_ja,
-      wayLabel: way ? pick(lang, way.label, way.label_ja) : undefined
-    };
-  }
-
-  /**
-   * The one thing to add that lets most of the keystone's accounts open without it, or null.
-   * Suggestions come from the scene with the keystone blocked; those that are the keystone or a way into it are left out.
-   */
-  function bypass(scene, ks, items, lang) {
-    const into = listWays(run).filter((w) => w.of === ks.id).map((w) => w.id);
-    const blocked = {
-      held: scene.held.filter((id) => id !== ks.id),
-      extra: scene.extra,
-      off: [...new Set([...scene.off, ...into])]
-    };
-    const list = suggest(run, blocked).filter((c) => c.id !== ks.id && !c.ways.some((w) => into.includes(w)));
-    let best = null;
-    let most = 0;
-    for (const c of list) {
-      const open = cascade(run, {
-        held: [...new Set([...blocked.held, ...c.add])],
-        extra: [...new Set([...blocked.extra, ...c.ways])],
-        off: blocked.off.filter((w) => !c.ways.includes(w)),
-        allowSlow: true
-      }).open;
-      const m = ks.accounts.filter((a) => open.has(a)).length;
-      if (m > most) {
-        best = c;
-        most = m;
-      }
-    }
-    if (!best) return null;
-    const n = ks.accounts.length;
-    const W = WORDS[lang];
-    const name = itemName(items.get(ks.id) ?? { id: ks.id, kind: ks.kind }, lang);
-    const note = most === n
-      ? (n === 1 ? W.opensIt(name) : W.opensAll(n, name))
-      : W.opensSome(most, n, name);
-    const c = candidateOf(best, lang);
-    return { candidate: c, label: candidateLabel(c, lang), note, trying: false };
-  }
-
   function reasonFor(id, scene, lang) {
-    const ways = waysOf(run, id, { held: scene.held, extra: scene.extra, off: scene.off });
-    const way = ways.find((w) => w.state === 'now')
-      ?? ways.find((w) => w.state === 'later')
-      ?? ways.find((w) => w.basis !== 'session')
-      ?? ways[0];
+    const list = waysOf(run, id, { held: scene.held, extra: scene.extra, off: scene.off });
+    const way = list.find((w) => w.state === 'now')
+      ?? list.find((w) => w.state === 'later')
+      ?? list.find((w) => w.basis !== 'session')
+      ?? list[0];
     if (!way) return { text: '', source: null };
-    const missing = way.state === 'blocked' ? way.missing.map((m) => pick(lang, m.name, m.name_ja)) : [];
-    const text = WORDS[lang].reason(pick(lang, way.label, way.label_ja), missing);
+    const missingNames = way.state === 'blocked' ? way.missing.map((m) => pick(lang, m.name, m.name_ja)) : [];
+    const text = WORDS[lang].reason(pick(lang, way.label, way.label_ja), missingNames);
     return { text, source: way.basis === 'official' ? way.source : null };
   }
 
   /**
-   * The graph with these answers written in, for an AI agent to read.
-   * @param {{ services: string[], answers: Record<string,string>, skipped: string[] }} input
+   * The graph with these answers and what the person has written in, for an AI agent to read.
+   * @param {{ services: string[], answers: Record<string,string>, have?: string[] }} input
    */
   function exportFor(input) {
     const services = cleanServices(input.services);
     sync(services);
-    return exportDump(run, {
-      services,
-      answers: cleanAnswers(services, input.answers),
-      skipped: cleanSkipped(services, input.skipped)
+    const have = cleanHave(services, input.have).map((id) => {
+      const c = candidateFor(id);
+      return { add: c.add, ways: c.ways, said: haveText(c, 'en') };
     });
+    return exportDump(run, { services, answers: cleanAnswers(services, input.answers), have });
   }
 
   return { result, quick, exportDump: exportFor };

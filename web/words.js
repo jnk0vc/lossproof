@@ -30,32 +30,29 @@ export const WORDS = {
     haveToWait: (n) => (n === 1 ? 'One account has to wait.' : Word(n) + ' accounts have to wait.'),
     restNow: 'You can still get into the rest right away.',
     everything: 'You can still get into everything.',
-    assumes: 'This assumes the most common setup.',
-    space: ' ', // between two sentences
+    atWorst: (headline) => 'At worst, ' + headline.charAt(0).toLowerCase() + headline.slice(1),
 
     // notes in the hand
-    keyNote: (n) => (n === 1 ? '1 account depends on this' : n + ' accounts depend on this'),
-    keyWarn: (n) => 'lose this too and ' + (n === 1 ? '1 account is gone' : n + ' accounts are gone'),
+    // numbers as words: the hand's 1 reads as a capital I
+    keyNote: (n) => (n === 1 ? 'one account depends on this' : word(n) + ' accounts depend on this'),
+    keyWarn: (n) => 'lose this too and ' + (n === 1 ? 'one account is gone' : word(n) + ' accounts are gone'),
     waitNote: (wait) => 'after ' + wait,
     backAfter: (wait) => 'back after ' + wait,
     lostMark: 'lost',
 
-    // the next step
-    turnOn: (way) => 'Turn on: ' + way,
-    addSeckey: 'Add a security key',
-    keepNotebook: 'Keep a password notebook',
-    keepKit: 'Keep your 1Password Emergency Kit',
-    keepCodes: (name) => 'Keep ' + name + ' backup codes',
-    prepare: (text) => 'Prepare: ' + text,
-    takeAway: 'Take it away',
-    trying: 'You are trying it.',
-    moreNow: (n) => (n === 1 ? '1 more opens right away' : n + ' more open right away'),
-    moreLater: (n) => (n === 1 ? '1 more opens after a wait' : n + ' more open after a wait'),
-    nothingToAdd: 'Nothing you could add would change this scene.',
-    opensIt: (name) => 'Opens it without your ' + name + '.',
-    opensAll: (n, name) => 'Opens all ' + word(n) + ' without your ' + name + '.',
-    opensSome: (m, n, name) => 'Opens ' + word(m) + ' of the ' + word(n) + ' without your ' + name + '.',
-    dontKnow: "I don't know",
+    // the "if" rows: what would be true, and the sentence it goes into
+    ifsTitle: 'Press what is true for you.',
+    showMore: 'Show more',
+    ifAnswer: (cond) => 'If ' + cond,
+    ifHave: (cond) => 'If ' + cond,
+    haveSeckey: 'you have added a security key',
+    haveCodes: (name) => 'you have kept ' + name + ' backup codes',
+    haveKit: 'you have kept your 1Password Emergency Kit',
+    haveNotebook: 'you have kept a password notebook',
+    // the service is named when the way's label does not name it
+    haveWay: (label, service) => 'you have turned on' + (service ? ' for ' + service : '') + ': ' + label,
+    havePrepared: (name) => 'you have prepared: ' + name,
+    havePerson: (name) => 'you have a ' + name, // someone who can help, such as an emergency contact
 
     // the reason line under the tiles
     reason: (text, missing) => (missing.length
@@ -64,7 +61,7 @@ export const WORDS = {
     source: 'Source',
 
     // read aloud
-    said: { now: 'open now', later: 'opens after a wait', gone: 'no way in' },
+    said: { now: 'open now', later: 'opens after a wait', gone: 'no way in', closer: 'needs something else too' },
     list: ', ',
     thingSaid: (name, lost, note) =>
       (lost ? name + ', lost. Press to get it back.' : name + '. Press if you lose it.') + (note ? ' ' + note + '.' : ''),
@@ -102,8 +99,7 @@ export const WORDS = {
     haveToWait: (n) => c(n) + 'のアカウントは、すぐには入れません。',
     restNow: '残りには今すぐ入れます。',
     everything: 'どのアカウントにも入れます。',
-    assumes: 'よくある設定を仮に置いた結果です。',
-    space: '',
+    atWorst: (headline) => '最悪の場合、' + headline,
 
     keyNote: (n) => 'これがないと' + c(n) + 'に入れない',
     keyWarn: (n) => 'これもなくすと' + c(n) + 'に入れない',
@@ -111,28 +107,24 @@ export const WORDS = {
     backAfter: (wait) => wait + 'に戻る',
     lostMark: '紛失',
 
-    turnOn: (way) => '設定する: ' + way,
-    addSeckey: 'セキュリティキーを足す',
-    keepNotebook: 'パスワードをノートに控える',
-    keepKit: '1PasswordのEmergency Kitを手元に置く',
-    keepCodes: (name) => name + 'のバックアップコードを控える',
-    prepare: (text) => '用意する: ' + text,
-    takeAway: '外す',
-    trying: '試しに足しています。',
-    moreNow: (n) => 'あと' + c(n) + '、すぐ入れるようになります',
-    moreLater: (n) => 'あと' + c(n) + '、待てば入れるようになります',
-    nothingToAdd: '足して変わる物はありません。',
-    opensIt: (name) => name + 'がなくても入れます',
-    opensAll: (n, name) => name + 'がなくても、' + c(n) + '全部に入れます',
-    opensSome: (m, n, name) => name + 'がなくても、' + c(n) + 'のうち' + c(m) + 'に入れます',
-    dontKnow: 'わからない',
+    ifsTitle: 'あてはまる物を押してください。',
+    showMore: 'ほかの条件も見る',
+    ifAnswer: (cond) => 'もし' + cond + 'なら',
+    ifHave: (cond) => 'もし' + cond,
+    haveSeckey: 'セキュリティキーを登録していたら',
+    haveCodes: (name) => name + 'のバックアップコードを控えていたら',
+    haveKit: '1PasswordのEmergency Kitを手元に置いていたら',
+    haveNotebook: 'パスワードをノートに控えていたら',
+    haveWay: (label, service) => (service ? service + 'で' : '') + '「' + label + '」を設定していたら',
+    havePrepared: (name) => name + 'を用意していたら',
+    havePerson: (name) => name + 'がいたら',
 
     reason: (text, missing) => (missing.length
       ? text + '。足りない物: ' + missing.join('、') + '。'
       : /[。?!？！]$/.test(text) ? text : text + '。'),
     source: '出典',
 
-    said: { now: '今すぐ入れる', later: '待てば入れる', gone: '入れない' },
+    said: { now: '今すぐ入れる', later: '待てば入れる', gone: '入れない', closer: 'これだけでは足りない' },
     list: '、',
     thingSaid: (name, lost, note) =>
       (lost ? name + '。なくした状態です。押すと戻ります。' : name + '。なくしたら押してください。') + (note ? note + '。' : ''),

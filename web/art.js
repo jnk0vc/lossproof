@@ -78,7 +78,7 @@ function rng(seed) {
   };
 }
 
-const jitter = (seed) => {
+export const jitter = (seed) => {
   const r = rng(seed);
   return (n) => (r() - 0.5) * 2 * n;
 };

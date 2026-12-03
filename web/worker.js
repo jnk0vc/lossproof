@@ -1,7 +1,7 @@
 // Works out results off the main thread, so the page keeps responding.
 // Import maps do not apply in workers: relate-wasm is loaded by URL from vendor/ (the same files web/index.html maps).
 // Requests: { id, type: 'open' | 'quick' | 'result' | 'export', input? }
-// 'quick' replies with the scene from the default answers (model.js); 'export' with the dump for AI agents
+// 'quick' replies with the scene from a quick search for the worst answers (model.js); 'export' with the dump for AI agents
 // (src/core/portable.js).  Replies: { id, ok, value | error }
 // The page runs two of these, one for 'quick' and one for 'result' and 'export', each with its own database.
 // Only the last of the 'result' requests waiting is worked out; the older ones get { id, ok: true, value: null }.

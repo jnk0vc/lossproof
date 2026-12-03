@@ -57,6 +57,15 @@ test("the Japanese words in the page break where BudouX breaks them", async () =
   }
 });
 
+test("every word the page and the model read is in WORDS", () => {
+  const keys = new Set(Object.keys(WORDS.en));
+  for (const [file, pattern] of [["web/main.js", /(?:words\(\)|\bw)\.(\w+)/g], ["web/model.js", /\bW\.(\w+)/g]]) {
+    const used = [...readFileSync(join(root, file), "utf8").matchAll(pattern)].map((m) => m[1]);
+    assert.ok(used.length > 5, file);
+    assert.deepEqual([...new Set(used)].filter((k) => !keys.has(k)), [], file);
+  }
+});
+
 // --- the language, decided before anything is drawn ------------------------------------------------------
 
 const langScript = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];
