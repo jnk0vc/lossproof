@@ -4,3 +4,7 @@ dist
 vendor
 .DS_Store
 .wrangler
+
+# built by npm run eval:make
+eval/large/graph.json
+eval/large/graph.rl

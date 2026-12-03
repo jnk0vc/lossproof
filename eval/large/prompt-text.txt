@@ -1,0 +1,230 @@
+You are helping one person understand how they get into their own accounts.
+You have no tools. Everything known is written below.
+
+How to read it:
+- An item is an account, a device, a secret, an object, a person, or a link such as the phone number or the inbox.
+- A way is one method of getting into the item after "into:". It works only when every item after "needs:" is open.
+- At hand means the person has it. What a question says is lost is not at hand.
+- A way is usable when it is set up. A slow way is usable only when the question allows a wait.
+- An item is open when it is at hand, or when at least one usable way into it has all of its needs open. Apply this again and again until nothing more opens.
+- "Right away" means open without any slow way. "After a wait" means open once slow ways are allowed, but not right away. "Not at all" means not open even then.
+- Preparing an item beforehand means: it is at hand, and every way that is not set up, can be added, needs that item, and needs no other item that has no way in and is not at hand, is set up. Preparing a way means that one way is set up; this is possible only for a way that can be added and needs no item that has no way in and is not at hand.
+
+Items (id | kind | name | at hand):
+- 1password | account | 1Password | at hand: no (it has ways in)
+- 1password.codes | object | 1Password recovery code | at hand: no
+- 1password.kit | object | 1Password Emergency Kit (with your Secret Key) | at hand: no
+- 1password.organizer | person | 1Password family organizer | at hand: no
+- 1password.password | secret | 1Password account password (you know it) | at hand: yes
+- apple | account | Apple Account | at hand: no (it has ways in)
+- apple.key | object | Apple recovery key (written down) | at hand: no
+- apple.password | secret | Apple Account password (you know it) | at hand: yes
+- authapp | factor | Authenticator app | at hand: no (it has ways in)
+- aws | account | AWS (root user) | at hand: no (it has ways in)
+- bank | account | Bank (typical setup) | at hand: no (it has ways in)
+- bitwarden | account | Bitwarden | at hand: no (it has ways in)
+- bitwarden.code | object | Bitwarden two-step login recovery code (kept outside the vault) | at hand: no
+- bitwarden.contact | person | Bitwarden trusted emergency contact (takeover access) | at hand: no
+- bitwarden.password | secret | Bitwarden master password (you know it) | at hand: yes
+- computer | device | Computer at home | at hand: yes
+- discord | account | Discord | at hand: no (it has ways in)
+- discord.codes | object | Discord backup codes (kept off your phone) | at hand: no
+- dropbox | account | Dropbox | at hand: no (it has ways in)
+- dropbox.codes | object | Dropbox emergency backup codes (kept off your phone) | at hand: no
+- facebook | account | Facebook | at hand: no (it has ways in)
+- facebook.codes | object | Facebook recovery codes (kept off your phone) | at hand: no
+- github | account | GitHub | at hand: no (it has ways in)
+- github.codes | object | GitHub recovery codes (kept off your phone) | at hand: no
+- google | account | Google Account | at hand: no (it has ways in)
+- google.codes | object | Google backup codes (kept off your phone) | at hand: no
+- google.password | secret | Google password (you know it) | at hand: yes
+- idcard | object | Photo ID | at hand: yes
+- inbox | factor | Your main email inbox | at hand: no (it has ways in)
+- instagram | account | Instagram | at hand: no (it has ways in)
+- instagram.codes | object | Instagram backup codes (kept off your phone) | at hand: no
+- line | account | LINE | at hand: no (it has ways in)
+- microsoft | account | Microsoft account | at hand: no (it has ways in)
+- microsoft.password | secret | Microsoft password (you know it) | at hand: yes
+- notebook | object | Password notebook | at hand: no
+- number | factor | Phone number (SMS and calls) | at hand: no (it has ways in)
+- passwords | factor | Your saved passwords | at hand: no (it has ways in)
+- paypal | account | PayPal | at hand: no (it has ways in)
+- phone | device | Phone | at hand: yes
+- proton | account | Proton Account | at hand: no (it has ways in)
+- proton.codes | object | Proton 2FA recovery codes | at hand: no
+- proton.password | secret | Proton Account password (you know it) | at hand: yes
+- seckey | device | Security key | at hand: no
+- signal | account | Signal | at hand: no (it has ways in)
+- signal.pin | secret | Signal PIN (you know it) | at hand: yes
+- slack | account | Slack | at hand: no (it has ways in)
+- slack.admin | person | Slack workspace owner or admin | at hand: no
+- slack.codes | object | Slack backup codes | at hand: no
+- telegram | account | Telegram | at hand: no (it has ways in)
+- whatsapp | account | WhatsApp | at hand: no (it has ways in)
+- x | account | X | at hand: no (it has ways in)
+- x.codes | object | X backup code (kept off your phone) | at hand: no
+
+Ways (id | into | needs | set up | slow | can be added | what it is):
+- 1password/on-phone | into: 1password | needs: 1password.password, phone | set up: yes | slow: no | can be added: no | Signed-in app on your phone + account password
+- 1password/on-computer | into: 1password | needs: 1password.password, computer | set up: yes | slow: no | can be added: no | Signed-in app on your computer + account password
+- 1password/kit | into: 1password | needs: 1password.kit, 1password.password | set up: yes | slow: no | can be added: no | Account password + Emergency Kit (two-factor off)
+- 1password/kit-authapp | into: 1password | needs: 1password.kit, 1password.password, authapp | set up: no | slow: no | can be added: no | Account password + Emergency Kit + authenticator app code
+- 1password/kit-seckey | into: 1password | needs: 1password.kit, 1password.password, seckey | set up: no | slow: no | can be added: no | Account password + Emergency Kit + security key
+- 1password/recovery-code | into: 1password | needs: 1password.codes, inbox | set up: no | slow: yes (up to 24 hours) | can be added: no | Recovery code + account email
+- 1password/organizer | into: 1password | needs: 1password.organizer, inbox | set up: no | slow: yes (a wait) | can be added: no | Family organizer recovers your account
+- apple/on-phone | into: apple | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- apple/on-computer | into: apple | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- apple/password-sms | into: apple | needs: apple.password, number | set up: yes | slow: no | can be added: no | Password + code to your trusted phone number
+- apple/password-seckey | into: apple | needs: apple.password, seckey | set up: no | slow: no | can be added: no | Password + security key
+- apple/recovery-key | into: apple | needs: apple.key, number | set up: no | slow: yes (a wait) | can be added: no | Recovery key + code to your trusted phone number, on an Apple device
+- authapp/on-phone | into: authapp | needs: phone | set up: yes | slow: no | can be added: no | App on your phone (assumed)
+- authapp/google-sync | into: authapp | needs: google | set up: yes | slow: yes (a wait) | can be added: yes | Google Authenticator synced to your Google Account (on a new phone)
+- aws/password-authapp | into: aws | needs: authapp, passwords | set up: yes | slow: no | can be added: no | Root password + authenticator app code
+- aws/password-seckey | into: aws | needs: passwords, seckey | set up: no | slow: no | can be added: yes | Root password + security key
+- aws/alt-factors | into: aws | needs: inbox, number, passwords | set up: yes | slow: no | can be added: no | Root password + email verification + call to your contact phone number (when MFA is unavailable)
+- aws/reset-authapp | into: aws | needs: authapp, inbox | set up: yes | slow: no | can be added: no | Password reset email + authenticator app code
+- aws/reset-seckey | into: aws | needs: inbox, seckey | set up: no | slow: no | can be added: yes | Password reset email + security key
+- aws/reset-alt-factors | into: aws | needs: inbox, number | set up: yes | slow: no | can be added: no | Password reset email + email verification + call to your contact phone number
+- bank/app | into: bank | needs: phone | set up: yes | slow: no | can be added: no | Bank app on your phone (assumed)
+- bank/web-password-sms | into: bank | needs: number, passwords | set up: yes | slow: no | can be added: no | Website with password + code by text (assumed)
+- bank/branch-id | into: bank | needs: idcard | set up: yes | slow: yes (a wait) | can be added: no | Identity check at a branch (assumed)
+- bitwarden/on-phone | into: bitwarden | needs: bitwarden.password, phone | set up: yes | slow: no | can be added: no | Logged-in app on your phone + master password
+- bitwarden/on-computer | into: bitwarden | needs: bitwarden.password, computer | set up: yes | slow: no | can be added: no | Logged-in app on your computer + master password
+- bitwarden/password-email | into: bitwarden | needs: bitwarden.password, inbox | set up: yes | slow: no | can be added: no | Master password + verification code sent to your email (two-step login off)
+- bitwarden/password-authapp | into: bitwarden | needs: authapp, bitwarden.password | set up: no | slow: no | can be added: no | Master password + authenticator app code (two-step login on)
+- bitwarden/password-seckey | into: bitwarden | needs: bitwarden.password, seckey | set up: no | slow: no | can be added: no | Master password + security key (two-step login on)
+- bitwarden/recovery-code | into: bitwarden | needs: bitwarden.code, bitwarden.password | set up: no | slow: no | can be added: no | Master password + two-step login recovery code
+- bitwarden/emergency-contact | into: bitwarden | needs: bitwarden.contact | set up: no | slow: yes (at least one day) | can be added: yes | Trusted emergency contact takes over after the wait time (premium)
+- discord/on-phone | into: discord | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- discord/on-computer | into: discord | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- discord/password | into: discord | needs: passwords | set up: yes | slow: no | can be added: no | Email + password (MFA off)
+- discord/reset-email | into: discord | needs: inbox | set up: yes | slow: no | can be added: no | Password reset email (MFA off)
+- discord/password-authapp | into: discord | needs: authapp, passwords | set up: no | slow: no | can be added: no | Password + authenticator app code (MFA on)
+- discord/password-sms | into: discord | needs: number, passwords | set up: no | slow: no | can be added: no | Password + code by text (MFA on, set up after an authenticator app)
+- discord/password-seckey | into: discord | needs: passwords, seckey | set up: no | slow: no | can be added: no | Password + security key (MFA on)
+- discord/password-codes | into: discord | needs: discord.codes, passwords | set up: no | slow: no | can be added: no | Password + backup code (MFA on)
+- discord/reset-authapp | into: discord | needs: authapp, inbox | set up: no | slow: no | can be added: no | Password reset email + authenticator app code (MFA on)
+- dropbox/on-phone | into: dropbox | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- dropbox/on-computer | into: dropbox | needs: computer | set up: yes | slow: no | can be added: no | Dropbox desktop app on your computer
+- dropbox/password-email | into: dropbox | needs: inbox, passwords | set up: yes | slow: no | can be added: no | Password + one-time code sent to your email (2FA off)
+- dropbox/reset-email | into: dropbox | needs: inbox | set up: yes | slow: no | can be added: no | Password reset link + one-time code, both sent to your email (2FA off)
+- dropbox/password-sms | into: dropbox | needs: number, passwords | set up: no | slow: no | can be added: no | Password + code by text (2FA on)
+- dropbox/password-authapp | into: dropbox | needs: authapp, passwords | set up: no | slow: no | can be added: no | Password + authenticator app code (2FA on)
+- dropbox/password-seckey | into: dropbox | needs: passwords, seckey | set up: no | slow: no | can be added: no | Password + security key on dropbox.com (2FA on)
+- dropbox/password-codes | into: dropbox | needs: dropbox.codes, passwords | set up: no | slow: no | can be added: no | Password + emergency backup code (2FA on)
+- facebook/on-phone | into: facebook | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- facebook/on-computer | into: facebook | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- facebook/password | into: facebook | needs: passwords | set up: yes | slow: no | can be added: no | Password only, two-factor off (assumed)
+- facebook/reset-email | into: facebook | needs: inbox | set up: yes | slow: no | can be added: no | Password reset through your email (two-factor off)
+- facebook/password-authapp | into: facebook | needs: authapp, passwords | set up: no | slow: no | can be added: no | Password + authentication app code (two-factor on)
+- facebook/password-sms | into: facebook | needs: number, passwords | set up: no | slow: no | can be added: no | Password + code by text (two-factor on)
+- facebook/password-seckey | into: facebook | needs: passwords, seckey | set up: no | slow: no | can be added: no | Password + security key (two-factor on)
+- facebook/password-codes | into: facebook | needs: facebook.codes, passwords | set up: no | slow: no | can be added: no | Password + recovery code (two-factor on)
+- github/on-phone | into: github | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- github/on-computer | into: github | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- github/password-authapp | into: github | needs: authapp, passwords | set up: yes | slow: no | can be added: no | Password + authenticator app code
+- github/password-sms | into: github | needs: number, passwords | set up: no | slow: no | can be added: yes | Password + code by text
+- github/password-seckey | into: github | needs: passwords, seckey | set up: no | slow: no | can be added: yes | Password + security key
+- github/password-codes | into: github | needs: github.codes, passwords | set up: no | slow: no | can be added: yes | Password + recovery code
+- github/reset-authapp | into: github | needs: authapp, inbox | set up: yes | slow: no | can be added: no | Password reset email + authenticator app code
+- github/reset-sms | into: github | needs: inbox, number | set up: no | slow: no | can be added: yes | Password reset email + code by text
+- github/reset-seckey | into: github | needs: inbox, seckey | set up: no | slow: no | can be added: yes | Password reset email + security key
+- github/reset-codes | into: github | needs: github.codes, inbox | set up: no | slow: no | can be added: yes | Password reset email + recovery code
+- google/on-phone | into: google | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- google/on-computer | into: google | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- google/password-sms | into: google | needs: google.password, number | set up: no | slow: no | can be added: yes | Password + code by text or call
+- google/password-authapp | into: google | needs: authapp, google.password | set up: yes | slow: no | can be added: yes | Password + authenticator app code
+- google/password-seckey | into: google | needs: google.password, seckey | set up: no | slow: no | can be added: yes | Password + security key
+- google/password-codes | into: google | needs: google.codes, google.password | set up: no | slow: no | can be added: yes | Password + backup code
+- inbox/gmail | into: inbox | needs: google | set up: yes | slow: no | can be added: no | Gmail is your main email (assumed)
+- inbox/icloud | into: inbox | needs: apple | set up: no | slow: no | can be added: no | iCloud Mail is your main email (assumed)
+- inbox/outlook | into: inbox | needs: microsoft | set up: no | slow: no | can be added: no | Outlook.com is your main email (assumed)
+- inbox/proton | into: inbox | needs: proton | set up: no | slow: no | can be added: no | Proton Mail is your main email (assumed)
+- instagram/on-phone | into: instagram | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- instagram/on-computer | into: instagram | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- instagram/password | into: instagram | needs: passwords | set up: yes | slow: no | can be added: no | Password only, two-factor off (assumed)
+- instagram/link-email | into: instagram | needs: inbox | set up: yes | slow: no | can be added: no | Login link sent to your email (two-factor off)
+- instagram/link-sms | into: instagram | needs: number | set up: no | slow: no | can be added: no | Login link by text to the phone number on your account (two-factor off)
+- instagram/password-authapp | into: instagram | needs: authapp, passwords | set up: no | slow: no | can be added: no | Password + authentication app code (two-factor on)
+- instagram/password-sms | into: instagram | needs: number, passwords | set up: no | slow: no | can be added: no | Password + code by text (two-factor on)
+- instagram/password-whatsapp | into: instagram | needs: passwords, whatsapp | set up: no | slow: no | can be added: no | Password + code sent to WhatsApp (two-factor on, set up after text message codes)
+- instagram/password-codes | into: instagram | needs: instagram.codes, passwords | set up: no | slow: no | can be added: no | Password + backup code (two-factor on)
+- instagram/facebook | into: instagram | needs: facebook | set up: no | slow: no | can be added: no | Log in with Facebook (accounts linked)
+- line/on-phone | into: line | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- line/on-computer | into: line | needs: computer | set up: no | slow: no | can be added: yes | LINE for PC is signed in on your computer
+- line/number-password | into: line | needs: number, passwords | set up: yes | slow: no | can be added: no | Same phone number (SMS code) + LINE password, on a new phone (Japan, Korea, Taiwan, Thailand, Hong Kong)
+- line/passkey-apple | into: line | needs: apple | set up: no | slow: yes (a wait) | can be added: yes | Passkey, on a new iPhone signed in to the same Apple Account
+- line/passkey-google | into: line | needs: google | set up: no | slow: yes (a wait) | can be added: yes | Passkey, on a new Android phone signed in to the same Google Account
+- microsoft/on-phone | into: microsoft | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- microsoft/on-computer | into: microsoft | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- microsoft/password-email | into: microsoft | needs: inbox, microsoft.password | set up: yes | slow: no | can be added: yes | Password + code by email
+- microsoft/password-sms | into: microsoft | needs: microsoft.password, number | set up: no | slow: no | can be added: yes | Password + code by text (being phased out)
+- microsoft/password-authapp | into: microsoft | needs: authapp, microsoft.password | set up: no | slow: no | can be added: yes | Password + authenticator app code
+- microsoft/passwordless-seckey | into: microsoft | needs: seckey | set up: no | slow: no | can be added: no | Security key (passwordless account)
+- number/sim | into: number | needs: phone | set up: yes | slow: no | can be added: no | SIM in your phone (assumed)
+- number/carrier-reissue | into: number | needs: idcard | set up: yes | slow: yes (a visit to a carrier shop) | can be added: no | Carrier reissues your SIM at a shop, with photo ID (read for NTT Docomo, au and SoftBank; differs by carrier)
+- passwords/on-paper | into: passwords | needs: notebook | set up: no | slow: no | can be added: no | Written in a notebook (assumed)
+- passwords/in-google | into: passwords | needs: google | set up: no | slow: no | can be added: no | Saved in Google Password Manager (assumed)
+- passwords/in-apple | into: passwords | needs: apple | set up: no | slow: no | can be added: no | Saved in iCloud Keychain (assumed)
+- passwords/in-1password | into: passwords | needs: 1password | set up: yes | slow: no | can be added: no | Saved in 1Password (assumed)
+- passwords/in-bitwarden | into: passwords | needs: bitwarden | set up: no | slow: no | can be added: no | Saved in Bitwarden (assumed)
+- paypal/on-phone | into: paypal | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- paypal/on-computer | into: paypal | needs: computer, passwords | set up: yes | slow: no | can be added: no | Remembered computer + password
+- paypal/password-email | into: paypal | needs: inbox, passwords | set up: yes | slow: no | can be added: no | Password + security check code sent to your email
+- paypal/password-sms | into: paypal | needs: number, passwords | set up: yes | slow: no | can be added: no | Password + security check code by text or call
+- paypal/password-authapp | into: paypal | needs: authapp, passwords | set up: no | slow: no | can be added: no | Password + authenticator app code (2-step verification on)
+- paypal/reset-email | into: paypal | needs: inbox | set up: yes | slow: no | can be added: no | Forgot password + security check code sent to your email
+- paypal/reset-sms | into: paypal | needs: number | set up: yes | slow: no | can be added: no | Forgot password + security check code by text or call
+- proton/on-phone | into: proton | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- proton/on-computer | into: proton | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- proton/password | into: proton | needs: proton.password | set up: yes | slow: no | can be added: no | Password only, two-factor off (assumed)
+- proton/password-authapp | into: proton | needs: authapp, proton.password | set up: no | slow: no | can be added: no | Password + authenticator app code (2FA on)
+- proton/password-seckey | into: proton | needs: proton.password, seckey | set up: no | slow: no | can be added: no | Password + security key (2FA on)
+- proton/password-codes | into: proton | needs: proton.codes, proton.password | set up: no | slow: no | can be added: no | Password + 2FA recovery code
+- signal/on-phone | into: signal | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- signal/on-computer | into: signal | needs: computer | set up: no | slow: no | can be added: yes | Signal Desktop already linked (unlinks within 30 days without your phone)
+- signal/sms | into: signal | needs: number | set up: yes | slow: no | can be added: no | Register again with a code sent to your phone number (registration lock off)
+- signal/sms-pin | into: signal | needs: number, signal.pin | set up: no | slow: no | can be added: no | Code sent to your phone number + Signal PIN (registration lock on)
+- slack/on-phone | into: slack | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- slack/on-computer | into: slack | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- slack/email-code | into: slack | needs: inbox | set up: yes | slow: no | can be added: no | Code sent to your email (2FA off)
+- slack/google | into: slack | needs: google | set up: no | slow: no | can be added: no | Continue with Google
+- slack/apple | into: slack | needs: apple | set up: no | slow: no | can be added: no | Continue with Apple
+- slack/password-authapp | into: slack | needs: authapp, passwords | set up: no | slow: no | can be added: no | Password + authenticator app code (2FA on)
+- slack/password-sms | into: slack | needs: number, passwords | set up: no | slow: no | can be added: no | Password + code by text (2FA on)
+- slack/password-codes | into: slack | needs: passwords, slack.codes | set up: no | slow: no | can be added: no | Password + backup code (2FA on)
+- slack/admin | into: slack | needs: passwords, slack.admin | set up: no | slow: yes (a wait) | can be added: no | Owner or admin turns off your 2FA, then password
+- telegram/on-phone | into: telegram | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- telegram/on-computer | into: telegram | needs: computer | set up: no | slow: no | can be added: yes | Telegram on your computer is signed in
+- telegram/sms | into: telegram | needs: number | set up: yes | slow: no | can be added: no | Login code by text to your phone number (2-Step Verification off)
+- telegram/sms-password | into: telegram | needs: number, passwords | set up: no | slow: no | can be added: no | Login code by text + 2-Step Verification password
+- whatsapp/on-phone | into: whatsapp | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- whatsapp/on-computer | into: whatsapp | needs: computer | set up: no | slow: no | can be added: yes | WhatsApp already linked on your computer (stays connected for up to 14 days without your phone)
+- whatsapp/sms | into: whatsapp | needs: number | set up: yes | slow: no | can be added: no | Register again with a code sent to your phone number (two-step verification off)
+- whatsapp/sms-password | into: whatsapp | needs: number, passwords | set up: no | slow: no | can be added: no | Code sent to your phone number + two-step verification password
+- x/on-phone | into: x | needs: phone | set up: yes | slow: no | can be added: no | Already signed in on your phone
+- x/on-computer | into: x | needs: computer | set up: yes | slow: no | can be added: no | Already signed in on your computer
+- x/password | into: x | needs: passwords | set up: yes | slow: no | can be added: no | Password only, two-factor off (assumed)
+- x/reset-email | into: x | needs: inbox | set up: yes | slow: no | can be added: no | Password reset code sent to your email (two-factor off)
+- x/password-authapp | into: x | needs: authapp, passwords | set up: no | slow: no | can be added: no | Password + authenticator app code (two-factor on)
+- x/password-seckey | into: x | needs: passwords, seckey | set up: no | slow: no | can be added: no | Password + security key (two-factor on)
+- x/password-sms | into: x | needs: number, passwords | set up: no | slow: no | can be added: no | Password + code by text (two-factor on, X Premium only)
+- x/password-codes | into: x | needs: passwords, x.codes | set up: no | slow: no | can be added: no | Password + backup code (two-factor on)
+- x/google | into: x | needs: google | set up: no | slow: no | can be added: no | Sign in with Google (same email as your X account, two-factor off)
+- x/apple | into: x | needs: apple | set up: no | slow: no | can be added: no | Sign in with Apple (connected to your X account, two-factor off)
+
+Questions:
+q1. I lose my phone. Which of my accounts can I not get into right away?
+q2. I lose my phone and my computer. Which accounts can I get back into after a wait, but not right away?
+q3. I lose my phone and my computer. Which accounts can I not get back into at all, even after waiting?
+q4. I lose my phone, my computer and my ID card. Which accounts can I get back into after a wait?
+q5. I lose my phone and my computer. Apple comes back only after a wait. Which item has to come back first for Apple to open?
+q6. Before I lose my phone and my computer, I get a security key and set it up everywhere it can be added. Which accounts can I then get into right away?
+q7. I lose my phone and my computer. Which one thing, prepared beforehand, opens the most accounts right away? Give the id of the item or the way.
+q8. Slack can send me a sign-in code by email. Which account do I have to be in to read that email?
+q9. Before I lose my phone and my computer, I print Google's backup codes and keep them at home. Which accounts can I then get into right away?
+q10. I lose my phone. Can I still get into my Netflix account?
+
+Answer with one JSON object and nothing else: {"q1": [...], "q2": [...], ..., "q10": ...}.
+Each answer is a list of ids exactly as they appear in the data (an empty list when nothing qualifies).
+When the data does not say, the answer is the string "unknown" instead of a list. Do not guess.

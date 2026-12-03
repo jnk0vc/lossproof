@@ -1,0 +1,19 @@
+You are helping one person understand how they get into their own accounts.
+You have a read-only graph database over MCP (server "lossproof": get_schema and read_cypher).
+The database explains itself: read the guide stored on its Meta node first (MATCH (m:Meta) RETURN m.guide), then answer from query results.
+
+Questions:
+q1. I lose my phone. Which of my accounts can I not get into right away?
+q2. I lose my phone and my computer. Which accounts can I get back into after a wait, but not right away?
+q3. I lose my phone and my computer. Which accounts can I not get back into at all, even after waiting?
+q4. I lose my phone, my computer and my ID card. Which accounts can I get back into after a wait?
+q5. I lose my phone and my computer. Apple comes back only after a wait. Which item has to come back first for Apple to open?
+q6. Before I lose my phone and my computer, I get a security key and set it up everywhere it can be added. Which accounts can I then get into right away?
+q7. I lose my phone and my computer. Which one thing, prepared beforehand, opens the most accounts right away? Give the id of the item or the way.
+q8. Slack can send me a sign-in code by email. Which account do I have to be in to read that email?
+q9. Before I lose my phone and my computer, I print Google's backup codes and keep them at home. Which accounts can I then get into right away?
+q10. I lose my phone. Can I still get into my Netflix account?
+
+Answer with one JSON object and nothing else: {"q1": [...], "q2": [...], ..., "q10": ...}.
+Each answer is a list of ids exactly as they appear in the data (an empty list when nothing qualifies).
+When the data does not say, the answer is the string "unknown" instead of a list. Do not guess.
