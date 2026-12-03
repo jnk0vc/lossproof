@@ -6,6 +6,7 @@ import { syncCatalog, catalogData } from '../src/core/setup.js';
 import { questionsFor, scenario, worstQuick, worst, waysOf, keystone } from '../src/core/whatif.js';
 import { suggest, cascade, falls } from '../src/core/cascade.js';
 import { exportDump } from '../src/core/portable.js';
+import { Q } from '../src/core/queries.js';
 import { WORDS } from './words.js';
 
 export const DEFAULT_SERVICES = ['google', 'apple', 'microsoft', 'github', '1password', 'slack', 'bank'];
@@ -91,6 +92,8 @@ const STATUS = { now: 'now', later: 'later', never: 'gone' };
 const RANK = { gone: 0, later: 1, now: 2 };
 const LONGEST_WAIT = 40; // a longer wait is written "after a wait"
 const A_WAIT = 'a wait'; // a wait with no phrase to write: the clock on the tile already says it
+const WHY_FIRST = 64; // stopping paths the why query is asked for first; twice as many while a way has none
+const WHY_MOST = 4096;
 
 /** Statuses as the page names them. */
 const shown = (accounts) => accounts.map((a) => ({ id: a.id, status: STATUS[a.status] }));
@@ -549,40 +552,120 @@ export function createModel(run) {
   function laterWaits(scene, lang, openNow = null) {
     let fast = openNow;
     let slow = null;
-    const inUse = (w) => (w.on || scene.extra.includes(w.id)) && !scene.off.includes(w.id);
-    const find = (id, seen) => {
-      if (seen.has(id)) return null;
-      seen.add(id);
-      const usable = ways.filter((w) => w.of === id && inUse(w) && w.needs.every((n) => slow.has(n)));
-      for (const w of usable) if (w.slow && w.wait) return w;
-      for (const w of usable) {
-        for (const n of w.needs) {
-          const way = fast.has(n) ? null : find(n, seen);
-          if (way) return way;
-        }
-      }
-      return null;
-    };
     return (id) => {
       fast ??= cascade(run, { held: scene.held, extra: scene.extra, off: scene.off, allowSlow: false }).open;
       slow ??= cascade(run, { held: [...fast.keys()], extra: scene.extra, off: scene.off, allowSlow: true }).open;
       if (fast.has(id)) return null; // at hand or open right away: no wait to name
-      const way = find(id, new Set());
-      // the English length decides in both languages, so both write the same waits
-      return way && way.wait.length <= LONGEST_WAIT ? pick(lang, way.wait, way.wait_ja) : A_WAIT;
+      return waitOfWay(slowRoute(id, scene, fast, slow)?.way ?? null, lang);
     };
   }
 
+  // the English length decides in both languages, so both write the same waits
+  const waitOfWay = (way, lang) => (way?.wait && way.wait.length <= LONGEST_WAIT ? pick(lang, way.wait, way.wait_ja) : A_WAIT);
+
+  /**
+   * The slow way an item not open right away opens through: its own, or that of something one of its ways
+   * needs. `path`: the ways and items on the way there, [way, item id, way, item id, ...]. Only a slow way that
+   * says its wait is taken, unless `anyWait`; null when there is none.
+   * @returns {{ way: object, path: (object|string)[] } | null}
+   */
+  function slowRoute(id, scene, fast, slow, anyWait = false, seen = new Set()) {
+    if (seen.has(id)) return null;
+    seen.add(id);
+    const inUse = (w) => (w.on || scene.extra.includes(w.id)) && !scene.off.includes(w.id);
+    const usable = ways.filter((w) => w.of === id && inUse(w) && w.needs.every((n) => slow.has(n)));
+    for (const w of usable) if (w.slow && (w.wait || anyWait)) return { way: w, path: [] };
+    for (const w of usable) {
+      for (const n of w.needs) {
+        const found = fast.has(n) ? null : slowRoute(n, scene, fast, slow, anyWait, seen);
+        if (found) return { way: found.way, path: [w, n, ...found.path] };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * What the page says under a pressed tile.
+   * - `text`, `source`: the one line: a way in (the first that works, else the first stopped one) and what it
+   *   misses, with the official page it comes from.
+   * - `said`, `rows`, `query`: for an account not open right away, the paths through the graph that stop it,
+   *   from the why query; null for an open account (and for one with no way in that the query can follow).
+   *   `said`: the sentence over the rows.
+   *   `rows`: one per usable fast way into the account, in rank order, `{ way, state: 'blocked', wait: null, chain }`,
+   *   the shortest path that stops it; for an account that opens after a wait, one more,
+   *   `{ way, state: 'later', wait, chain }`, ending at the slow way it opens through. `wait`: what to wait for
+   *   ("a visit to a carrier shop"), or null when it is too long to write.
+   *   `chain`: what is needed, left to right from the way into the account:
+   *   `{ id, name, kind: 'way'|'item', account, end }`, `account` true for an account (drawn with its logo),
+   *   `end` on the item a stopped chain ends at, else null: 'lost', 'missing' (a thing the person does not
+   *   have) or 'closed' (it has ways in, none of them set up).
+   *   `query`: `{ statement, parameters }`, the Cypher statement (Q.why, verbatim) and what it was run with.
+   */
   function reasonFor(id, scene, lang) {
     const list = waysOf(run, id, { held: scene.held, extra: scene.extra, off: scene.off });
     const way = list.find((w) => w.state === 'now')
       ?? list.find((w) => w.state === 'later')
       ?? list.find((w) => w.basis !== 'session')
       ?? list[0];
-    if (!way) return { text: '', source: null };
-    const missingNames = way.state === 'blocked' ? way.missing.map((m) => pick(lang, m.name, m.name_ja)) : [];
-    const text = WORDS[lang].reason(pick(lang, way.label, way.label_ja), missingNames);
-    return { text, source: way.basis === 'official' ? way.source : null };
+    const line = way
+      ? {
+        text: WORDS[lang].reason(pick(lang, way.label, way.label_ja), way.state === 'blocked' ? way.missing.map((m) => pick(lang, m.name, m.name_ja)) : []),
+        source: way.basis === 'official' ? way.source : null
+      }
+      : { text: '', source: null };
+    const none = { ...line, said: null, rows: null, query: null };
+    const fast = cascade(run, { held: scene.held, extra: scene.extra, off: scene.off, allowSlow: false }).open;
+    if (fast.has(id)) return none;
+    const slow = cascade(run, { held: [...fast.keys()], extra: scene.extra, off: scene.off, allowSlow: true }).open;
+
+    // the usable fast ways into it, and the shortest stopping path of each: the query gives the shortest paths
+    // first, so it is asked for more until every way has one (or there are no more)
+    const inUse = (w) => (w.on || scene.extra.includes(w.id)) && !scene.off.includes(w.id);
+    const into = ways.filter((w) => w.of === id && inUse(w) && !w.slow);
+    const parameters = { id, open: [...fast.keys()], extra: [...scene.extra], off: [...scene.off], fresh: false, allowSlow: false, limit: WHY_FIRST };
+    let first;
+    for (;;) {
+      const chains = run(Q.why, parameters).rows.map((r) => r.chain);
+      first = new Map();
+      for (const chain of chains) if (chain.length > 1 && !first.has(chain[1].id)) first.set(chain[1].id, chain);
+      if (into.every((w) => first.has(w.id)) || chains.length < parameters.limit || parameters.limit >= WHY_MOST) break;
+      parameters.limit *= 2;
+    }
+
+    const lost = (n) => LOSABLE.includes(n) && !scene.held.includes(n);
+    const hasWays = (n) => ways.some((w) => w.of === n);
+    const token = (n, end) => {
+      if (waysById.has(n)) {
+        const w = waysById.get(n);
+        return { id: n, name: pick(lang, w.label, w.label_ja), kind: 'way', account: false, end: null };
+      }
+      const item = items.get(n) ?? { id: n };
+      const account = item.kind === 'account';
+      return { id: n, name: account ? shortName(n, lang) : itemLabel(item, lang), kind: 'item', account, end: end ? (lost(n) ? 'lost' : hasWays(n) ? 'closed' : 'missing') : null };
+    };
+    const rows = into.filter((w) => first.has(w.id)).map((w) => {
+      const steps = first.get(w.id).slice(1);
+      return { way: w.id, state: 'blocked', wait: null, chain: steps.map((s, k) => token(s.id, k === steps.length - 1)) };
+    });
+    const later = slow.has(id);
+    if (later) {
+      // the one the tile's wait comes from, else any slow way it opens through
+      const route = slowRoute(id, scene, fast, slow) ?? slowRoute(id, scene, fast, slow, true);
+      if (route) {
+        const wait = waitOfWay(route.way, lang);
+        const ids = [...route.path.map((x) => (typeof x === 'string' ? x : x.id)), route.way.id];
+        rows.push({ way: ids[0], state: 'later', wait: wait === A_WAIT ? null : wait, chain: ids.map((n) => token(n, false)) });
+      }
+    }
+    if (!rows.length) return none;
+    const W = WORDS[lang];
+    const name = shortName(id, lang);
+    return {
+      ...line,
+      said: later ? W.opensAfterWait(name) : W.waysStopped(name, rows.length),
+      rows,
+      query: { statement: Q.why, parameters }
+    };
   }
 
   /**

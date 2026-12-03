@@ -603,8 +603,16 @@ function setStatus(el, st, delay) {
   }, marked ? delay + 700 : 170));
 }
 
+let queryOpen = false; // the query behind the paths is showing; it stays open from tile to tile
+
 function renderReason(r) {
+  const refocus = ui.reason.contains(document.activeElement);
   ui.reason.textContent = '';
+  if (state.picked && r.reason?.rows) {
+    renderPaths(r.reason);
+    if (refocus) ui.reason.querySelector('button')?.focus();
+    return;
+  }
   const a = state.picked && r.reason && r.reason.text ? r.accounts.find((x) => x.id === state.picked) : null;
   if (!a) return;
   const name = document.createElement('b');
@@ -618,6 +626,96 @@ function renderReason(r) {
     link.textContent = words().source;
     ui.reason.append(' ', link);
   }
+}
+
+/** An element with a class, and its text put in as a sentence when given. */
+function make(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text !== undefined) put(el, text);
+  return el;
+}
+
+/** Code as it is: no phrase breaks put in. */
+function code(text) {
+  const el = document.createElement('code');
+  el.textContent = text;
+  return el;
+}
+
+/**
+ * The paths through the graph that stop the pressed account (reasonFor in web/model.js): a sentence, one row
+ * per way in, each arrow meaning "needs", and the Cypher statement that found them, shown on request.
+ */
+function renderPaths(reason) {
+  const w = words();
+  const list = make('ul', 'paths');
+  const ends = { lost: w.lostEnd, missing: w.missingEnd, closed: w.closedEnd };
+  for (const row of reason.rows) {
+    const li = make('li', 'path');
+    // a slow way that says its wait is drawn as the clock and the wait, not as its long label
+    const waited = row.state === 'later' && row.wait && row.chain.length > 1;
+    (waited ? row.chain.slice(0, -1) : row.chain).forEach((t, k) => {
+      const step = make('span', 'step');
+      if (k) {
+        const to = make('span', 'to', w.arrow);
+        to.setAttribute('aria-hidden', 'true');
+        step.append(to);
+      }
+      if (t.kind === 'way') step.append(make('span', 'tok way', t.name));
+      else {
+        const tok = make('span', 'tok need' + (t.account ? ' account' : '') + (t.end ? ' ' + t.end : ''));
+        if (t.account) {
+          const mini = make('span', 'mini');
+          mini.innerHTML = logoMarkup(t.id);
+          mini.setAttribute('aria-hidden', 'true');
+          tok.append(mini);
+        }
+        tok.append(make('span', '', t.end ? w.ended(t.name, ends[t.end]) : t.name));
+        step.append(tok);
+      }
+      li.append(step);
+    });
+    if (row.state === 'later') {
+      // the slow way it opens through: the red clock, and what to wait for
+      const waits = make('span', 'step waits');
+      waits.innerHTML = clockMarkup(row.way);
+      if (waited) {
+        const to = make('span', 'to', w.arrow);
+        to.setAttribute('aria-hidden', 'true');
+        waits.prepend(to);
+      }
+      if (row.wait) waits.append(make('span', 'hand', w.waitNote(row.wait)));
+      li.append(waits);
+    }
+    list.append(li);
+  }
+
+  const button = make('button', 'link');
+  button.type = 'button';
+  button.setAttribute('aria-controls', 'reason-query');
+  const query = make('div', 'query');
+  query.id = 'reason-query';
+  query.setAttribute('aria-live', 'off'); // read when opened, not each time a tile is pressed
+  const statement = make('pre', 'cypher');
+  statement.append(code(reason.query.statement));
+  // one parameter a line; a list wraps after its commas
+  const shown = (v) => (Array.isArray(v) ? '[' + v.map((x) => JSON.stringify(x)).join(', ') + ']' : JSON.stringify(v));
+  const params = make('pre', 'params');
+  params.append(code('{\n' + Object.entries(reason.query.parameters).map(([k, v]) => '  ' + JSON.stringify(k) + ': ' + shown(v)).join(',\n') + '\n}'));
+  query.append(statement, params, make('p', '', w.queryNote));
+  const paint = () => {
+    button.setAttribute('aria-expanded', String(queryOpen));
+    put(button, queryOpen ? w.hideQuery : w.showQuery);
+    query.hidden = !queryOpen;
+  };
+  button.addEventListener('click', () => {
+    queryOpen = !queryOpen;
+    paint();
+  });
+  paint();
+
+  ui.reason.append(make('p', 'said', reason.said), list, make('p', 'arrows', w.arrows), button, query);
 }
 
 // ---------------------------------------------------------------------------

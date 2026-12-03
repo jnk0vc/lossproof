@@ -59,6 +59,20 @@ export const WORDS = {
       ? text + '. Missing: ' + missing.join(', ') + '.'
       : /[.?!]$/.test(text) ? text : text + '.'),
     source: 'Source',
+    // the paths behind a tile not open right away: a sentence, one row per way in, each arrow meaning "needs"
+    waysStopped: (name, n) => (n === 1
+      ? 'There is one way into ' + name + ', and it is stopped.'
+      : 'There are ' + word(n) + ' ways into ' + name + '. All of them are stopped.'),
+    opensAfterWait: (name) => name + ' opens only after a wait.',
+    lostEnd: '(lost)',
+    missingEnd: '(not set up)',
+    closedEnd: '(no way in)',
+    ended: (name, end) => name + ' ' + end,
+    arrow: '→',
+    arrows: 'Each arrow means "needs".',
+    showQuery: 'Show the query behind this',
+    hideQuery: 'Hide the query',
+    queryNote: 'One Cypher statement on Relate. An AI agent can run the same statement over MCP.',
 
     // read aloud
     said: { now: 'open now', later: 'opens after a wait', gone: 'no way in', closer: 'needs something else too' },
@@ -123,6 +137,19 @@ export const WORDS = {
       ? text + '。足りない物: ' + missing.join('、') + '。'
       : /[。?!？！]$/.test(text) ? text : text + '。'),
     source: '出典',
+    waysStopped: (name, n) => (n === 1
+      ? name + 'に入る方法は1つで、止まっています。'
+      : name + 'に入る方法は' + c(n) + 'あります。どれも止まっています。'),
+    opensAfterWait: (name) => name + 'は待てば入れます。',
+    lostEnd: '(紛失)',
+    missingEnd: '(持っていない)',
+    closedEnd: '(入る方法がない)',
+    ended: (name, end) => name + end,
+    arrow: '→',
+    arrows: '矢印は「これが要る」の意味です。',
+    showQuery: 'この答えを出した問い合わせを見る',
+    hideQuery: '問い合わせを閉じる',
+    queryNote: 'Relateへの問い合わせ1文です。AIエージェントも、MCPから同じ文を実行できます。',
 
     said: { now: '今すぐ入れる', later: '待てば入れる', gone: '入れない', closer: 'これだけでは足りない' },
     list: '、',

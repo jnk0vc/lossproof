@@ -66,6 +66,27 @@ test("every word the page and the model read is in WORDS", () => {
   }
 });
 
+test("the words for the paths behind a tile, in both languages", () => {
+  const [en, ja] = [WORDS.en, WORDS.ja];
+  assert.equal(en.waysStopped("Slack", 3), "There are three ways into Slack. All of them are stopped.");
+  assert.equal(ja.waysStopped("Slack", 3), "Slackに入る方法は3つあります。どれも止まっています。");
+  assert.equal(en.waysStopped("Slack", 1), "There is one way into Slack, and it is stopped.");
+  assert.equal(ja.waysStopped("Slack", 1), "Slackに入る方法は1つで、止まっています。");
+  assert.equal(en.opensAfterWait("Slack"), "Slack opens only after a wait.");
+  assert.equal(ja.opensAfterWait("Slack"), "Slackは待てば入れます。");
+  assert.equal(en.ended("Phone", en.lostEnd), "Phone (lost)");
+  assert.equal(ja.ended("スマホ", ja.lostEnd), "スマホ(紛失)");
+  assert.equal(en.ended("Security key", en.missingEnd), "Security key (not set up)");
+  assert.equal(ja.ended("セキュリティキー", ja.missingEnd), "セキュリティキー(持っていない)");
+  assert.equal(en.arrows, 'Each arrow means "needs".');
+  assert.equal(ja.arrows, "矢印は「これが要る」の意味です。");
+  assert.deepEqual([en.showQuery, en.hideQuery], ["Show the query behind this", "Hide the query"]);
+  assert.deepEqual([ja.showQuery, ja.hideQuery], ["この答えを出した問い合わせを見る", "問い合わせを閉じる"]);
+  assert.equal(en.queryNote, "One Cypher statement on Relate. An AI agent can run the same statement over MCP.");
+  assert.equal(ja.queryNote, "Relateへの問い合わせ1文です。AIエージェントも、MCPから同じ文を実行できます。");
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(ja).sort(), "the same words in both");
+});
+
 // --- the language, decided before anything is drawn ------------------------------------------------------
 
 const langScript = /<script>([\s\S]*?)<\/script>/.exec(html)?.[1];

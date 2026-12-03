@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openMemory } from "../src/engine/wasm-node.js";
 import { questionsFor } from "../src/core/whatif.js";
+import { listWays, listRoots } from "../src/core/store.js";
+import { Q } from "../src/core/queries.js";
 import { createModel, cleanHave, DEFAULT_SERVICES } from "../web/model.js";
 import { WORDS } from "../web/words.js";
 
@@ -386,4 +388,77 @@ test("the headline counts up to the number of accounts gone, in the words of the
   const ja = show(BOTH, { lang: "ja" });
   assert.deepEqual(ja.counting.slice(0, 2), ["最悪の場合、1つのアカウントに入れなくなります。", "最悪の場合、2つのアカウントに入れなくなります。"]);
   assert.equal(ja.counting.at(-1), ja.headline);
+});
+
+// --- the paths behind a pressed tile -------------------------------------------------------------------
+
+test("a tile not open right away shows a row per way in, each ending at something lost or not held, from the why query", () => {
+  const { run } = openMemory();
+  const m = createModel(run);
+  const input = (lost, picked, lang = "en") => ({ services: DEFAULT_SERVICES, lost, answers: {}, have: [], picked, lang });
+  const base = m.result(input(BOTH, null));
+  const ways = listWays(run);
+  const notHeld = new Set(listRoots(run).filter((x) => !x.have).map((x) => x.id));
+  assert.ok(base.accounts.every((a) => a.status !== "now"));
+  for (const a of base.accounts) {
+    const r = m.result(input(BOTH, a.id)).reason;
+    assert.ok(r.text.length > 0, a.id); // the one line is still there
+    assert.ok(r.rows?.length, a.id);
+    const p = r.query.parameters;
+    assert.equal(r.query.statement, Q.why);
+    assert.deepEqual([p.id, p.fresh, p.allowSlow], [a.id, false, false]);
+    const into = ways.filter((w) => w.of === a.id && (w.on || p.extra.includes(w.id)) && !p.off.includes(w.id) && !w.slow);
+    const blocked = r.rows.filter((x) => x.state === "blocked");
+    assert.deepEqual(blocked.map((x) => x.way), into.map((w) => w.id), a.id);
+    for (const row of blocked) {
+      assert.equal(row.chain[0].id, row.way);
+      assert.equal(row.chain[0].kind, "way");
+      const end = row.chain.at(-1);
+      assert.equal(end.kind, "item", a.id);
+      if (end.end === "lost") assert.ok(BOTH.includes(end.id), end.id);
+      else if (end.end === "closed") assert.ok(ways.some((w) => w.of === end.id), `${a.id} ends at ${end.id}`);
+      else assert.ok(end.end === "missing" && notHeld.has(end.id), `${a.id} ends at ${end.id}`);
+      assert.ok(row.chain.slice(0, -1).every((t) => t.end === null));
+    }
+    // running the statement shown, with the parameters shown, gives the chains shown (the shortest for each way)
+    const first = new Map();
+    for (const { chain } of run(r.query.statement, r.query.parameters).rows) {
+      if (chain.length > 1 && !first.has(chain[1].id)) first.set(chain[1].id, chain.slice(1).map((s) => s.id));
+    }
+    for (const row of blocked) assert.deepEqual(row.chain.map((t) => t.id), first.get(row.way), row.way);
+    // an account that opens after a wait has one more row, ending at the slow way it opens through
+    const later = r.rows.filter((x) => x.state === "later");
+    assert.equal(later.length, a.status === "later" ? 1 : 0, a.id);
+    for (const row of later) {
+      const last = ways.find((w) => w.id === row.chain.at(-1).id);
+      assert.ok(last?.slow, a.id);
+    }
+    assert.equal(r.said, a.status === "later" ? WORDS.en.opensAfterWait(a.name) : WORDS.en.waysStopped(a.name, blocked.length));
+  }
+
+  // Slack in Japanese: three ways, each stopped, one of them through Google
+  const slack = m.result(input(BOTH, "slack", "ja")).reason;
+  assert.equal(slack.said, "Slackに入る方法は3つあります。どれも止まっています。");
+  const said = (row) => row.chain.map((t) => (t.kind === "way" ? `[${t.name}]` : t.name + (t.end ? `(${t.end})` : ""))).join(" ");
+  assert.deepEqual(slack.rows.map(said), [
+    "[スマホでログイン済み] スマホ(lost)",
+    "[パソコンでログイン済み] 家のパソコン(lost)",
+    "[メールに届くコード(2要素認証なし)] メールの受信箱 [ふだんのメールがGmail(仮定)] Google [パソコンでログイン済み] 家のパソコン(lost)",
+  ]);
+  assert.ok(slack.rows[2].chain.find((t) => t.id === "google").account);
+  // Apple waits for the carrier shop, through its phone number
+  const apple = m.result(input(BOTH, "apple")).reason;
+  assert.equal(apple.said, "Apple opens only after a wait.");
+  assert.deepEqual(apple.rows.at(-1).chain.map((t) => t.id), ["apple/password-sms", "number", apple.rows.at(-1).chain.at(-1).id]);
+  assert.equal(apple.rows.at(-1).wait, "a visit to a carrier shop");
+
+  // mail kept somewhere the graph has no way into: the chain ends at the inbox, closed (not "not held")
+  const elsewhere = m.result({ ...input(BOTH, "slack", "ja"), answers: { inbox: "other" } }).reason;
+  const mail = elsewhere.rows.find((row) => row.way === "slack/email-code").chain.at(-1);
+  assert.deepEqual([mail.id, mail.end], ["inbox", "closed"]);
+
+  // an account open right away keeps the one line
+  const open = m.result(input(["phone"], "google")).reason;
+  assert.ok(open.text.length > 0);
+  assert.deepEqual([open.said, open.rows, open.query], [null, null, null]);
 });
