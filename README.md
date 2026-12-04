@@ -122,7 +122,7 @@ What the graph gives instead is that an answer can be checked:
 
 - Each answer is one statement with its parameters. Run it again and you get the same rows.
 - The reason is a path returned by the database, not a paragraph a model composed.
-- The page and the agent ask the same graph with the same path query (the agent's copy also works out what is open, so it is a single call), and `npm run mcp:check` compares their answers.
+- The page and the agent ask the same graph with the same path query (the agent's copy also works out what is open, so it is a single call). `npm run mcp:check` checks that the statements return the same rows over MCP as in the engine the page runs on.
 
 The questions, the answer keys and the scoring are in [`eval/`](eval/):
 
@@ -161,6 +161,7 @@ Sign-in and recovery ways were read from each service's own help pages. The note
 
 ## Limits
 
+- For questions you have not answered, the page shows the worst case. The demo store fixes the most common setup instead and marks it as assumed, so the two can show different counts until the questions are answered.
 - The graph models what the help pages say, not what a support desk may do for you. Last-resort requests to support are kept as notes on the account and are not counted as ways.
 - Carrier rules for getting a phone number back were read for Japan (NTT Docomo, au, SoftBank).
 - The bank is a typical setup, not a real bank.
@@ -171,3 +172,7 @@ Sign-in and recovery ways were read from each service's own help pages. The note
 - Relate 1.1.0: `@relate/relate-wasm` in a browser worker, `@relate/relate` to build the `.rl` file, and the `relate` CLI as a read-only MCP server
 - [BudouX](https://github.com/google/budoux) for Japanese line breaks, [Simple Icons](https://simpleicons.org/) for service logos
 - Written with Claude Code
+
+## License
+
+[MIT](LICENSE). Relate and BudouX keep their own licenses (listed in `vendor/NOTICE.txt` after `npm install`), and the logo shapes come from Simple Icons (CC0). The names and logos of the services belong to their owners.
