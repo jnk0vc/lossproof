@@ -51,6 +51,7 @@ More parameters: $id = the item to explain. $allowSlow = false to ask why it doe
 Rows, shortest first: chain = a path from $id, alternating item, way, item, way, ... ({id, text, way}; way = true for a way). Each way in it counts but needs the next item, which is closed too. The last item is closed and has no way that counts: that is the cause, often a lost thing or something never set up. len = the path length.
 Each row is one path; the item stays closed because every way into it is blocked, so read all rows before you answer.
 No rows: $id is open in this scene.
+To ask whether something can be set up again (an app on a new phone), run this on that item with $allowSlow = true: setting up again is a slow way. A path that returns to an item already on it is a loop: say so.
 
 3. What comes back if I wait, and in what order?
 ${Q.recovery}
