@@ -4,15 +4,27 @@ Lose your phone. Which of your accounts can you still get into, and why not the 
 
 Lossproof keeps the answer as a graph on [Relate](https://github.com/relatedb/relate): every account, every way into it, and what each way needs. A web page and an AI agent ask that graph in Cypher, so every answer comes with the path that explains it and can be run again by anyone.
 
-- Page: https://lossproof.jank0vic.com (Relate runs in the browser as WASM, so what you enter stays on your device)
-- Store: [`demo/demo.rl`](demo/demo.rl), a fictional person with seven services (86 nodes, 146 relationships)
-- Agent: `relate serve --mcp stdio --read-only` on that file, configured in [`.mcp.json`](.mcp.json)
+Try the page: https://lossproof.jank0vic.com
 
 Lossproof is a tool for getting ready before something is lost. It stores which ways into an account exist, never a password, a code or a key.
 
 ![Pressing Slack shows the path that closes it and the statement behind the answer](docs/path-slack.png)
 
-## Try it
+## Use case
+
+Accounts lean on each other. A chat app sends its sign-in code to an email inbox, the inbox asks for a code from an authenticator app, and the app lives on a phone. Each service documents its own sign-in and recovery, but nothing shows how they chain together for one person. The relationships that matter are "this account can be entered this way" and "this way needs that thing".
+
+## How it uses Relate
+
+- Mode: single file. The store is [`demo/demo.rl`](demo/demo.rl), and an agent reads it through `relate serve --database demo/demo.rl --mcp stdio --read-only` (configured in [`.mcp.json`](.mcp.json)). The web page runs the same model in memory, on Relate WASM in the browser.
+- Why this mode: one person's accounts are a small graph, so a single file is the natural unit. It can be handed to an agent and opened read-only as it is. The page needs no server, so what you enter stays on your device.
+- What the graph models: every account, every way into it, and what each way needs, as `(:Item)-[:ENTER_BY]->(:Way)-[:NEEDS]->(:Item)`. Losing a phone is a question to this graph, not a write.
+
+## Where the data lives
+
+[`demo/demo.rl`](demo/demo.rl): one file with 86 nodes and 146 relationships, a fictional person with seven services. `npm run demo:build` rebuilds it, and [Your own graph](#your-own-graph) builds one from your own choices.
+
+## Setup and run
 
 ### With an agent
 
