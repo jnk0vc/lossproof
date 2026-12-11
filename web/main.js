@@ -3,6 +3,7 @@
 import { PICKABLE, DEFAULT_SERVICES, LOSABLE, cleanServices, cleanAnswers, cleanHave, shortName } from './model.js';
 import { ART, logoMarkup, crossMarkup, clockMarkup, jitter } from './art.js';
 import { WORDS, LANGS } from './words.js';
+import { layoutPaths } from './graph.js';
 
 const STORE_KEY = 'lossproof.web.v1';
 
@@ -607,12 +608,15 @@ let queryOpen = false; // the query behind the paths is showing; it stays open f
 
 function renderReason(r) {
   const refocus = ui.reason.contains(document.activeElement);
+  dropGraph();
   ui.reason.textContent = '';
   if (state.picked && r.reason?.rows) {
-    renderPaths(r.reason);
+    const name = r.accounts.find((x) => x.id === state.picked)?.name ?? shortName(state.picked, state.lang);
+    renderPaths(r.reason, { id: state.picked, name });
     if (refocus) ui.reason.querySelector('button')?.focus();
     return;
   }
+  graphKey = '';
   const a = state.picked && r.reason && r.reason.text ? r.accounts.find((x) => x.id === state.picked) : null;
   if (!a) return;
   const name = document.createElement('b');
@@ -643,16 +647,170 @@ function code(text) {
   return el;
 }
 
+// ---------------------------------------------------------------------------
+// The same paths drawn as one graph over the rows: the pressed account on the left, what was lost on the right
+// (layoutPaths in web/graph.js). The rows say it all in words, so the drawing is hidden from screen readers.
+// ---------------------------------------------------------------------------
+const NS = 'http://www.w3.org/2000/svg';
+let graphWatch = null; // the ResizeObserver of the graph on screen
+let graphTimer = 0;    // ends the drawing of the lines
+let graphKey = '';     // the paths last drawn: the same ones coming again (the full result after the quick one) are not drawn again
+
+function dropGraph() {
+  graphWatch?.disconnect();
+  graphWatch = null;
+  clearTimeout(graphTimer);
+}
+
+/** The mark a node is drawn as: a logo tile, a drawing of the thing, the clock, or a dot. */
+function markerOf(n) {
+  const dot = make('span', 'dot');
+  if (n.account) {
+    const tile = make('span', 'tile');
+    tile.innerHTML = logoMarkup(n.id);
+    dot.append(tile);
+  } else if (n.later) dot.innerHTML = clockMarkup(n.id);
+  else if (n.art && ART[n.art]) dot.innerHTML = ART[n.art];
+  else dot.classList.add('plain');
+  if (n.end) dot.insertAdjacentHTML('beforeend', crossMarkup(n.id));
+  return dot;
+}
+
+/** Dim what row k does not pass through; k null lights everything. */
+function lightRow(graph, k) {
+  if (k === null) delete graph.dataset.on;
+  else graph.dataset.on = String(k);
+  // by class, not by an attribute selector: "1" would also match inside "10"
+  for (const el of graph.querySelectorAll('[data-rows]')) {
+    el.classList.toggle('dim', k !== null && !el.dataset.rows.split(' ').includes(String(k)));
+  }
+}
+
+/** The graph element for these rows; placed (and its lines drawn) by the function it returns once it is in the page. */
+function makeGraph(reason, root) {
+  const w = words();
+  const ends = { lost: w.lostEnd, missing: w.missingEnd, closed: w.closedEnd };
+  const g = layoutPaths(root, reason.rows);
+  const graph = make('div', 'graph');
+  graph.setAttribute('aria-hidden', 'true');
+  const wires = document.createElementNS(NS, 'svg');
+  wires.setAttribute('class', 'wires');
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  const paths = g.links.map((l) => {
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('class', 'wire');
+    path.setAttribute('pathLength', '1');
+    path.dataset.rows = l.rows.join(' ');
+    wires.append(path);
+    return { path, from: byId.get(l.from), to: byId.get(l.to) };
+  });
+  graph.append(wires);
+  const els = g.nodes.map((n) => {
+    // g-: the page's own .item and .way rules (the things you hold, the rows) must not reach the graph
+    const cls = ['gnode', 'g-' + n.kind];
+    if (n.account && n.kind !== 'root') cls.push('account');
+    if (n.end) cls.push('end', n.end);
+    if (n.later) cls.push('later');
+    if (n.art && ART[n.art] && !n.account && !n.later) cls.push('pic');
+    if (n.col === 0) cls.push('first');
+    else if (n.col === g.cols) cls.push('last');
+    const el = make('span', cls.join(' '));
+    el.dataset.rows = n.rows.join(' ');
+    el.append(markerOf(n));
+    // a way's own words are in the rows; only the clock says what to wait for
+    if (n.later) {
+      if (n.wait) el.append(make('span', 'glabel wait hand', w.waitNote(n.wait)));
+    } else if (n.kind !== 'way') {
+      // the cross already says a lost thing is lost; the other ends say why they stop
+      el.append(make('span', 'glabel', n.end && n.end !== 'lost' ? w.ended(n.name, ends[n.end]) : n.name));
+    }
+    graph.append(el);
+    return { el, n };
+  });
+
+  let placedW = 0;
+  const place = (draw) => {
+    const W = graph.clientWidth;
+    if (!W || !graph.isConnected) return;
+    placedW = W;
+    const narrow = W < 520;
+    const padL = narrow ? 30 : 40;
+    const padR = narrow ? 46 : 48; // half a laptop and its cross
+    const padT = 68; // two lines of label over a drawing in the top lane
+    const padB = 44;
+    const laneH = 78;
+    const span = W - padL - padR;
+    const x = (col) => padL + (col / g.cols) * span;
+    const y = (lane) => padT + lane * laneH;
+    const height = padT + (g.lanes - 1) * laneH + padB;
+    graph.style.height = height + 'px';
+    // items stand two columns apart, so a label may take nearly that much
+    graph.style.setProperty('--lw', Math.max(60, (2 * span) / g.cols - 12) + 'px');
+    for (const { el, n } of els) {
+      el.style.left = x(n.col).toFixed(1) + 'px';
+      el.style.top = y(n.lane).toFixed(1) + 'px';
+    }
+    const f = (v) => v.toFixed(1);
+    for (const { path, from, to } of paths) {
+      const x1 = x(from.col);
+      const y1 = y(from.lane);
+      const x2 = x(to.col);
+      const y2 = y(to.lane);
+      const mx = (x1 + x2) / 2;
+      path.setAttribute('d', `M${f(x1)} ${f(y1)} C${f(mx)} ${f(y1)} ${f(mx)} ${f(y2)} ${f(x2)} ${f(y2)}`);
+    }
+    // a note under the lowest mark (what to wait for) may run past the bottom: make room for it
+    const top = graph.getBoundingClientRect().top;
+    const low = Math.max(...els.map(({ el }) => (el.lastElementChild ?? el).getBoundingClientRect().bottom - top));
+    if (low + 14 > height) graph.style.height = Math.ceil(low + 14) + 'px';
+    if (!draw || still.matches) return;
+    // left to right, a column at a time, all of it within 600ms
+    const step = Math.floor(600 / g.cols);
+    for (const { path, from } of paths) {
+      path.style.setProperty('--delay', from.col * step + 'ms');
+      path.style.setProperty('--run', step + 'ms');
+    }
+    graph.classList.add('draw');
+    // the drawing holds the lines' opacity while it runs: let go of it after, so dimming works
+    graphTimer = setTimeout(() => graph.classList.remove('draw'), 600 + 80);
+  };
+
+  return {
+    graph,
+    start() {
+      const key = root.id + '>' + reason.rows.map((row) => row.chain.map((t) => t.id).join(',')).join('|');
+      place(key !== graphKey);
+      graphKey = key;
+      graphWatch = new ResizeObserver(() => {
+        if (graph.clientWidth !== placedW) place(false);
+      });
+      graphWatch.observe(graph);
+    }
+  };
+}
+
 /**
- * The paths through the graph that stop the pressed account (reasonFor in web/model.js): a sentence, one row
- * per way in, each arrow meaning "needs", and the Cypher statement that found them, shown on request.
+ * The paths through the graph that stop the pressed account (reasonFor in web/model.js): a sentence, the
+ * paths drawn as a graph, one row per way in, each arrow meaning "needs", and the Cypher statement that found
+ * them, shown on request.
+ * @param {{ id: string, name: string }} root the pressed account
  */
-function renderPaths(reason) {
+function renderPaths(reason, root) {
   const w = words();
   const list = make('ul', 'paths');
   const ends = { lost: w.lostEnd, missing: w.missingEnd, closed: w.closedEnd };
-  for (const row of reason.rows) {
+  const drawn = makeGraph(reason, root);
+  let pinned = null; // the row pressed (on a touch screen, the only way to light one)
+  reason.rows.forEach((row, k) => {
     const li = make('li', 'path');
+    li.dataset.row = String(k);
+    li.addEventListener('mouseenter', () => lightRow(drawn.graph, k));
+    li.addEventListener('mouseleave', () => lightRow(drawn.graph, pinned));
+    li.addEventListener('click', () => {
+      pinned = pinned === k ? null : k;
+      for (const el of list.children) el.classList.toggle('pinned', el.dataset.row === String(pinned));
+      lightRow(drawn.graph, pinned);
+    });
     // a slow way that says its wait is drawn as the clock and the wait, not as its long label
     const waited = row.state === 'later' && row.wait && row.chain.length > 1;
     (waited ? row.chain.slice(0, -1) : row.chain).forEach((t, k) => {
@@ -689,7 +847,7 @@ function renderPaths(reason) {
       li.append(waits);
     }
     list.append(li);
-  }
+  });
 
   const button = make('button', 'link');
   button.type = 'button';
@@ -715,7 +873,8 @@ function renderPaths(reason) {
   });
   paint();
 
-  ui.reason.append(make('p', 'said', reason.said), list, make('p', 'arrows', w.arrows), button, query);
+  ui.reason.append(make('p', 'said', reason.said), drawn.graph, list, make('p', 'arrows', w.arrows), button, query);
+  drawn.start();
 }
 
 // ---------------------------------------------------------------------------
@@ -840,7 +999,10 @@ ui.lang.addEventListener('click', () => {
 function pick(id) {
   state.picked = state.picked === id ? null : id;
   for (const [tid, el] of tiles) el.setAttribute('aria-expanded', String(tid === state.picked));
-  if (!state.picked) ui.reason.textContent = '';
+  if (!state.picked) {
+    dropGraph();
+    ui.reason.textContent = '';
+  }
   else compute({ busy: false });
 }
 
@@ -931,6 +1093,7 @@ function closePicker() {
   state.answers = cleanAnswers(next, state.answers);
   state.have = cleanHave(next, state.have);
   state.picked = null;
+  dropGraph();
   ui.reason.textContent = '';
   save();
   compute();

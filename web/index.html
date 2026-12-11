@@ -221,6 +221,8 @@ button.item { cursor: pointer; }
 .reason .need { font-weight: 500; }
 .reason .need.account { display: flex; align-items: center; gap: 8px; }
 .reason .need.lost { color: var(--red); font-weight: 600; }
+/* the row whose path is kept lit in the graph: marked the way the page marks what counts */
+.reason .path.pinned .step:first-child .way { background: linear-gradient(transparent 58%, var(--marker) 58%); }
 .reason .need.missing, .reason .need.closed { color: var(--pencil); }
 .reason .waits { display: flex; align-items: center; gap: 6px; color: var(--red); }
 .reason .waits .hand { font-size: 24px; line-height: 1; }
@@ -239,6 +241,50 @@ html[lang="ja"] .reason .waits .hand { font-size: 20px; }
 .reason pre.cypher, .reason pre.params { white-space: pre-wrap; overflow-wrap: anywhere; }
 .reason pre.params { max-height: 11.5em; overflow-y: auto; }
 .reason .query p { margin: 0; color: var(--pencil); font-size: 16px; }
+
+/* the same paths drawn as one graph over the rows (makeGraph in main.js): the account on the left, the ends on
+   the right. Nodes are placed in px by main.js; each node's box is a point, and its mark is centred on it. */
+.reason .graph { position: relative; margin: 0 0 16px; border-radius: 14px; background: #1B3FD0; overflow: hidden; }
+.graph .wires { position: absolute; inset: 0; width: 100%; height: 100%; }
+.graph .wire { fill: none; stroke: #FFE45C; stroke-width: 3; stroke-linecap: round; transition: opacity 160ms; }
+.graph.draw .wire {
+  stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0;
+  animation: draw var(--run, 100ms) cubic-bezier(0.45, 0, 0.75, 0.9) var(--delay, 0ms) forwards;
+}
+.graph .gnode { position: absolute; width: 0; height: 0; --half: 7px; color: #fff; font-size: 15px; transition: opacity 160ms; }
+.graph .dim { opacity: 0.22; }
+.graph .dot { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: grid; place-items: center; }
+.graph .dot.plain { width: 14px; height: 14px; border-radius: 50%; background: #FFE45C; }
+.graph .g-way { --half: 4px; }
+.graph .g-way .dot.plain { width: 8px; height: 8px; background: rgba(255, 255, 255, 0.85); }
+.graph .tile { width: 36px; height: 36px; border-radius: 10px; background: #fff; display: grid; place-items: center; }
+.graph .account { --half: 18px; }
+.graph .g-root { --half: 22px; }
+.graph .g-root .tile { width: 44px; height: 44px; }
+.graph .tile .logo { width: 58%; height: 58%; }
+.graph .tile .letter { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.graph .g-root .tile .letter { font-size: 22px; }
+.graph .tile .letter.small { font-size: 14px; letter-spacing: -0.05em; }
+.graph .g-root .tile .letter.small { font-size: 16px; }
+.graph .art { display: block; height: 46px; width: auto; overflow: visible; }
+.graph .pic { --half: 23px; }
+.graph .x path { animation: none; stroke-dashoffset: 0; opacity: 1; }
+.graph .later { --half: 14px; }
+.graph .clock { position: static; display: block; width: 28px; height: 28px; }
+/* the label over its mark, at most two lines */
+.graph .glabel {
+  position: absolute; left: 0; bottom: calc(var(--half) + 6px); transform: translateX(-50%);
+  width: max-content; max-width: var(--lw, 120px); text-align: center;
+  font-size: 15px; font-weight: 600; line-height: 1.25; color: #fff;
+  padding: 0 4px; border-radius: 5px; background: #1B3FD0; /* a line of another path passes behind the words */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.graph .first .glabel { left: calc(-1 * var(--half)); transform: none; text-align: left; }
+.graph .last .glabel { left: auto; right: calc(-1 * var(--half)); transform: none; text-align: right; max-width: calc(var(--lw, 120px) * 1.5); }
+.graph .lost .glabel { color: #FFB3AD; }
+/* what to wait for goes under the clock: over it is where the items' labels are */
+.graph .glabel.wait { display: block; max-width: 170px; background: none; bottom: auto; top: calc(var(--half) + 4px); font-size: 22px; font-weight: 400; line-height: 1; color: #FFB3AD; }
+html[lang="ja"] .graph .glabel.wait { font-size: 18px; }
 
 /* the "if" rows: what would be true, and the accounts it gets back; a pressed row is filled in ink */
 .next { margin-top: auto; padding-top: 28px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; max-width: 720px; }
@@ -309,6 +355,7 @@ html[lang="ja"] .item .lostmark { font-size: 30px; }
   .item .keynote, .waitnote { white-space: normal; }
   /* 紛失 on one line inside the smaller phone (its body is about 50px wide here) */
   html[lang="ja"] .item .lostmark { font-size: 22px; }
+  .graph .glabel { font-size: 14px; }
   .picker { padding: 20px 16px 32px; }
   .picker .svc { --tile: 64px; --tile-w: 84px; }
 }
@@ -317,6 +364,8 @@ html[lang="ja"] .item .lostmark { font-size: 30px; }
   .svc.later .clock .face { animation: none; stroke-dashoffset: 0; opacity: 1; }
   .x, .clock, .head, .item .lostmark, .svc .label, .svc .logo, .svc .letter { transition: none; }
   .svc.gone:not(.settled) .sq, .svc.later:not(.settled) .note { animation: none; }
+  .graph.draw .wire { animation: none; stroke-dashoffset: 0; opacity: 1; }
+  .graph .wire, .graph .gnode { transition: none; }
 }
 </style>
 </head>

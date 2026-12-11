@@ -596,7 +596,8 @@ export function createModel(run) {
    *   `{ way, state: 'later', wait, chain }`, ending at the slow way it opens through. `wait`: what to wait for
    *   ("a visit to a carrier shop"), or null when it is too long to write.
    *   `chain`: what is needed, left to right from the way into the account:
-   *   `{ id, name, kind: 'way'|'item', account, end }`, `account` true for an account (drawn with its logo),
+   *   `{ id, name, kind: 'way'|'item', account, art, end }`, `account` true for an account (drawn with its logo),
+   *   `art` the drawing of a thing on the page (a key of ART in web/art.js), else null,
    *   `end` on the item a stopped chain ends at, else null: 'lost', 'missing' (a thing the person does not
    *   have) or 'closed' (it has ways in, none of them set up).
    *   `query`: `{ statement, parameters }`, the Cypher statement (Q.why, verbatim) and what it was run with.
@@ -637,11 +638,11 @@ export function createModel(run) {
     const token = (n, end) => {
       if (waysById.has(n)) {
         const w = waysById.get(n);
-        return { id: n, name: pick(lang, w.label, w.label_ja), kind: 'way', account: false, end: null };
+        return { id: n, name: pick(lang, w.label, w.label_ja), kind: 'way', account: false, art: null, end: null };
       }
       const item = items.get(n) ?? { id: n };
       const account = item.kind === 'account';
-      return { id: n, name: account ? shortName(n, lang) : itemLabel(item, lang), kind: 'item', account, end: end ? (lost(n) ? 'lost' : hasWays(n) ? 'closed' : 'missing') : null };
+      return { id: n, name: account ? shortName(n, lang) : itemLabel(item, lang), kind: 'item', account, art: ART[n] ?? null, end: end ? (lost(n) ? 'lost' : hasWays(n) ? 'closed' : 'missing') : null };
     };
     const rows = into.filter((w) => first.has(w.id)).map((w) => {
       const steps = first.get(w.id).slice(1);
